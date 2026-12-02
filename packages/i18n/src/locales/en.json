@@ -232,7 +232,10 @@
     "wallet": {
       "yourCoins": "Your coins",
       "leftToday": "Left to give today",
-      "coins": "{{count}} coins"
+      "coins": "{{count}} coins",
+      "pill": "{{balance}} · {{left}} left",
+      "pillA11y": "{{balance}} coins, {{left}} left to give today. Show wallet",
+      "coins_one": "{{count}} coin"
     },
     "filters": {
       "all": "All",
@@ -245,14 +248,21 @@
       "youLower": "you",
       "andMore": "+{{count}}",
       "coinsBadge": "+{{count}}",
-      "giftSummary": "{{coins}} coins from {{count}} colleagues",
-      "giftSummaryOne": "{{coins}} coins from 1 colleague",
-      "giftFirst": "Be the first to gift coins",
       "giftButton": "Gift coins",
       "comments": "Comments, {{count}}",
       "commentPlaceholder": "Write a comment…",
       "sendComment": "Send comment",
-      "reaction": "{{name}}, {{count}}"
+      "people": "{{count}} people",
+      "openHint": "Opens the kudos with comments and reactions",
+      "listSeparator": ", ",
+      "coinsA11y": "{{count}} coins on this kudos",
+      "readMore": "Read the full message",
+      "more": "…more",
+      "moreReactions": "{{count}} more reactions",
+      "gift": "Gift",
+      "sticker": "Sticker: {{name}}",
+      "moreReactions_one": "1 more reaction",
+      "coinsA11y_one": "1 coin on this kudos"
     },
     "values": {
       "teamwork": "Teamwork",
@@ -268,16 +278,36 @@
       "bravo": "Bravo"
     },
     "reactions": {
-      "clap": "Applause",
-      "love": "Love",
-      "fire": "Inspiring"
+      "add": "Add reaction",
+      "addToComment": "React to comment",
+      "chip": "{{name}}, {{count}}",
+      "chipMine": "{{name}}, {{count}}, including you. Tap to remove yours"
     },
     "gift": {
       "title": "Gift coins to {{name}}",
       "note": "Coins are for recognition only. {{left}} coins left today.",
       "unit": "coins",
       "send": "Send {{count}} coins",
-      "close": "Close"
+      "titleAll": "Gift coins to all {{count}}",
+      "titlePick": "Who gets coins?",
+      "titleSome": "Gift coins to {{count}} people",
+      "everyone": "Everyone ({{count}})",
+      "choose": "Choose people",
+      "pickHint": "Tap the people you want to gift",
+      "eachAll": "Everyone gets {{count}} coins each",
+      "eachOne": "{{name}} gets {{count}} coins",
+      "eachTwo": "{{a}} and {{b}} get {{count}} coins each",
+      "eachMany": "{{a}}, {{b}} and {{more}} more get {{count}} coins each",
+      "chooseFirst": "Choose who to gift",
+      "amountA11y": "{{count}} coins",
+      "toAll": "everyone",
+      "toSome": "{{count}} people",
+      "send_one": "Send {{count}} coin",
+      "amountA11y_one": "{{count}} coin",
+      "eachAll_one": "Everyone gets {{count}} coin each",
+      "eachOne_one": "{{name}} gets {{count}} coin",
+      "eachTwo_one": "{{a}} and {{b}} get {{count}} coin each",
+      "eachMany_one": "{{a}}, {{b}} and {{more}} more get {{count}} coin each"
     },
     "compose": {
       "fab": "Give kudos",
@@ -325,7 +355,8 @@
     },
     "toast": {
       "posted": "Kudos posted to the wall",
-      "gifted": "{{count}} coins sent to {{name}}"
+      "gifted": "{{count}} coins sent to {{name}}",
+      "gifted_one": "{{count}} coin sent to {{name}}"
     },
     "errors": {
       "dailyCapReached": "Daily gift limit reached",
@@ -339,7 +370,11 @@
     },
     "empty": {
       "title": "No kudos here yet",
-      "body": "Be the first to recognise a colleague."
+      "body": "Be the first to recognise a colleague.",
+      "cta": "Give the first kudos",
+      "filteredTitle": "Nothing here yet",
+      "filteredBody": "No kudos match this filter yet.",
+      "showAll": "Show all kudos"
     },
     "loadError": "Couldn't load the wall.",
     "time": {
@@ -348,6 +383,113 @@
       "hours": "{{count}}h",
       "yesterday": "Yesterday",
       "days": "{{count}}d"
+    },
+    "sheet": {
+      "close": "Close"
+    },
+    "picker": {
+      "title": "Add a reaction",
+      "yours": "Yours: {{emojis}}",
+      "search": "Search emoji",
+      "results": "Results",
+      "none": "No emoji matches “{{query}}”",
+      "sections": {
+        "frequent": "Frequently used",
+        "smileys": "Smileys & people",
+        "wins": "Wins & activity",
+        "qatar": "Qatar",
+        "hearts": "Hearts"
+      }
+    },
+    "emoji": {
+      "applause": "Applause",
+      "love": "Love",
+      "fire": "Fire",
+      "raisedHands": "Raised hands",
+      "hundred": "Hundred points",
+      "party": "Party popper",
+      "thumbsUp": "Thumbs up",
+      "qatar": "Qatar flag",
+      "grin": "Grinning face",
+      "laughing": "Laughing",
+      "touched": "Touched",
+      "heartEyes": "Heart eyes",
+      "starStruck": "Star-struck",
+      "cool": "Cool",
+      "celebrate": "Celebrate",
+      "hug": "Hug",
+      "eyes": "Eyes",
+      "mindBlown": "Mind blown",
+      "thankYou": "Thank you",
+      "strong": "Strong",
+      "salute": "Salute",
+      "perfect": "Perfect",
+      "handshake": "Handshake",
+      "peace": "Peace",
+      "trophy": "Trophy",
+      "goldMedal": "Gold medal",
+      "medal": "Medal",
+      "bullseye": "Bullseye",
+      "rocket": "Rocket",
+      "star": "Star",
+      "sparkles": "Sparkles",
+      "lightning": "Lightning",
+      "running": "Running",
+      "walking": "Walking",
+      "trainer": "Trainer",
+      "football": "Football",
+      "trendingUp": "Trending up",
+      "gem": "Gem",
+      "bigBrain": "Big brain",
+      "confetti": "Confetti",
+      "camel": "Camel",
+      "karak": "Karak tea",
+      "palm": "Palm tree",
+      "crescent": "Crescent moon",
+      "desert": "Desert",
+      "mosque": "Mosque",
+      "falcon": "Falcon",
+      "dhow": "Dhow",
+      "orangeHeart": "Orange heart",
+      "yellowHeart": "Yellow heart",
+      "greenHeart": "Green heart",
+      "blueHeart": "Blue heart",
+      "purpleHeart": "Purple heart",
+      "whiteHeart": "White heart",
+      "pinkHeart": "Pink heart",
+      "sparklingHeart": "Sparkling heart"
+    },
+    "detail": {
+      "title": "Kudos",
+      "recognised": "Recognised",
+      "recognisedMany": "{{names}} and {{count}} more",
+      "coins": "Coins",
+      "coinsValue": "{{count}} coins from {{givers}} people",
+      "coinsNone": "No coins yet",
+      "coinsTitle": "Coins on this kudos",
+      "coinsTotal": "{{count}} total",
+      "ledgerKudos": "With the kudos",
+      "ledgerKudosSplit": "With the kudos, shared equally",
+      "ledgerKudosCustom": "With the kudos, shared individually",
+      "ledgerGiftAll": "Gift to everyone",
+      "ledgerGiftTo": "Gift to {{name}}",
+      "ledgerGiftSome": "Gift to {{names}}",
+      "sharedEqually": "Everyone received the same amount.",
+      "sharedCustom": "Amounts differ per person. Open Recognised to see each share.",
+      "peopleTitle": "Recognised ({{count}})",
+      "reactions": "Reactions",
+      "reactionsTitle": "Reactions",
+      "reactionsCount": "{{count}} reactions",
+      "reactionsWithYou": "{{count}} reactions, including yours",
+      "reactionsEmpty": "Be the first to react",
+      "reactionsNone": "No reactions yet",
+      "all": "All",
+      "comments": "Comments ({{count}})",
+      "noComments": "No comments yet. Say something nice.",
+      "reactionsCount_one": "1 reaction",
+      "reactionsWithYou_one": "1 reaction, yours",
+      "coinsTotal_one": "1 total",
+      "coinsValue_one": "1 coin from {{givers}} people"
     }
   }
 }

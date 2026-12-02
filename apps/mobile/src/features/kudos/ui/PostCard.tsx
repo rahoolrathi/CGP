@@ -1,77 +1,83 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
-import { Icon, type IconName } from '../../../shared/ui/Icon';
+import { Icon } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
+import type { Colleague, KudosPost, ReactionTarget } from '../data';
+import { compactCount } from '../data/logic';
 import {
-  kudosRules,
-  reactionKinds,
-  type Colleague,
-  type KudosPost,
-  type ReactionKind,
-} from '../data';
-import { Avatar, CoinIcon, firstName, MessageText, stickers, timeAgo } from './parts';
+  AddReactionButton,
+  Avatar,
+  AvatarStack,
+  CoinIcon,
+  firstName,
+  MessageText,
+  ReactionChip,
+  StickerStamp,
+  timeAgo,
+  ValueTag,
+} from './parts';
 
-const reactionIcons: Record<ReactionKind, IconName> = {
-  clap: 'clap',
-  love: 'heart',
-  fire: 'flame',
-};
+/** Lines of message shown on the wall before "…more". */
+const MESSAGE_LINES = 3;
+/** Reactions shown on the wall; the rest sit behind a "+N" chip. */
+const CARD_REACTIONS = 2;
 
 interface PostCardProps {
   post: KudosPost;
   meId: string;
   people: Colleague[];
-  onReact: (postId: string, kind: ReactionKind) => void;
-  onComment: (postId: string, text: string) => Promise<boolean>;
+  onOpen: (postId: string) => void;
+  onReact: (target: ReactionTarget, emoji: string) => void;
+  onPickReaction: (target: ReactionTarget) => void;
   onGift: (post: KudosPost) => void;
 }
 
-/** One kudos on the wall: who recognised whom, the message, reactions, gifts and comments. */
+/**
+ * One kudos on the wall: who recognised whom, a 3-line preview of the message,
+ * the top reactions and one row of actions. Tapping anywhere else opens the details.
+ */
 export const PostCard = memo(function PostCard({
   post,
   meId,
   people,
+  onOpen,
   onReact,
-  onComment,
+  onPickReaction,
   onGift,
 }: PostCardProps) {
   const { t } = useTranslation();
   const { colors, scheme } = useTheme();
   const dark = scheme === 'dark';
-  const [open, setOpen] = useState(
-    post.comments.length > 0 && post.recipients.some((r) => r.id === meId),
-  );
-  const [draft, setDraft] = useState('');
-  const [sending, setSending] = useState(false);
+  const [clamped, setClamped] = useState(false);
 
   const nameOf = (person: Colleague, lower = false) =>
     person.id === meId
       ? t(lower ? 'kudos.card.youLower' : 'kudos.card.you')
       : firstName(person.fullName);
-  const [lead, ...others] = post.recipients;
-  const sticker = post.sticker ? stickers[post.sticker] : null;
+  const recipients = post.recipients;
+  const many = recipients.length > 1;
+  const named = recipients.slice(0, 2);
+  const extra = recipients.length - named.length;
+  const iAmRecipient = recipients.some((r) => r.id === meId);
+  const top = [...post.reactions].sort((a, b) => b.count - a.count).slice(0, CARD_REACTIONS);
+  const hiddenReactions = post.reactions.length - top.length;
   const muted = colors.textSecondary;
+  const open = () => onOpen(post.id);
 
-  const send = async () => {
-    if (!draft.trim() || sending) return;
-    setSending(true);
-    const ok = await onComment(post.id, draft);
-    setSending(false);
-    if (ok) setDraft('');
-  };
-
-  const giftSummary =
-    post.coins === 0
-      ? t('kudos.card.giftFirst')
-      : post.gifterCount === 1
-        ? t('kudos.card.giftSummaryOne', { coins: post.coins })
-        : t('kudos.card.giftSummary', { coins: post.coins, count: post.gifterCount });
+  const meta = many
+    ? t('kudos.card.people', { count: recipients.length })
+    : (recipients[0]?.departmentName ?? '');
 
   return (
-    <View
+    <PressableScale
+      onPress={open}
+      pressedScale={0.985}
+      accessibilityRole="button"
+      accessibilityHint={t('kudos.card.openHint')}
       style={[
         styles.card,
         {
@@ -83,344 +89,256 @@ export const PostCard = memo(function PostCard({
       ]}
     >
       <View style={styles.head}>
-        <View style={styles.pair}>
-          <Avatar person={post.author} size={42} ring={colors.surface} />
-          {lead && (
-            <View style={styles.pairSecond}>
-              <Avatar person={lead} size={38} ring={colors.surface} ringWidth={3} />
+        {many ? (
+          <View style={styles.groupFaces}>
+            <Avatar person={post.author} size={40} ring={colors.surface} />
+            <View style={styles.groupStack}>
+              <AvatarStack
+                people={recipients}
+                size={28}
+                max={2}
+                overlap={11}
+                ring={colors.surface}
+              />
             </View>
-          )}
-        </View>
+          </View>
+        ) : (
+          <View style={styles.pair}>
+            <Avatar person={post.author} size={42} ring={colors.surface} />
+            {recipients[0] && (
+              <View style={styles.pairSecond}>
+                <Avatar person={recipients[0]} size={38} ring={colors.surface} ringWidth={3} />
+              </View>
+            )}
+          </View>
+        )}
         <View style={styles.headText}>
           <Text style={[styles.headline, { color: colors.textPrimary }]} numberOfLines={2}>
             <Text style={styles.bold}>{nameOf(post.author)}</Text>
             <Text style={{ color: muted }}>{` ${t('kudos.card.recognised')} `}</Text>
-            {lead && <Text style={styles.bold}>{nameOf(lead, true)}</Text>}
-            {others.length > 0 && (
+            <Text style={styles.bold}>
+              {named.map((p) => nameOf(p, true)).join(t('kudos.card.listSeparator'))}
+            </Text>
+            {extra > 0 && (
               <Text style={[styles.bold, { color: colors.primary }]}>
-                {` ${t('kudos.card.andMore', { count: others.length })}`}
+                {` ${t('kudos.card.andMore', { count: extra })}`}
               </Text>
             )}
           </Text>
           <Text style={[styles.meta, { color: muted }]} numberOfLines={1}>
-            {`${lead?.departmentName ?? ''} · ${timeAgo(post.createdAt, t)}`}
+            {`${meta} · ${timeAgo(post.createdAt, t)}`}
           </Text>
         </View>
+      </View>
+
+      <View style={styles.tags}>
+        <ValueTag value={post.value} />
+        {post.sticker && <StickerStamp id={post.sticker} />}
         {post.coins > 0 && (
-          <View style={[styles.coinBadge, { backgroundColor: colors.coinMuted }]}>
-            <CoinIcon size={16} />
+          <View
+            style={[styles.coinBadge, { backgroundColor: colors.coinMuted }]}
+            accessible
+            accessibilityLabel={t('kudos.card.coinsA11y', { count: post.coins })}
+          >
+            <CoinIcon size={15} />
             <Text style={[styles.coinBadgeText, { color: dark ? colors.coin : palette.gold700 }]}>
-              {t('kudos.card.coinsBadge', { count: post.coins })}
+              {t('kudos.card.coinsBadge', { count: compactCount(post.coins) })}
             </Text>
           </View>
         )}
       </View>
 
-      <View style={styles.body}>
+      <View style={styles.messageBox}>
+        {/* Invisible full-length copy: tells us whether the visible text runs past 3 lines. */}
         <View
-          style={[
-            styles.valueTag,
-            { backgroundColor: dark ? colors.primaryMuted : palette.maroon50 },
-          ]}
+          style={styles.measure}
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
         >
-          <Icon
-            name="star"
-            color={dark ? colors.onHero : colors.primary}
-            size={13}
-            strokeWidth={2.2}
+          <MessageText
+            text={post.message}
+            people={people}
+            style={styles.message}
+            onTextLayout={(event) => setClamped(event.nativeEvent.lines.length > MESSAGE_LINES)}
           />
-          <Text style={[styles.valueText, { color: dark ? colors.onHero : colors.primary }]}>
-            {t(`kudos.values.${post.value}`)}
-          </Text>
         </View>
         <MessageText
           text={post.message}
           people={people}
+          numberOfLines={MESSAGE_LINES}
           style={[styles.message, { color: colors.textPrimary }]}
         />
-        {sticker && post.sticker && (
-          <View
-            style={[styles.sticker, { backgroundColor: sticker.bg, borderColor: sticker.edge }]}
-            accessible
-            accessibilityLabel={t(`kudos.stickers.${post.sticker}`)}
+        {clamped && (
+          <PressableScale
+            onPress={open}
+            pressedScale={0.94}
+            accessibilityRole="button"
+            accessibilityLabel={t('kudos.card.readMore')}
+            style={styles.more}
           >
-            <Text style={[styles.stickerArabic, { color: sticker.fg }]}>{sticker.arabic}</Text>
-            <Text style={[styles.stickerLatin, { color: sticker.fg }]}>
-              {t(`kudos.stickers.${post.sticker}`)}
+            <Svg width={28} height={22}>
+              <Defs>
+                <LinearGradient id={`fade-${post.id}`} x1="0" y1="0" x2="1" y2="0">
+                  <Stop offset="0" stopColor={colors.surface} stopOpacity={0} />
+                  <Stop offset="1" stopColor={colors.surface} stopOpacity={1} />
+                </LinearGradient>
+              </Defs>
+              <Rect width={28} height={22} fill={`url(#fade-${post.id})`} />
+            </Svg>
+            <Text style={[styles.moreText, { color: muted, backgroundColor: colors.surface }]}>
+              {t('kudos.card.more')}
             </Text>
-          </View>
+          </PressableScale>
         )}
       </View>
 
-      <View style={styles.reactions}>
-        {reactionKinds.map((kind) => {
-          const mine = post.myReactions.includes(kind);
-          const count = post.reactions[kind];
-          return (
-            <PressableScale
-              key={kind}
-              onPress={() => onReact(post.id, kind)}
-              pressedScale={0.88}
-              accessibilityRole="button"
-              accessibilityState={{ selected: mine }}
-              accessibilityLabel={t('kudos.card.reaction', {
-                name: t(`kudos.reactions.${kind}`),
-                count,
-              })}
-              style={[
-                styles.reaction,
-                mine
-                  ? { backgroundColor: colors.primary, borderColor: colors.primary }
-                  : { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}
-            >
-              <Icon
-                name={reactionIcons[kind]}
-                color={mine ? colors.onPrimary : colors.textSecondary}
-                size={16}
-              />
-              <Text
-                style={[
-                  styles.reactionText,
-                  { color: mine ? colors.onPrimary : colors.textSecondary },
-                ]}
-              >
-                {count}
-              </Text>
-            </PressableScale>
-          );
-        })}
-        <View style={styles.flex} />
-        <PressableScale
-          onPress={() => setOpen((value) => !value)}
-          accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
-          accessibilityLabel={t('kudos.card.comments', { count: post.comments.length })}
-          style={styles.commentToggle}
-        >
-          <Icon name="message" color={colors.textSecondary} size={17} />
-          <Text style={[styles.reactionText, { color: colors.textSecondary }]}>
-            {post.comments.length}
-          </Text>
-        </PressableScale>
-      </View>
-
-      <View style={[styles.giftBar, { borderTopColor: colors.surfaceMuted }]}>
-        <Text style={[styles.giftSummary, { color: muted }]} numberOfLines={1}>
-          {giftSummary}
-        </Text>
-        <PressableScale
-          onPress={() => onGift(post)}
-          accessibilityRole="button"
-          style={[styles.giftButton, { backgroundColor: colors.primary }]}
-        >
-          <CoinIcon size={15} />
-          <Text style={[styles.giftButtonText, { color: colors.onPrimary }]}>
-            {t('kudos.card.giftButton')}
-          </Text>
-        </PressableScale>
-      </View>
-
-      {open && (
-        <View
-          style={[
-            styles.comments,
-            {
-              backgroundColor: dark ? colors.background : '#FAF8F7',
-              borderTopColor: colors.surfaceMuted,
-            },
-          ]}
-        >
-          {post.comments.map((comment) => (
-            <View key={comment.id} style={styles.comment}>
-              <Avatar person={comment.author} size={30} />
-              <View
-                style={[
-                  styles.bubble,
-                  { backgroundColor: colors.surface, borderColor: colors.surfaceMuted },
-                ]}
-              >
-                <Text style={[styles.commentName, { color: colors.textPrimary }]}>
-                  {nameOf(comment.author)}
-                  <Text style={[styles.commentTime, { color: muted }]}>
-                    {`  ${timeAgo(comment.createdAt, t)}`}
-                  </Text>
-                </Text>
-                <MessageText
-                  text={comment.text}
-                  people={people}
-                  style={[styles.commentText, { color: colors.textPrimary }]}
-                />
-              </View>
-            </View>
-          ))}
-          <View style={styles.commentInputRow}>
-            <TextInput
-              value={draft}
-              onChangeText={setDraft}
-              placeholder={t('kudos.card.commentPlaceholder')}
-              placeholderTextColor={muted}
-              maxLength={kudosRules.maxCommentLength}
-              accessibilityLabel={t('kudos.card.commentPlaceholder')}
-              onSubmitEditing={send}
-              returnKeyType="send"
-              style={[
-                styles.commentInput,
-                {
-                  color: colors.textPrimary,
-                  borderColor: colors.border,
-                  backgroundColor: colors.surface,
-                },
-              ]}
+      <View style={styles.actions}>
+        <View style={styles.chips}>
+          {top.map((reaction) => (
+            <ReactionChip
+              key={reaction.emoji}
+              reaction={reaction}
+              onPress={() => onReact({ postId: post.id }, reaction.emoji)}
             />
+          ))}
+          {hiddenReactions > 0 && (
             <PressableScale
-              onPress={send}
-              disabled={!draft.trim() || sending}
+              onPress={open}
+              pressedScale={0.9}
               accessibilityRole="button"
-              accessibilityLabel={t('kudos.card.sendComment')}
+              accessibilityLabel={t('kudos.card.moreReactions', { count: hiddenReactions })}
               style={[
-                styles.sendButton,
-                { backgroundColor: colors.primary, opacity: draft.trim() && !sending ? 1 : 0.45 },
+                styles.moreChip,
+                { backgroundColor: colors.background, borderColor: colors.surfaceMuted },
               ]}
             >
-              <Icon name="send" color={colors.onPrimary} size={18} />
+              <Text style={[styles.moreChipText, { color: muted }]}>{`+${hiddenReactions}`}</Text>
             </PressableScale>
-          </View>
+          )}
         </View>
-      )}
-    </View>
+        <AddReactionButton
+          onPress={() => onPickReaction({ postId: post.id })}
+          label={t('kudos.reactions.add')}
+          size={40}
+        />
+        <PressableScale
+          onPress={open}
+          pressedScale={0.9}
+          accessibilityRole="button"
+          accessibilityLabel={t('kudos.card.comments', { count: post.comments.length })}
+          style={styles.commentButton}
+        >
+          <Icon name="message" color={muted} size={19} />
+          {post.comments.length > 0 && (
+            <Text style={[styles.commentCount, { color: muted }]}>
+              {compactCount(post.comments.length)}
+            </Text>
+          )}
+        </PressableScale>
+        {!iAmRecipient && (
+          <PressableScale
+            onPress={() => onGift(post)}
+            accessibilityRole="button"
+            accessibilityLabel={t('kudos.card.giftButton')}
+            style={[styles.gift, { backgroundColor: colors.primary }]}
+          >
+            <CoinIcon size={15} />
+            <Text style={[styles.giftText, { color: colors.onPrimary }]}>
+              {t('kudos.card.gift')}
+            </Text>
+          </PressableScale>
+        )}
+      </View>
+    </PressableScale>
   );
 });
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.xl - 4, overflow: 'hidden' },
+  card: { borderRadius: radius.xl - 4, paddingTop: spacing.lg, overflow: 'hidden' },
   head: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-  },
-  pair: { width: 62, height: 44 },
-  pairSecond: { position: 'absolute', start: 22, top: 4 },
-  headText: { flex: 1, minWidth: 0 },
-  headline: { fontSize: 14, lineHeight: 19, textAlign: 'left' },
-  bold: { fontWeight: typography.weight.bold },
-  meta: { fontSize: 12, marginTop: 2, textAlign: 'left' },
-  coinBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: radius.pill,
-  },
-  coinBadgeText: { fontSize: 13, fontWeight: typography.weight.bold },
-  body: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: 10 },
-  valueTag: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: radius.pill,
-  },
-  valueText: { fontSize: 12, fontWeight: typography.weight.bold },
-  message: { fontSize: 15, lineHeight: 22, textAlign: 'left' },
-  sticker: {
-    alignSelf: 'flex-start',
-    transform: [{ rotate: '-4deg' }],
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-    borderRadius: 18,
-    borderWidth: 3,
-    borderStyle: 'dashed',
-    alignItems: 'center',
-  },
-  stickerArabic: { fontSize: 26, lineHeight: 34, fontWeight: typography.weight.bold },
-  stickerLatin: {
-    fontSize: 11,
-    fontWeight: typography.weight.heavy,
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-  },
-  reactions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: spacing.lg,
-    paddingTop: 14,
-    paddingBottom: spacing.md,
-  },
-  reaction: {
-    height: 36,
-    minWidth: 48,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  reactionText: { fontSize: 13, fontWeight: typography.weight.bold, fontVariant: ['tabular-nums'] },
-  flex: { flex: 1 },
-  commentToggle: {
-    height: 48,
-    minWidth: 48,
-    paddingHorizontal: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  giftBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     paddingHorizontal: spacing.lg,
-    paddingVertical: 10,
-    borderTopWidth: 1,
   },
-  giftSummary: { flex: 1, fontSize: 13, textAlign: 'left' },
-  giftButton: {
-    height: 40,
-    paddingHorizontal: 14,
+  pair: { width: 62, height: 44 },
+  pairSecond: { position: 'absolute', start: 22, top: 4 },
+  groupFaces: { width: 92, height: 44, justifyContent: 'center' },
+  groupStack: { position: 'absolute', start: 30, top: 8 },
+  headText: { flex: 1, minWidth: 0 },
+  headline: { fontSize: 14, lineHeight: 19, textAlign: 'left' },
+  bold: { fontWeight: typography.weight.bold },
+  meta: { fontSize: 12, marginTop: 2, textAlign: 'left' },
+  tags: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: spacing.lg,
+    marginTop: 12,
+  },
+  coinBadge: {
+    marginStart: 'auto',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radius.pill,
+  },
+  coinBadgeText: { fontSize: 13, fontWeight: typography.weight.bold },
+  messageBox: { marginTop: 10, marginHorizontal: spacing.lg },
+  measure: { position: 'absolute', start: 0, end: 0, top: 0, opacity: 0 },
+  message: { fontSize: 15, lineHeight: 22, textAlign: 'left' },
+  more: { position: 'absolute', end: 0, bottom: 0, flexDirection: 'row', alignItems: 'center' },
+  moreText: { fontSize: 15, lineHeight: 22, fontWeight: typography.weight.bold },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingStart: spacing.lg,
+    paddingEnd: 10,
+    paddingTop: 8,
+    paddingBottom: 10,
+  },
+  chips: {
+    flex: 1,
+    minWidth: 0,
+    height: 32,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 4,
+    overflow: 'hidden',
+    paddingTop: 1,
+  },
+  moreChip: {
+    height: 30,
+    paddingHorizontal: 9,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    justifyContent: 'center',
+  },
+  moreChipText: { fontSize: 12, fontWeight: typography.weight.bold },
+  commentButton: {
+    minWidth: 40,
+    height: 44,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  commentCount: { fontSize: 13, fontWeight: typography.weight.bold },
+  gift: {
+    marginStart: 4,
+    height: 36,
+    paddingHorizontal: 12,
     borderRadius: radius.pill,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  giftButtonText: { fontSize: 13, fontWeight: typography.weight.bold },
-  comments: { borderTopWidth: 1, padding: spacing.md, paddingHorizontal: spacing.lg, gap: 10 },
-  comment: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  bubble: {
-    flexShrink: 1,
-    borderWidth: 1,
-    borderRadius: 16,
-    borderTopStartRadius: 4,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  commentName: { fontSize: 12, fontWeight: typography.weight.bold, textAlign: 'left' },
-  commentTime: { fontWeight: typography.weight.regular },
-  commentText: { fontSize: 14, lineHeight: 20, textAlign: 'left' },
-  commentInputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  commentInput: {
-    flex: 1,
-    height: 44,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    paddingHorizontal: spacing.lg,
-    fontSize: 14,
-    textAlign: 'auto',
-  },
-  sendButton: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  giftText: { fontSize: 13, fontWeight: typography.weight.bold },
 });

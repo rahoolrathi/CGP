@@ -8,9 +8,10 @@ import {
   type KudosErrorCode,
   type KudosPost,
   type NewKudos,
-  type ReactionKind,
+  type ReactionTarget,
   type Wallet,
 } from './index';
+import { toggleReaction } from './logic';
 
 export interface KudosState {
   status: 'idle' | 'loading' | 'ready' | 'error';
@@ -18,6 +19,8 @@ export interface KudosState {
   loadingMore: boolean;
   filter: FeedFilter;
   posts: KudosPost[];
+  /** Posts opened directly (e.g. from a link) that are not in the loaded feed. */
+  opened: Record<string, KudosPost>;
   nextCursor: string | null;
   wallet: Wallet | null;
   directory: Directory | null;
@@ -32,6 +35,7 @@ let state: KudosState = {
   loadingMore: false,
   filter: 'all',
   posts: [],
+  opened: {},
   nextCursor: null,
   wallet: null,
   directory: null,
@@ -44,8 +48,34 @@ function set(patch: Partial<KudosState>) {
   listeners.forEach((listener) => listener());
 }
 
+function findPost(postId: string): KudosPost | undefined {
+  return state.posts.find((p) => p.id === postId) ?? state.opened[postId];
+}
+
 function patchPost(postId: string, change: (post: KudosPost) => KudosPost) {
-  set({ posts: state.posts.map((post) => (post.id === postId ? change(post) : post)) });
+  const opened = state.opened[postId];
+  set({
+    posts: state.posts.map((post) => (post.id === postId ? change(post) : post)),
+    opened: opened ? { ...state.opened, [postId]: change(opened) } : state.opened,
+  });
+}
+
+/** Applies one emoji toggle to a post or to one of its comments. */
+function applyReaction(post: KudosPost, target: ReactionTarget, emoji: string, on: boolean) {
+  if (!target.commentId) return { ...post, reactions: toggleReaction(post.reactions, emoji, on) };
+  return {
+    ...post,
+    comments: post.comments.map((c) =>
+      c.id === target.commentId ? { ...c, reactions: toggleReaction(c.reactions, emoji, on) } : c,
+    ),
+  };
+}
+
+function isMine(post: KudosPost, target: ReactionTarget, emoji: string): boolean {
+  const list = target.commentId
+    ? post.comments.find((c) => c.id === target.commentId)?.reactions
+    : post.reactions;
+  return list?.some((r) => r.emoji === emoji && r.mine) ?? false;
 }
 
 function codeOf(error: unknown): KudosErrorCode {
@@ -103,22 +133,30 @@ export const kudosActions = {
     }
   },
 
-  /** Optimistic: the count changes at once and rolls back if the server refuses. */
-  async toggleReaction(postId: string, kind: ReactionKind): Promise<ActionResult> {
-    const post = state.posts.find((p) => p.id === postId);
-    if (!post) return 'invalidInput';
-    const on = !post.myReactions.includes(kind);
-    const apply = (p: KudosPost, add: boolean): KudosPost => ({
-      ...p,
-      myReactions: add ? [...p.myReactions, kind] : p.myReactions.filter((k) => k !== kind),
-      reactions: { ...p.reactions, [kind]: p.reactions[kind] + (add ? 1 : -1) },
-    });
-    patchPost(postId, (p) => apply(p, on));
+  /** Loads one post for the details screen when it is not already on the wall. */
+  async loadPost(postId: string): Promise<ActionResult> {
     try {
-      await kudosRepository.setReaction(postId, kind, on);
+      const post = await kudosRepository.getPost(postId);
+      set({ opened: { ...state.opened, [postId]: post } });
+      if (!state.directory) set({ directory: await kudosRepository.getDirectory() });
+      if (!state.wallet) set({ wallet: await kudosRepository.getWallet() });
       return null;
     } catch (error) {
-      patchPost(postId, (p) => apply(p, !on));
+      return codeOf(error);
+    }
+  },
+
+  /** Optimistic: the emoji appears or goes at once and rolls back if the server refuses. */
+  async toggleReaction(target: ReactionTarget, emoji: string): Promise<ActionResult> {
+    const post = findPost(target.postId);
+    if (!post) return 'invalidInput';
+    const on = !isMine(post, target, emoji);
+    patchPost(target.postId, (p) => applyReaction(p, target, emoji, on));
+    try {
+      await kudosRepository.setReaction(target, emoji, on);
+      return null;
+    } catch (error) {
+      patchPost(target.postId, (p) => applyReaction(p, target, emoji, !on));
       return codeOf(error);
     }
   },
@@ -133,9 +171,15 @@ export const kudosActions = {
     }
   },
 
-  async giftCoins(postId: string, amount: number): Promise<ActionResult> {
+  /** `recipientIds: null` shares the gift between everyone recognised on the post. */
+  async giftCoins(
+    postId: string,
+    amount: number,
+    recipientIds: string[] | null,
+    idempotencyKey: string = newIdempotencyKey(),
+  ): Promise<ActionResult> {
     try {
-      const updated = await kudosRepository.giftCoins(postId, amount, newIdempotencyKey());
+      const updated = await kudosRepository.giftCoins(postId, amount, recipientIds, idempotencyKey);
       patchPost(postId, () => updated);
       set({ wallet: await kudosRepository.getWallet() });
       return null;
@@ -166,4 +210,9 @@ function subscribe(listener: () => void) {
 /** Kudos data shared by the wall and the compose screen. */
 export function useKudosState(): KudosState {
   return useSyncExternalStore(subscribe, () => state);
+}
+
+/** One post wherever it was loaded from (the wall or opened directly). */
+export function useKudosPost(postId: string): KudosPost | undefined {
+  return useSyncExternalStore(subscribe, () => findPost(postId));
 }

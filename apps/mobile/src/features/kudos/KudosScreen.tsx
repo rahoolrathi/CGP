@@ -1,6 +1,6 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -10,6 +10,8 @@ import {
   StyleSheet,
   Text,
   View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { AppHeader } from '../../shared/navigation/AppHeader';
@@ -24,26 +26,39 @@ import {
   kudosRules,
   type KudosErrorCode,
   type KudosPost,
-  type ReactionKind,
+  type ReactionTarget,
 } from './data';
 import { kudosActions, useKudosState } from './data/kudosStore';
+import { myEmojis } from './data/logic';
+import { EmojiPicker } from './ui/EmojiPicker';
 import { GiftSheet } from './ui/GiftSheet';
-import { CoinIcon, firstName } from './ui/parts';
+import { CoinIcon } from './ui/parts';
 import { PostCard } from './ui/PostCard';
 import { Toast, useToast } from './ui/Toast';
 
 const FAB_SIZE = 60;
+/** Scroll distance in one direction before the wallet hides or comes back. */
+const SCROLL_SLOP = 8;
 
-/** The Kudos wall: coin wallet and filters stay on top, posts scroll underneath. */
+/**
+ * The Kudos wall. The coin wallet and filters slide away while scrolling down, leaving
+ * a small coin pill in the top bar; scrolling up or tapping the pill brings them back.
+ */
 export function KudosScreen() {
   const { t } = useTranslation();
   const { colors, scheme } = useTheme();
   const me = useCurrentEmployee();
   const state = useKudosState();
   const clearance = useTabBarClearance();
+  const reduceMotion = useReduceMotion();
   const toast = useToast();
   const [giftPost, setGiftPost] = useState<KudosPost | null>(null);
-  const [gifting, setGifting] = useState(false);
+  const [pickTarget, setPickTarget] = useState<ReactionTarget | null>(null);
+  const [topHeight, setTopHeight] = useState(148);
+  const [collapsed, setCollapsed] = useState(false);
+  const [collapse] = useState(() => new Animated.Value(0));
+  const lastY = useRef(0);
+  const turnY = useRef(0);
   const dark = scheme === 'dark';
 
   useEffect(() => {
@@ -59,22 +74,48 @@ export function KudosScreen() {
   const wallet = state.wallet;
   const left = wallet ? Math.max(wallet.dailyGiftCap - wallet.givenToday, 0) : 0;
 
+  const setHeader = useCallback(
+    (hide: boolean) => {
+      setCollapsed(hide);
+      const toValue = hide ? 1 : 0;
+      if (reduceMotion) collapse.setValue(toValue);
+      else
+        Animated.spring(collapse, {
+          toValue,
+          useNativeDriver: true,
+          damping: 26,
+          stiffness: 260,
+        }).start();
+    },
+    [collapse, reduceMotion],
+  );
+
+  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const y = event.nativeEvent.contentOffset.y;
+    const goingDown = y > lastY.current;
+    const wasDown = lastY.current > turnY.current;
+    if (goingDown !== wasDown) turnY.current = lastY.current;
+    lastY.current = y;
+    if (y <= topHeight / 2) {
+      if (collapsed) setHeader(false);
+      return;
+    }
+    const travelled = y - turnY.current;
+    if (!collapsed && travelled > SCROLL_SLOP) setHeader(true);
+    else if (collapsed && travelled < -SCROLL_SLOP) setHeader(false);
+  };
+
   const onReact = useCallback(
-    async (postId: string, kind: ReactionKind) => {
-      const error = await kudosActions.toggleReaction(postId, kind);
+    async (target: ReactionTarget, emoji: string) => {
+      const error = await kudosActions.toggleReaction(target, emoji);
       if (error) toast.show(errorText(error));
     },
     [toast, errorText],
   );
 
-  const onComment = useCallback(
-    async (postId: string, text: string) => {
-      const error = await kudosActions.addComment(postId, text);
-      if (error) toast.show(errorText(error));
-      return error === null;
-    },
-    [toast, errorText],
-  );
+  const onOpen = useCallback((postId: string) => {
+    router.push({ pathname: '/kudos/[id]', params: { id: postId } });
+  }, []);
 
   const onGift = useCallback(
     (post: KudosPost) => {
@@ -91,122 +132,101 @@ export function KudosScreen() {
     [me.id, left, toast, errorText],
   );
 
-  const sendGift = async (amount: number) => {
-    if (!giftPost) return;
-    setGifting(true);
-    const error = await kudosActions.giftCoins(giftPost.id, amount);
-    setGifting(false);
-    const name = firstName(giftPost.recipients[0]?.fullName ?? '');
-    setGiftPost(null);
-    toast.show(error ? errorText(error) : t('kudos.toast.gifted', { count: amount, name }));
-  };
-
+  const pickPost = pickTarget ? state.posts.find((p) => p.id === pickTarget.postId) : undefined;
   const capShare = wallet && wallet.dailyGiftCap > 0 ? left / wallet.dailyGiftCap : 0;
+  const headerShift = collapse.interpolate({ inputRange: [0, 1], outputRange: [0, -topHeight] });
+  const headerFade = collapse.interpolate({
+    inputRange: [0, 0.6],
+    outputRange: [1, 0],
+    extrapolate: 'clamp',
+  });
+  const pillFade = collapse.interpolate({
+    inputRange: [0.4, 1],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
+  const titleFade = collapse.interpolate({
+    inputRange: [0, 0.5],
+    outputRange: [1, 0],
+    extrapolate: 'clamp',
+  });
+  const firstLoad = state.status === 'loading' || state.status === 'idle';
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <AppHeader title={t('kudos.title')} />
-
-      <View style={[styles.top, { backgroundColor: colors.background }]}>
-        <View style={styles.wallet} accessible accessibilityRole="summary">
-          <Svg style={StyleSheet.absoluteFill} viewBox="0 0 360 90" preserveAspectRatio="none">
-            <Defs>
-              <LinearGradient id="wallet" x1="0" y1="0" x2="1" y2="1">
-                <Stop offset="0" stopColor={palette.maroon400} />
-                <Stop offset="1" stopColor={palette.maroon700} />
-              </LinearGradient>
-            </Defs>
-            <Rect width="360" height="90" fill="url(#wallet)" />
-          </Svg>
-          <View style={styles.walletGlow} />
-          <View style={styles.walletRow}>
-            <View>
-              <Text style={styles.walletLabel}>{t('kudos.wallet.yourCoins')}</Text>
-              <View style={styles.walletBalance}>
-                <CoinIcon size={24} />
-                <Text style={styles.walletValue}>
-                  {wallet ? wallet.balance.toLocaleString() : '—'}
-                </Text>
-              </View>
-            </View>
-            <View style={styles.walletEnd}>
-              <Text style={styles.walletLabel}>{t('kudos.wallet.leftToday')}</Text>
-              <Text style={styles.walletLeft}>
-                {wallet ? t('kudos.wallet.coins', { count: left }) : '—'}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.capTrack}>
-            <View style={[styles.capFill, { width: `${Math.round(capShare * 100)}%` }]} />
-          </View>
-        </View>
-
-        <View style={styles.filters} accessibilityRole="tablist">
-          {feedFilters.map((filter) => {
-            const on = state.filter === filter;
-            return (
+      <AppHeader
+        title={t('kudos.title')}
+        titleOpacity={titleFade}
+        accessory={
+          wallet ? (
+            <Animated.View
+              style={{ opacity: pillFade }}
+              pointerEvents={collapsed ? 'auto' : 'none'}
+              importantForAccessibility={collapsed ? 'auto' : 'no-hide-descendants'}
+              accessibilityElementsHidden={!collapsed}
+            >
               <PressableScale
-                key={filter}
-                onPress={() => kudosActions.setFilter(filter)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                style={[
-                  styles.filter,
-                  on
-                    ? { backgroundColor: colors.primary, borderColor: colors.primary }
-                    : { backgroundColor: colors.surface, borderColor: colors.border },
-                ]}
+                onPress={() => setHeader(false)}
+                accessibilityRole="button"
+                accessibilityLabel={t('kudos.wallet.pillA11y', {
+                  balance: wallet.balance,
+                  left,
+                })}
+                style={[styles.pill, { backgroundColor: colors.coinMuted }]}
               >
-                <Text
-                  style={[
-                    styles.filterText,
-                    { color: on ? colors.onPrimary : colors.textSecondary },
-                  ]}
-                >
-                  {t(`kudos.filters.${filter}`)}
+                <CoinIcon size={16} />
+                <Text style={[styles.pillText, { color: dark ? colors.coin : palette.gold700 }]}>
+                  {t('kudos.wallet.pill', { balance: wallet.balance.toLocaleString(), left })}
                 </Text>
               </PressableScale>
-            );
-          })}
-        </View>
-      </View>
-
-      <FlatList
-        data={state.posts}
-        keyExtractor={(post) => post.id}
-        renderItem={({ item }) => (
-          <PostCard
-            post={item}
-            meId={me.id}
-            people={people}
-            onReact={onReact}
-            onComment={onComment}
-            onGift={onGift}
-          />
-        )}
-        contentContainerStyle={[styles.list, { paddingBottom: clearance + FAB_SIZE }]}
-        ItemSeparatorComponent={Separator}
-        keyboardShouldPersistTaps="handled"
-        onEndReachedThreshold={0.5}
-        onEndReached={() => void kudosActions.loadMore()}
-        refreshControl={
-          <RefreshControl
-            refreshing={state.refreshing}
-            onRefresh={() => void kudosActions.refresh()}
-            colors={[colors.primary]}
-            tintColor={colors.primary}
-            progressBackgroundColor={colors.surface}
-          />
+            </Animated.View>
+          ) : null
         }
-        ListEmptyComponent={
-          state.status === 'loading' || state.status === 'idle' ? (
-            <Skeleton />
-          ) : (
-            <View style={styles.empty}>
-              <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
-                {state.status === 'error' ? t('kudos.loadError') : t('kudos.empty.title')}
-              </Text>
-              {state.status === 'error' ? (
+      />
+
+      <View style={styles.body}>
+        <FlatList
+          data={state.posts}
+          keyExtractor={(post) => post.id}
+          renderItem={({ item }) => (
+            <PostCard
+              post={item}
+              meId={me.id}
+              people={people}
+              onOpen={onOpen}
+              onReact={(target, emoji) => void onReact(target, emoji)}
+              onPickReaction={setPickTarget}
+              onGift={onGift}
+            />
+          )}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          contentContainerStyle={[
+            styles.list,
+            { paddingTop: topHeight + 4, paddingBottom: clearance + FAB_SIZE },
+          ]}
+          ItemSeparatorComponent={Separator}
+          keyboardShouldPersistTaps="handled"
+          onEndReachedThreshold={0.5}
+          onEndReached={() => void kudosActions.loadMore()}
+          refreshControl={
+            <RefreshControl
+              refreshing={state.refreshing}
+              onRefresh={() => void kudosActions.refresh()}
+              progressViewOffset={topHeight}
+              colors={[colors.primary]}
+              tintColor={colors.primary}
+              progressBackgroundColor={colors.surface}
+            />
+          }
+          ListEmptyComponent={
+            firstLoad ? (
+              <Skeleton />
+            ) : state.status === 'error' ? (
+              <View style={styles.empty}>
+                <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
+                  {t('kudos.loadError')}
+                </Text>
                 <PressableScale
                   onPress={() => void kudosActions.load()}
                   accessibilityRole="button"
@@ -216,20 +236,94 @@ export function KudosScreen() {
                     {t('common.retry')}
                   </Text>
                 </PressableScale>
-              ) : (
-                <Text style={[styles.emptyBody, { color: colors.textSecondary }]}>
-                  {t('kudos.empty.body')}
+              </View>
+            ) : (
+              <EmptyWall filtered={state.filter !== 'all'} />
+            )
+          }
+          ListFooterComponent={
+            state.loadingMore ? (
+              <ActivityIndicator color={colors.primary} style={styles.more} />
+            ) : undefined
+          }
+        />
+
+        <Animated.View
+          onLayout={(event) => setTopHeight(Math.round(event.nativeEvent.layout.height))}
+          pointerEvents={collapsed ? 'none' : 'box-none'}
+          importantForAccessibility={collapsed ? 'no-hide-descendants' : 'auto'}
+          style={[
+            styles.top,
+            {
+              backgroundColor: colors.background,
+              opacity: headerFade,
+              transform: [{ translateY: headerShift }],
+            },
+          ]}
+        >
+          <View style={styles.wallet} accessible accessibilityRole="summary">
+            <Svg style={StyleSheet.absoluteFill} viewBox="0 0 360 90" preserveAspectRatio="none">
+              <Defs>
+                <LinearGradient id="wallet" x1="0" y1="0" x2="1" y2="1">
+                  <Stop offset="0" stopColor={palette.maroon400} />
+                  <Stop offset="1" stopColor={palette.maroon700} />
+                </LinearGradient>
+              </Defs>
+              <Rect width="360" height="90" fill="url(#wallet)" />
+            </Svg>
+            <View style={styles.walletGlow} />
+            <View style={styles.walletRow}>
+              <View>
+                <Text style={styles.walletLabel}>{t('kudos.wallet.yourCoins')}</Text>
+                <View style={styles.walletBalance}>
+                  <CoinIcon size={24} />
+                  <Text style={styles.walletValue}>
+                    {wallet ? wallet.balance.toLocaleString() : '—'}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.walletEnd}>
+                <Text style={styles.walletLabel}>{t('kudos.wallet.leftToday')}</Text>
+                <Text style={styles.walletLeft}>
+                  {wallet ? t('kudos.wallet.coins', { count: left }) : '—'}
                 </Text>
-              )}
+              </View>
             </View>
-          )
-        }
-        ListFooterComponent={
-          state.loadingMore ? (
-            <ActivityIndicator color={colors.primary} style={styles.more} />
-          ) : undefined
-        }
-      />
+            <View style={styles.capTrack}>
+              <View style={[styles.capFill, { width: `${Math.round(capShare * 100)}%` }]} />
+            </View>
+          </View>
+
+          <View style={styles.filters} accessibilityRole="tablist">
+            {feedFilters.map((filter) => {
+              const on = state.filter === filter;
+              return (
+                <PressableScale
+                  key={filter}
+                  onPress={() => kudosActions.setFilter(filter)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: on }}
+                  style={[
+                    styles.filter,
+                    on
+                      ? { backgroundColor: colors.primary, borderColor: colors.primary }
+                      : { backgroundColor: colors.surface, borderColor: colors.border },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.filterText,
+                      { color: on ? colors.onPrimary : colors.textSecondary },
+                    ]}
+                  >
+                    {t(`kudos.filters.${filter}`)}
+                  </Text>
+                </PressableScale>
+              );
+            })}
+          </View>
+        </Animated.View>
+      </View>
 
       <PressableScale
         onPress={() => router.push('/kudos/new')}
@@ -258,12 +352,26 @@ export function KudosScreen() {
         <Icon name="compose" color={palette.neutral0} size={26} strokeWidth={2.1} />
       </PressableScale>
 
+      <EmojiPicker
+        visible={pickTarget !== null}
+        mine={myEmojis(pickPost, pickTarget)}
+        onPick={(emoji) => {
+          const target = pickTarget;
+          setPickTarget(null);
+          if (target) void onReact(target, emoji);
+        }}
+        onClose={() => setPickTarget(null)}
+      />
+
       <GiftSheet
-        recipient={giftPost?.recipients[0] ?? null}
+        key={giftPost?.id ?? 'none'}
+        post={giftPost}
         left={left}
-        sending={gifting}
         onClose={() => setGiftPost(null)}
-        onSend={(amount) => void sendGift(amount)}
+        onDone={(error, summary) => {
+          setGiftPost(null);
+          toast.show(error ? errorText(error) : summary);
+        }}
       />
 
       <Toast
@@ -272,6 +380,48 @@ export function KudosScreen() {
         bottom={clearance + FAB_SIZE + spacing.md}
         onHide={toast.hide}
       />
+    </View>
+  );
+}
+
+/** Nothing on the wall yet: invite the first kudos, or explain an empty filter. */
+function EmptyWall({ filtered }: { filtered: boolean }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <View style={styles.empty}>
+      <View style={[styles.emptyIcon, { backgroundColor: colors.primaryMuted }]}>
+        <Text style={styles.emptyEmoji} allowFontScaling={false}>
+          👏
+        </Text>
+      </View>
+      <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
+        {t(filtered ? 'kudos.empty.filteredTitle' : 'kudos.empty.title')}
+      </Text>
+      <Text style={[styles.emptyBody, { color: colors.textSecondary }]}>
+        {t(filtered ? 'kudos.empty.filteredBody' : 'kudos.empty.body')}
+      </Text>
+      {filtered ? (
+        <PressableScale
+          onPress={() => kudosActions.setFilter('all')}
+          accessibilityRole="button"
+          style={[styles.retry, { backgroundColor: colors.surfaceMuted }]}
+        >
+          <Text style={[styles.retryText, { color: colors.primary }]}>
+            {t('kudos.empty.showAll')}
+          </Text>
+        </PressableScale>
+      ) : (
+        <PressableScale
+          onPress={() => router.push('/kudos/new')}
+          accessibilityRole="button"
+          style={[styles.retry, { backgroundColor: colors.primary }]}
+        >
+          <Text style={[styles.retryText, { color: colors.onPrimary }]}>
+            {t('kudos.empty.cta')}
+          </Text>
+        </PressableScale>
+      )}
     </View>
   );
 }
@@ -337,12 +487,25 @@ function Skeleton() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  body: { flex: 1, overflow: 'hidden' },
   top: {
+    position: 'absolute',
+    top: 0,
+    start: 0,
+    end: 0,
     paddingHorizontal: spacing.lg,
     paddingBottom: 10,
     gap: 10,
-    zIndex: 1,
   },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 34,
+    paddingHorizontal: 12,
+    borderRadius: radius.pill,
+  },
+  pillText: { fontSize: 13, fontWeight: typography.weight.bold, fontVariant: ['tabular-nums'] },
   wallet: {
     borderRadius: radius.lg,
     overflow: 'hidden',
@@ -387,7 +550,16 @@ const styles = StyleSheet.create({
   },
   filterText: { fontSize: 14, fontWeight: typography.weight.semibold },
   list: { paddingHorizontal: spacing.lg, paddingTop: 4 },
-  empty: { alignItems: 'center', gap: spacing.sm, paddingTop: 60, paddingHorizontal: spacing.xl },
+  empty: { alignItems: 'center', gap: spacing.sm, paddingTop: 48, paddingHorizontal: spacing.xl },
+  emptyIcon: {
+    width: 72,
+    height: 72,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.sm,
+  },
+  emptyEmoji: { fontSize: 34 },
   emptyTitle: { fontSize: 17, fontWeight: typography.weight.bold, textAlign: 'center' },
   emptyBody: { fontSize: 14, textAlign: 'center' },
   retry: {

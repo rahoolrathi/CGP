@@ -3,8 +3,24 @@
  * They mirror the planned `/api/v1/kudos` contract, so swapping the source needs no UI change.
  */
 
-export const reactionKinds = ['clap', 'love', 'fire'] as const;
-export type ReactionKind = (typeof reactionKinds)[number];
+/** One emoji on a post or comment: how many people used it and whether I did. */
+export interface ReactionSummary {
+  emoji: string;
+  count: number;
+  mine: boolean;
+}
+
+/** Where a reaction goes: the post itself, or one of its comments. */
+export interface ReactionTarget {
+  postId: string;
+  commentId?: string;
+}
+
+/** A person who reacted, with every emoji they used on that post. */
+export interface Reactor {
+  colleague: Colleague;
+  emojis: string[];
+}
 
 export const kudosValues = [
   'teamwork',
@@ -39,6 +55,24 @@ export interface KudosComment {
   text: string;
   /** ISO 8601, UTC. */
   createdAt: string;
+  reactions: ReactionSummary[];
+}
+
+/** Coins one recipient got on a post, from the kudos and from later gifts. */
+export interface CoinShare {
+  colleagueId: string;
+  fromKudos: number;
+  fromGifts: number;
+}
+
+/** One entry in a post's coin ledger. `recipientIds: null` means shared by everyone recognised. */
+export interface CoinEvent {
+  id: string;
+  giver: Colleague;
+  kind: 'kudos' | 'gift';
+  coins: number;
+  recipientIds: string[] | null;
+  createdAt: string;
 }
 
 export interface KudosPost {
@@ -50,11 +84,15 @@ export interface KudosPost {
   sticker: StickerId | null;
   /** Total coins on the post: what the author attached plus later gifts. */
   coins: number;
-  /** How many people have given coins on this post. */
-  gifterCount: number;
+  /** How the author divided the kudos coins between recipients. */
+  split: 'equal' | 'custom';
+  /** Coins per recipient, worked out by the server. */
+  coinShares: CoinShare[];
+  /** Who gave coins and to whom, newest last. */
+  coinEvents: CoinEvent[];
   createdAt: string;
-  reactions: Record<ReactionKind, number>;
-  myReactions: ReactionKind[];
+  /** In the order people first used them. */
+  reactions: ReactionSummary[];
   comments: KudosComment[];
 }
 
@@ -93,6 +131,8 @@ export const kudosRules = {
   maxRecipients: 10,
   maxMessageLength: 280,
   maxCommentLength: 500,
+  /** Different emojis one person can leave on a single post or comment. */
+  maxReactionsPerPerson: 20,
 } as const;
 
 export type KudosErrorCode =

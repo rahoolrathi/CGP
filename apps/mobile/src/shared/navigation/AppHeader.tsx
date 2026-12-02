@@ -1,7 +1,8 @@
 import { minTouchTarget, radius, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
 import { BrandMark } from '../ui/BrandMark';
@@ -14,10 +15,16 @@ interface AppHeaderProps {
   title?: string;
   /** Transparent header drawn over a hero background. */
   overlay?: boolean;
+  /**
+   * Shown centred over the title, e.g. a coin pill once a screen's own header has
+   * scrolled away. The screen animates it and passes `titleOpacity` to fade the title.
+   */
+  accessory?: ReactNode;
+  titleOpacity?: Animated.AnimatedInterpolation<number> | Animated.Value;
 }
 
 /** Top bar shared by every tab: menu button, logo or title, notifications. */
-export function AppHeader({ title, overlay = false }: AppHeaderProps) {
+export function AppHeader({ title, overlay = false, accessory, titleOpacity }: AppHeaderProps) {
   const { t } = useTranslation();
   const { colors, scheme } = useTheme();
   const { open } = useDrawer();
@@ -49,16 +56,21 @@ export function AppHeader({ title, overlay = false }: AppHeaderProps) {
 
       <View style={styles.center}>
         {title ? (
-          <Text
-            style={[styles.title, { color: colors.textPrimary }]}
+          <Animated.Text
+            style={[styles.title, { color: colors.textPrimary, opacity: titleOpacity ?? 1 }]}
             numberOfLines={1}
             accessibilityRole="header"
           >
             {title}
-          </Text>
+          </Animated.Text>
         ) : (
           <BrandMark tone={scheme === 'dark' ? 'onDark' : 'onLight'} size={38} />
         )}
+        {accessory ? (
+          <View style={styles.accessory} pointerEvents="box-none">
+            {accessory}
+          </View>
+        ) : null}
       </View>
 
       <PressableScale
@@ -90,6 +102,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  center: { flex: 1, alignItems: 'center' },
-  title: { fontSize: 20, fontWeight: typography.weight.bold },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  accessory: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    start: 0,
+    end: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: { flexShrink: 1, fontSize: 20, fontWeight: typography.weight.bold },
 });

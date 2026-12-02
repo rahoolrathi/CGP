@@ -5,12 +5,11 @@ import {
   feedFilters,
   KudosError,
   kudosValues,
-  reactionKinds,
   stickerIds,
   type FeedFilter,
   type KudosErrorCode,
   type NewKudos,
-  type ReactionKind,
+  type ReactionTarget,
 } from './model';
 
 /*
@@ -19,10 +18,14 @@ import {
  *   GET    /kudos/directory                      -> Directory
  *   GET    /kudos/feed?filter=all&cursor=...     -> Page<KudosPost>
  *   POST   /kudos                (Idempotency-Key) NewKudos -> KudosPost
- *   PUT    /kudos/{id}/reactions/{kind}          -> 204
- *   DELETE /kudos/{id}/reactions/{kind}          -> 204
+ *   GET    /kudos/{id}                           -> KudosPost
+ *   PUT    /kudos/{id}/reactions/{emoji}         -> 204   (emoji URL-encoded)
+ *   DELETE /kudos/{id}/reactions/{emoji}         -> 204
+ *   PUT    /kudos/{id}/comments/{cid}/reactions/{emoji}    -> 204
+ *   DELETE /kudos/{id}/comments/{cid}/reactions/{emoji}    -> 204
+ *   GET    /kudos/{id}/reactors?emoji=&cursor=   -> Page<Reactor>
  *   POST   /kudos/{id}/comments                  { text } -> KudosComment
- *   POST   /kudos/{id}/gifts     (Idempotency-Key) { amount } -> KudosPost
+ *   POST   /kudos/{id}/gifts     (Idempotency-Key) { amount, recipientIds|null } -> KudosPost
  * Responses are validated with Zod, so a contract drift fails loudly instead of rendering junk.
  */
 
@@ -33,10 +36,32 @@ const colleagueSchema = z.object({
   departmentName: z.string(),
 });
 
+const reactionSchema = z.object({
+  emoji: z.string().min(1).max(16),
+  count: z.number().int().positive(),
+  mine: z.boolean(),
+});
+
 const commentSchema = z.object({
   id: z.string(),
   author: colleagueSchema,
   text: z.string(),
+  createdAt: z.string(),
+  reactions: z.array(reactionSchema),
+});
+
+const coinShareSchema = z.object({
+  colleagueId: z.string(),
+  fromKudos: z.number().int().nonnegative(),
+  fromGifts: z.number().int().nonnegative(),
+});
+
+const coinEventSchema = z.object({
+  id: z.string(),
+  giver: colleagueSchema,
+  kind: z.enum(['kudos', 'gift']),
+  coins: z.number().int().nonnegative(),
+  recipientIds: z.array(z.string()).nullable(),
   createdAt: z.string(),
 });
 
@@ -48,10 +73,11 @@ const postSchema = z.object({
   message: z.string(),
   sticker: z.enum(stickerIds).nullable(),
   coins: z.number().int().nonnegative(),
-  gifterCount: z.number().int().nonnegative(),
+  split: z.enum(['equal', 'custom']),
+  coinShares: z.array(coinShareSchema),
+  coinEvents: z.array(coinEventSchema),
   createdAt: z.string(),
-  reactions: z.object({ clap: z.number(), love: z.number(), fire: z.number() }),
-  myReactions: z.array(z.enum(reactionKinds)),
+  reactions: z.array(reactionSchema),
   comments: z.array(commentSchema),
 });
 
@@ -67,6 +93,11 @@ const directorySchema = z.object({
 });
 
 const pageSchema = z.object({ items: z.array(postSchema), nextCursor: z.string().nullable() });
+const reactorPageSchema = z.object({
+  items: z.array(z.object({ colleague: colleagueSchema, emojis: z.array(z.string()) })),
+  nextCursor: z.string().nullable(),
+});
+const id = (value: string) => encodeURIComponent(value);
 const empty = z.undefined();
 
 const knownCodes: readonly KudosErrorCode[] = [
@@ -108,18 +139,34 @@ export class HttpKudosRepository implements KudosRepository {
     return call(() => apiRequest('POST', '/kudos', postSchema, input, { idempotencyKey }));
   }
 
-  async setReaction(postId: string, kind: ReactionKind, on: boolean) {
-    const path = `/kudos/${encodeURIComponent(postId)}/reactions/${kind}`;
-    await call(() => apiRequest(on ? 'PUT' : 'DELETE', path, empty));
+  getPost(postId: string) {
+    return call(() => apiRequest('GET', `/kudos/${id(postId)}`, postSchema));
+  }
+
+  async setReaction(target: ReactionTarget, emoji: string, on: boolean) {
+    const base = target.commentId
+      ? `/kudos/${id(target.postId)}/comments/${id(target.commentId)}`
+      : `/kudos/${id(target.postId)}`;
+    await call(() => apiRequest(on ? 'PUT' : 'DELETE', `${base}/reactions/${id(emoji)}`, empty));
+  }
+
+  listReactors(postId: string, emoji: string | null, cursor?: string | null) {
+    const params = new URLSearchParams();
+    if (emoji) params.set('emoji', emoji);
+    if (cursor) params.set('cursor', cursor);
+    const query = params.toString();
+    const path = `/kudos/${id(postId)}/reactors${query ? `?${query}` : ''}`;
+    return call(() => apiRequest('GET', path, reactorPageSchema));
   }
 
   addComment(postId: string, text: string) {
-    const path = `/kudos/${encodeURIComponent(postId)}/comments`;
+    const path = `/kudos/${id(postId)}/comments`;
     return call(() => apiRequest('POST', path, commentSchema, { text }));
   }
 
-  giftCoins(postId: string, amount: number, idempotencyKey: string) {
-    const path = `/kudos/${encodeURIComponent(postId)}/gifts`;
-    return call(() => apiRequest('POST', path, postSchema, { amount }, { idempotencyKey }));
+  giftCoins(postId: string, amount: number, recipientIds: string[] | null, idempotencyKey: string) {
+    const path = `/kudos/${id(postId)}/gifts`;
+    const body = { amount, recipientIds };
+    return call(() => apiRequest('POST', path, postSchema, body, { idempotencyKey }));
   }
 }

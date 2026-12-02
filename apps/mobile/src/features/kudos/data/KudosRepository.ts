@@ -5,7 +5,8 @@ import type {
   KudosPost,
   NewKudos,
   Page,
-  ReactionKind,
+  ReactionTarget,
+  Reactor,
   Wallet,
 } from './model';
 
@@ -18,10 +19,27 @@ export interface KudosRepository {
   getWallet(): Promise<Wallet>;
   getDirectory(): Promise<Directory>;
   listFeed(filter: FeedFilter, cursor?: string | null): Promise<Page<KudosPost>>;
+  getPost(postId: string): Promise<KudosPost>;
   createKudos(input: NewKudos, idempotencyKey: string): Promise<KudosPost>;
-  setReaction(postId: string, kind: ReactionKind, on: boolean): Promise<void>;
+  /** Adds or removes one emoji of mine on a post or a comment. */
+  setReaction(target: ReactionTarget, emoji: string, on: boolean): Promise<void>;
+  /** People who reacted to a post, optionally only those who used `emoji`. */
+  listReactors(
+    postId: string,
+    emoji: string | null,
+    cursor?: string | null,
+  ): Promise<Page<Reactor>>;
   addComment(postId: string, text: string): Promise<KudosComment>;
-  giftCoins(postId: string, amount: number, idempotencyKey: string): Promise<KudosPost>;
+  /**
+   * Gives `amount` coins in total, split equally (rounded down) between `recipientIds`,
+   * or between everyone recognised when it is null.
+   */
+  giftCoins(
+    postId: string,
+    amount: number,
+    recipientIds: string[] | null,
+    idempotencyKey: string,
+  ): Promise<KudosPost>;
 }
 
 /** Random key for one user action. Reused if the same action is retried. */

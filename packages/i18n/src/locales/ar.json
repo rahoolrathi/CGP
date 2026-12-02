@@ -232,7 +232,10 @@
     "wallet": {
       "yourCoins": "عملاتك",
       "leftToday": "المتبقي للإهداء اليوم",
-      "coins": "{{count}} عملة"
+      "coins": "{{count}} عملة",
+      "pill": "{{balance}} · متبقٍ {{left}}",
+      "pillA11y": "{{balance}} عملة، متبقٍ {{left}} للإهداء اليوم. إظهار المحفظة",
+      "coins_one": "عملة واحدة"
     },
     "filters": {
       "all": "الكل",
@@ -245,14 +248,21 @@
       "youLower": "أنت",
       "andMore": "+{{count}}",
       "coinsBadge": "+{{count}}",
-      "giftSummary": "{{coins}} عملة من {{count}} زملاء",
-      "giftSummaryOne": "{{coins}} عملة من زميل واحد",
-      "giftFirst": "كن أول من يهدي عملات",
       "giftButton": "أهدِ عملات",
       "comments": "التعليقات، {{count}}",
       "commentPlaceholder": "اكتب تعليقاً…",
       "sendComment": "إرسال التعليق",
-      "reaction": "{{name}}، {{count}}"
+      "people": "{{count}} أشخاص",
+      "openHint": "يفتح الشكر مع التعليقات والتفاعلات",
+      "listSeparator": "، ",
+      "coinsA11y": "{{count}} عملة على هذا الشكر",
+      "readMore": "اقرأ الرسالة كاملة",
+      "more": "…المزيد",
+      "moreReactions": "{{count}} تفاعلات أخرى",
+      "gift": "أهدِ",
+      "sticker": "ملصق: {{name}}",
+      "moreReactions_one": "تفاعل آخر",
+      "coinsA11y_one": "عملة واحدة على هذا الشكر"
     },
     "values": {
       "teamwork": "العمل الجماعي",
@@ -268,16 +278,36 @@
       "bravo": "برافو"
     },
     "reactions": {
-      "clap": "تصفيق",
-      "love": "حب",
-      "fire": "ملهم"
+      "add": "أضف تفاعلاً",
+      "addToComment": "تفاعل مع التعليق",
+      "chip": "{{name}}، {{count}}",
+      "chipMine": "{{name}}، {{count}}، منهم أنت. انقر لإزالة تفاعلك"
     },
     "gift": {
       "title": "أهدِ عملات إلى {{name}}",
       "note": "العملات للتقدير فقط. المتبقي اليوم {{left}} عملة.",
       "unit": "عملة",
       "send": "إرسال {{count}} عملة",
-      "close": "إغلاق"
+      "titleAll": "أهدِ عملات إلى الجميع ({{count}})",
+      "titlePick": "من يحصل على العملات؟",
+      "titleSome": "أهدِ عملات إلى {{count}} أشخاص",
+      "everyone": "الجميع ({{count}})",
+      "choose": "اختر أشخاصاً",
+      "pickHint": "انقر على من تريد الإهداء إليهم",
+      "eachAll": "يحصل كل شخص على {{count}} عملة",
+      "eachOne": "يحصل {{name}} على {{count}} عملة",
+      "eachTwo": "يحصل {{a}} و{{b}} على {{count}} عملة لكل منهما",
+      "eachMany": "يحصل {{a}} و{{b}} و{{more}} آخرون على {{count}} عملة لكل منهم",
+      "chooseFirst": "اختر من تهديه",
+      "amountA11y": "{{count}} عملة",
+      "toAll": "الجميع",
+      "toSome": "{{count}} أشخاص",
+      "send_one": "إرسال عملة واحدة",
+      "amountA11y_one": "عملة واحدة",
+      "eachAll_one": "يحصل كل شخص على عملة واحدة",
+      "eachOne_one": "يحصل {{name}} على عملة واحدة",
+      "eachTwo_one": "يحصل {{a}} و{{b}} على عملة واحدة لكل منهما",
+      "eachMany_one": "يحصل {{a}} و{{b}} و{{more}} آخرون على عملة واحدة لكل منهم"
     },
     "compose": {
       "fab": "قدّم شكراً",
@@ -325,7 +355,8 @@
     },
     "toast": {
       "posted": "نُشر الشكر على الحائط",
-      "gifted": "أُرسلت {{count}} عملة إلى {{name}}"
+      "gifted": "أُرسلت {{count}} عملة إلى {{name}}",
+      "gifted_one": "أُرسلت عملة واحدة إلى {{name}}"
     },
     "errors": {
       "dailyCapReached": "وصلت إلى حد الإهداء اليومي",
@@ -338,8 +369,12 @@
       "notEnough": "العملات غير كافية ليحصل الجميع على عملة"
     },
     "empty": {
-      "title": "لا توجد رسائل شكر بعد",
-      "body": "كن أول من يشكر زميلاً."
+      "title": "لا يوجد شكر هنا بعد",
+      "body": "كن أول من يشكر زميلاً.",
+      "cta": "قدّم أول شكر",
+      "filteredTitle": "لا شيء هنا بعد",
+      "filteredBody": "لا يوجد شكر يطابق هذا التصفية بعد.",
+      "showAll": "عرض كل الشكر"
     },
     "loadError": "تعذر تحميل الحائط.",
     "time": {
@@ -348,6 +383,113 @@
       "hours": "{{count}} س",
       "yesterday": "أمس",
       "days": "{{count}} ي"
+    },
+    "sheet": {
+      "close": "إغلاق"
+    },
+    "picker": {
+      "title": "أضف تفاعلاً",
+      "yours": "تفاعلاتك: {{emojis}}",
+      "search": "ابحث عن رمز تعبيري",
+      "results": "النتائج",
+      "none": "لا يوجد رمز يطابق “{{query}}”",
+      "sections": {
+        "frequent": "الأكثر استخداماً",
+        "smileys": "الوجوه والأشخاص",
+        "wins": "الإنجازات والنشاط",
+        "qatar": "قطر",
+        "hearts": "القلوب"
+      }
+    },
+    "emoji": {
+      "applause": "تصفيق",
+      "love": "حب",
+      "fire": "نار",
+      "raisedHands": "أيدٍ مرفوعة",
+      "hundred": "مئة نقطة",
+      "party": "احتفال",
+      "thumbsUp": "إعجاب",
+      "qatar": "علم قطر",
+      "grin": "وجه مبتسم",
+      "laughing": "ضحك",
+      "touched": "متأثر",
+      "heartEyes": "عيون قلوب",
+      "starStruck": "منبهر",
+      "cool": "رائع",
+      "celebrate": "احتفل",
+      "hug": "عناق",
+      "eyes": "عيون",
+      "mindBlown": "مذهول",
+      "thankYou": "شكراً",
+      "strong": "قوي",
+      "salute": "تحية",
+      "perfect": "ممتاز",
+      "handshake": "مصافحة",
+      "peace": "سلام",
+      "trophy": "كأس",
+      "goldMedal": "ميدالية ذهبية",
+      "medal": "ميدالية",
+      "bullseye": "إصابة الهدف",
+      "rocket": "صاروخ",
+      "star": "نجمة",
+      "sparkles": "بريق",
+      "lightning": "برق",
+      "running": "جري",
+      "walking": "مشي",
+      "trainer": "حذاء رياضي",
+      "football": "كرة قدم",
+      "trendingUp": "في صعود",
+      "gem": "جوهرة",
+      "bigBrain": "عبقري",
+      "confetti": "قصاصات ملونة",
+      "camel": "جمل",
+      "karak": "شاي كرك",
+      "palm": "نخلة",
+      "crescent": "هلال",
+      "desert": "صحراء",
+      "mosque": "مسجد",
+      "falcon": "صقر",
+      "dhow": "سفينة داو",
+      "orangeHeart": "قلب برتقالي",
+      "yellowHeart": "قلب أصفر",
+      "greenHeart": "قلب أخضر",
+      "blueHeart": "قلب أزرق",
+      "purpleHeart": "قلب بنفسجي",
+      "whiteHeart": "قلب أبيض",
+      "pinkHeart": "قلب وردي",
+      "sparklingHeart": "قلب لامع"
+    },
+    "detail": {
+      "title": "الشكر",
+      "recognised": "تم شكرهم",
+      "recognisedMany": "{{names}} و{{count}} آخرون",
+      "coins": "العملات",
+      "coinsValue": "{{count}} عملة من {{givers}} أشخاص",
+      "coinsNone": "لا توجد عملات بعد",
+      "coinsTitle": "العملات على هذا الشكر",
+      "coinsTotal": "المجموع {{count}}",
+      "ledgerKudos": "مع الشكر",
+      "ledgerKudosSplit": "مع الشكر، مقسّمة بالتساوي",
+      "ledgerKudosCustom": "مع الشكر، لكل شخص حصته",
+      "ledgerGiftAll": "هدية للجميع",
+      "ledgerGiftTo": "هدية إلى {{name}}",
+      "ledgerGiftSome": "هدية إلى {{names}}",
+      "sharedEqually": "حصل الجميع على المقدار نفسه.",
+      "sharedCustom": "تختلف المقادير لكل شخص. افتح قائمة من تم شكرهم لرؤية كل حصة.",
+      "peopleTitle": "تم شكرهم ({{count}})",
+      "reactions": "التفاعلات",
+      "reactionsTitle": "التفاعلات",
+      "reactionsCount": "{{count}} تفاعلاً",
+      "reactionsWithYou": "{{count}} تفاعلاً، منها تفاعلك",
+      "reactionsEmpty": "كن أول من يتفاعل",
+      "reactionsNone": "لا توجد تفاعلات بعد",
+      "all": "الكل",
+      "comments": "التعليقات ({{count}})",
+      "noComments": "لا توجد تعليقات بعد. قل شيئاً لطيفاً.",
+      "reactionsCount_one": "تفاعل واحد",
+      "reactionsWithYou_one": "تفاعل واحد، وهو تفاعلك",
+      "coinsTotal_one": "المجموع 1",
+      "coinsValue_one": "عملة واحدة من {{givers}} أشخاص"
     }
   }
 }
