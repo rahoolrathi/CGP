@@ -12,17 +12,24 @@ export class ApiError extends Error {
   }
 }
 
+export interface RequestOptions {
+  /** Sent as `Idempotency-Key` so the server can ignore a retried request. */
+  idempotencyKey?: string;
+}
+
 export async function apiRequest<T>(
-  method: 'GET' | 'PUT',
+  method: 'GET' | 'PUT' | 'POST' | 'DELETE',
   path: string,
   schema: z.ZodType<T>,
   body?: unknown,
+  options: RequestOptions = {},
 ): Promise<T> {
   const response = await fetch(`${baseUrl}/api/v1${path}`, {
     method,
     headers: {
       Accept: 'application/json',
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(options.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
@@ -32,5 +39,6 @@ export async function apiRequest<T>(
     throw new ApiError(response.status, problem?.code);
   }
 
+  if (response.status === 204) return schema.parse(undefined);
   return schema.parse(await response.json());
 }

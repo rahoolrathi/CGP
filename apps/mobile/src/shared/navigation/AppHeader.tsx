@@ -1,0 +1,95 @@
+import { minTouchTarget, radius, spacing, typography } from '@cgb/ui-tokens';
+import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../theme/ThemeProvider';
+import { BrandMark } from '../ui/BrandMark';
+import { Icon } from '../ui/Icon';
+import { PressableScale } from '../ui/PressableScale';
+import { useDrawer } from './DrawerContext';
+
+interface AppHeaderProps {
+  /** Screen title. Without one the CGB Steps logo is shown. */
+  title?: string;
+  /** Transparent header drawn over a hero background. */
+  overlay?: boolean;
+}
+
+/** Top bar shared by every tab: menu button, logo or title, notifications. */
+export function AppHeader({ title, overlay = false }: AppHeaderProps) {
+  const { t } = useTranslation();
+  const { colors, scheme } = useTheme();
+  const { open } = useDrawer();
+  const insets = useSafeAreaInsets();
+
+  const buttonBackground = overlay
+    ? scheme === 'dark'
+      ? 'rgba(255,255,255,0.14)'
+      : 'rgba(255,255,255,0.75)'
+    : colors.surfaceMuted;
+  const iconColor = overlay && scheme === 'dark' ? colors.onHero : colors.primary;
+
+  return (
+    <View
+      style={[
+        styles.bar,
+        { paddingTop: insets.top + spacing.sm },
+        !overlay && { backgroundColor: colors.background },
+      ]}
+    >
+      <PressableScale
+        onPress={open}
+        accessibilityRole="button"
+        accessibilityLabel={t('drawer.open')}
+        style={[styles.button, { backgroundColor: buttonBackground }]}
+      >
+        <Icon name="menu" color={iconColor} size={24} />
+      </PressableScale>
+
+      <View style={styles.center}>
+        {title ? (
+          <Text
+            style={[styles.title, { color: colors.textPrimary }]}
+            numberOfLines={1}
+            accessibilityRole="header"
+          >
+            {title}
+          </Text>
+        ) : (
+          <BrandMark tone={scheme === 'dark' ? 'onDark' : 'onLight'} size={38} />
+        )}
+      </View>
+
+      <PressableScale
+        onPress={() =>
+          router.push({ pathname: '/soon/[feature]', params: { feature: 'notifications' } })
+        }
+        accessibilityRole="button"
+        accessibilityLabel={t('features.notifications')}
+        style={[styles.button, { backgroundColor: buttonBackground }]}
+      >
+        <Icon name="bell" color={iconColor} size={24} />
+      </PressableScale>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm,
+    gap: spacing.md,
+  },
+  button: {
+    width: minTouchTarget + 4,
+    height: minTouchTarget + 4,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  center: { flex: 1, alignItems: 'center' },
+  title: { fontSize: 20, fontWeight: typography.weight.bold },
+});

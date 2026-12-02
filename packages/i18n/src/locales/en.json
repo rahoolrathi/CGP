@@ -10,7 +10,8 @@
     "delete": "Delete",
     "previous": "Previous",
     "next": "Next",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "back": "Back"
   },
   "settings": {
     "title": "Settings",
@@ -26,7 +27,11 @@
   },
   "tabs": {
     "home": "Home",
-    "profile": "Profile"
+    "profile": "Profile",
+    "rankings": "Rankings",
+    "kudos": "Kudos",
+    "challenges": "Challenges",
+    "history": "History"
   },
   "home": {
     "greeting": {
@@ -44,7 +49,6 @@
       "calories": "kcal"
     },
     "sync": {
-      "idle": "",
       "syncing": "Syncing…",
       "synced": "Up to date",
       "offline": "Saved on this phone. Will sync when online."
@@ -53,17 +57,68 @@
       "unavailable": {
         "title": "Health Connect is not available",
         "body": "Install Health Connect from the Play Store to count your steps.",
-        "action": "Open Health Connect"
+        "action": "Open Play Store"
       },
       "needsUpdate": {
-        "title": "Update Health Connect",
-        "body": "Your Health Connect app needs an update before we can read steps.",
-        "action": "Open Health Connect"
+        "title": "Get Health Connect",
+        "body": "CGB Steps reads your steps from Health Connect. Install or update it from the Play Store.",
+        "action": "Open Play Store"
       },
       "needsPermission": {
         "title": "Connect your steps",
         "body": "Allow CGB Steps to read steps, distance, exercise and calories from Health Connect.",
         "action": "Connect Health Connect"
+      }
+    },
+    "ringLabel": "{{steps}} of {{goal}} steps today",
+    "status": {
+      "syncing": "Syncing",
+      "synced": "Synced",
+      "offline": "Offline"
+    },
+    "metrics": {
+      "distance": "Distance",
+      "active": "Active time",
+      "calories": "Calories",
+      "goal": "Daily goal"
+    },
+    "units": {
+      "km": "km",
+      "min": "min",
+      "kcal": "kcal"
+    },
+    "week": {
+      "title": "This week",
+      "average": "Daily average",
+      "total": "Total",
+      "steps": "{{formatted}} steps"
+    },
+    "hi": "Hi, {{name}}",
+    "walkedToday": "Walked today",
+    "todayTitle": "Today's activity",
+    "mood": {
+      "start": "Let's get moving",
+      "keepGoing": "Keep going",
+      "almost": "Almost there",
+      "done": "Goal reached"
+    },
+    "pill": {
+      "steps": "Steps",
+      "ranking": "Ranking",
+      "ofGoal": "of goal"
+    },
+    "banners": {
+      "goal": {
+        "title": "Every step counts",
+        "body": "Reach {{goal}} steps a day and watch your ring fill up."
+      },
+      "challenges": {
+        "title": "Department challenges",
+        "body": "Team up with your department and climb the leaderboard."
+      },
+      "kudos": {
+        "title": "Send kudos",
+        "body": "Cheer on a colleague with kudos and Qatar stickers."
       }
     }
   },
@@ -148,5 +203,151 @@
     "search": "Search by name or employee ID",
     "loadError": "Couldn't load the employee list. Check your connection.",
     "switch": "Switch employee"
+  },
+  "features": {
+    "profile": "Profile",
+    "rankings": "Rankings",
+    "kudos": "Kudos wall",
+    "challenges": "Challenges",
+    "history": "History",
+    "badges": "My badges",
+    "events": "Events",
+    "coinShop": "Coin Shop",
+    "notifications": "Notifications",
+    "help": "Help & contact",
+    "about": "About CGB Steps"
+  },
+  "comingSoon": {
+    "badge": "Coming soon",
+    "body": "We're building this feature. It will arrive in a future update."
+  },
+  "drawer": {
+    "open": "Open menu",
+    "close": "Close menu",
+    "menu": "Menu",
+    "version": "Version {{version}}"
+  },
+  "kudos": {
+    "title": "Kudos",
+    "wallet": {
+      "yourCoins": "Your coins",
+      "leftToday": "Left to give today",
+      "coins": "{{count}} coins"
+    },
+    "filters": {
+      "all": "All",
+      "department": "My department",
+      "forMe": "For me"
+    },
+    "card": {
+      "recognised": "recognised",
+      "you": "You",
+      "youLower": "you",
+      "andMore": "+{{count}}",
+      "coinsBadge": "+{{count}}",
+      "giftSummary": "{{coins}} coins from {{count}} colleagues",
+      "giftSummaryOne": "{{coins}} coins from 1 colleague",
+      "giftFirst": "Be the first to gift coins",
+      "giftButton": "Gift coins",
+      "comments": "Comments, {{count}}",
+      "commentPlaceholder": "Write a comment…",
+      "sendComment": "Send comment",
+      "reaction": "{{name}}, {{count}}"
+    },
+    "values": {
+      "teamwork": "Teamwork",
+      "aboveAndBeyond": "Above & beyond",
+      "helpingHand": "Helping hand",
+      "leadership": "Leadership",
+      "customerFirst": "Customer first"
+    },
+    "stickers": {
+      "shukran": "Shukran",
+      "mabrook": "Mabrook",
+      "yalla": "Yalla",
+      "bravo": "Bravo"
+    },
+    "reactions": {
+      "clap": "Applause",
+      "love": "Love",
+      "fire": "Inspiring"
+    },
+    "gift": {
+      "title": "Gift coins to {{name}}",
+      "note": "Coins are for recognition only. {{left}} coins left today.",
+      "unit": "coins",
+      "send": "Send {{count}} coins",
+      "close": "Close"
+    },
+    "compose": {
+      "fab": "Give kudos",
+      "title": "New kudos",
+      "subtitle": "Visible to everyone at CGB",
+      "post": "Post",
+      "close": "Close",
+      "to": "To",
+      "nobody": "Nobody yet",
+      "oneSelected": "1 colleague",
+      "selected": "{{count}} of {{max}} max",
+      "pickHint": "Pick one or more colleagues below",
+      "search": "Search colleagues",
+      "allDepartments": "All",
+      "noMatch": "No colleague matches in this department.",
+      "summary": "{{names}} and {{count}} others",
+      "summaryOne": "{{names}} and 1 other",
+      "edit": "Edit",
+      "showAll": "Show all {{count}}",
+      "showLess": "Show less",
+      "clearAll": "Clear all",
+      "remove": "Remove {{name}}",
+      "recipientsA11y": "Recipients: {{names}}. Double tap to edit.",
+      "placeholderOne": "What did {{name}} do that made a difference?",
+      "placeholderMany": "What did the team do that made a difference?",
+      "placeholderNone": "What did they do that made a difference?",
+      "message": "Message",
+      "mentionHint": "Type @ to mention a colleague",
+      "mentionAdd": "+ Add",
+      "mentionIn": "In To",
+      "valuesTitle": "Recognising them for",
+      "stickerTitle": "Add a sticker",
+      "optional": "Optional",
+      "coinsTitle": "Add coins",
+      "coinsLeft": "{{count}} coins left to give today",
+      "total": "total",
+      "split": "Divide equally",
+      "individual": "Individual",
+      "none": "None",
+      "splitNote": "{{count}} coins can't be split evenly, so {{total}} will be sent.",
+      "postButton": "Post kudos",
+      "postButtonCoins": "Post kudos · {{count}} coins",
+      "fewer": "Fewer coins for {{name}}",
+      "more": "More coins for {{name}}"
+    },
+    "toast": {
+      "posted": "Kudos posted to the wall",
+      "gifted": "{{count}} coins sent to {{name}}"
+    },
+    "errors": {
+      "dailyCapReached": "Daily gift limit reached",
+      "selfGift": "You can't gift coins to yourself",
+      "tooManyRecipients": "You can recognise up to {{max}} colleagues at once",
+      "invalidInput": "Something isn't right. Check and try again.",
+      "network": "Couldn't reach the server. Try again.",
+      "needRecipient": "Pick at least one colleague",
+      "needMessage": "Write a short message first",
+      "notEnough": "Not enough for everyone to get a coin"
+    },
+    "empty": {
+      "title": "No kudos here yet",
+      "body": "Be the first to recognise a colleague."
+    },
+    "loadError": "Couldn't load the wall.",
+    "time": {
+      "now": "Just now",
+      "minutes": "{{count}}m",
+      "hours": "{{count}}h",
+      "yesterday": "Yesterday",
+      "days": "{{count}}d"
+    }
   }
 }

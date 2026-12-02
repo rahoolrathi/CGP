@@ -7,6 +7,7 @@ import {
   requestPermission,
   SdkAvailabilityStatus,
 } from 'react-native-health-connect';
+import { Linking } from 'react-native';
 import type { QatarDay } from './qatarDay';
 
 const recordTypes = ['Steps', 'Distance', 'ActiveCaloriesBurned', 'ExerciseSession'] as const;
@@ -40,7 +41,35 @@ export async function askForPermission(): Promise<HealthStatus> {
   return getHealthStatus();
 }
 
-export { openHealthConnectSettings };
+const HEALTH_CONNECT_PACKAGE = 'com.google.android.apps.healthdata';
+
+/**
+ * Before Android 14, Health Connect is a separate Play Store app. When it is missing or outdated
+ * its settings screen does not exist, so send the user to its Play Store page instead.
+ */
+export async function openHealthConnectStore(): Promise<void> {
+  const onboarding = encodeURIComponent('healthconnect://onboarding');
+  try {
+    await Linking.openURL(`market://details?id=${HEALTH_CONNECT_PACKAGE}&url=${onboarding}`);
+  } catch {
+    await Linking.openURL(
+      `https://play.google.com/store/apps/details?id=${HEALTH_CONNECT_PACKAGE}`,
+    );
+  }
+}
+
+/** Opens Health Connect's own settings, falling back to the Play Store if it cannot be opened. */
+export function openHealthConnect(status: HealthStatus): void {
+  if (status === 'ready' || status === 'needsPermission') {
+    try {
+      openHealthConnectSettings();
+      return;
+    } catch {
+      // Fall through to the store.
+    }
+  }
+  void openHealthConnectStore().catch(() => undefined);
+}
 
 /** Reads the daily totals for each day from Health Connect. */
 export async function readDays(days: QatarDay[]): Promise<DayTotals[]> {

@@ -1,96 +1,329 @@
-import { minTouchTarget, radius, spacing } from '@cgb/ui-tokens';
+import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
+import { router } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Animated, RefreshControl, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { openHealthConnect } from '../activity/healthConnect';
+import { lastQatarDays } from '../activity/qatarDay';
 import { useActivity } from '../activity/useActivity';
-import { openHealthConnectSettings } from '../activity/healthConnect';
 import type { CurrentEmployee } from '../identity/currentEmployee';
+import { useTabBarClearance } from '../../shared/navigation/TabBar';
 import { useTheme } from '../../shared/theme/ThemeProvider';
-import { AppText } from '../../shared/ui/AppText';
-import { Card } from '../../shared/ui/Card';
-import { Screen } from '../../shared/ui/Screen';
-import { GoalRing } from './GoalRing';
+import { Icon, type IconName } from '../../shared/ui/Icon';
+import { BannerCarousel, type Banner } from './BannerCarousel';
 import { greetingKey } from './greeting';
-import { StatTile } from './StatTile';
-import { WeekBars } from './WeekBars';
+import { HomeHero } from './HomeHero';
+import { NoticeCard } from './NoticeCard';
+import { StatPill } from './StatPill';
+import { useCountUp } from './useCountUp';
+import { WeekBars, type WeekDay } from './WeekBars';
 
 const DEFAULT_DAILY_GOAL = 10_000;
 
+const statusIcons: Record<'syncing' | 'synced' | 'offline', IconName> = {
+  syncing: 'sync',
+  synced: 'check',
+  offline: 'cloud',
+};
+
+function moodKey(percent: number) {
+  if (percent >= 100) return 'home.mood.done';
+  if (percent >= 70) return 'home.mood.almost';
+  if (percent > 0) return 'home.mood.keepGoing';
+  return 'home.mood.start';
+}
+
+/** Re-renders every 30 seconds so the clock in the header stays current. */
+function useNow() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
+
 export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
-  const { health, days, today, sync, connect } = useActivity(employee.id);
+  const { colors, scheme } = useTheme();
+  const { health, days, today, sync, refresh, connect } = useActivity(employee.id);
+  const [refreshing, setRefreshing] = useState(false);
+  const now = useNow();
+  const bottomClearance = useTabBarClearance();
+  const insets = useSafeAreaInsets();
+  const [scrollY] = useState(() => new Animated.Value(0));
+  // Fades in a solid strip behind the status bar once content scrolls under it.
+  const scrimOpacity = scrollY.interpolate({
+    inputRange: [0, 48],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
+
   const format = (value: number, digits = 0) =>
     value.toLocaleString(i18n.language, { maximumFractionDigits: digits });
 
+  const goal = DEFAULT_DAILY_GOAL;
   const steps = today?.steps ?? 0;
+  const shownSteps = useCountUp(steps);
+  const percent = Math.floor((steps / goal) * 100);
+
+  const week: WeekDay[] = useMemo(
+    () => (days.length > 0 ? days : lastQatarDays(7).map((day) => ({ date: day.date, steps: 0 }))),
+    [days],
+  );
+
   const firstName = employee.fullName.split(' ')[0] ?? employee.fullName;
+  const dateTime = now.toLocaleString(i18n.language, {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
+  const banners: Banner[] = [
+    {
+      key: 'goal',
+      title: t('home.banners.goal.title'),
+      body: t('home.banners.goal.body', { goal: format(goal) }),
+      icon: 'footprints',
+      colors: [palette.maroon400, palette.maroon700],
+    },
+    {
+      key: 'challenges',
+      title: t('home.banners.challenges.title'),
+      body: t('home.banners.challenges.body'),
+      action: t('comingSoon.badge'),
+      icon: 'flag',
+      colors: [palette.gold500, palette.gold700],
+      onPress: () => router.navigate('/challenges'),
+    },
+    {
+      key: 'kudos',
+      title: t('home.banners.kudos.title'),
+      body: t('home.banners.kudos.body'),
+      action: t('comingSoon.badge'),
+      icon: 'heart',
+      colors: [palette.maroon700, palette.maroon900],
+      onPress: () => router.navigate('/kudos'),
+    },
+  ];
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await refresh();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const cardStyle: ViewStyle = {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderWidth: scheme === 'dark' ? StyleSheet.hairlineWidth : 0,
+    boxShadow: scheme === 'dark' ? undefined : '0 6px 24px rgba(94, 14, 38, 0.08)',
+  };
 
   return (
-    <Screen>
-      <View>
-        <AppText variant="headline">{`${t(greetingKey(new Date()))}, ${firstName}`}</AppText>
-        <AppText tone="secondary">{t(`home.sync.${sync}`)}</AppText>
-      </View>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <Animated.ScrollView
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+          useNativeDriver: true,
+        })}
+        scrollEventThrottle={16}
+        contentContainerStyle={[styles.content, { paddingBottom: bottomClearance }]}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void onRefresh()}
+            colors={[colors.primary]}
+            progressBackgroundColor={colors.surface}
+          />
+        }
+      >
+        <HomeHero
+          hi={t('home.hi', { name: firstName })}
+          greeting={t(greetingKey(now))}
+          department={employee.departmentName}
+          dateTime={dateTime}
+          highlight={`${format((today?.distanceMeters ?? 0) / 1000, 1)} ${t('home.units.km')}`}
+          highlightCaption={t('home.walkedToday')}
+          mood={t(moodKey(percent))}
+        >
+          <StatPill
+            steps={format(shownSteps)}
+            stepsLabel={t('home.pill.steps')}
+            rank="—"
+            rankLabel={t('home.pill.ranking')}
+            onRankPress={() => router.navigate('/rankings')}
+            progress={steps / goal}
+            reached={steps >= goal}
+            percent={`${format(Math.min(percent, 100))}%`}
+            percentCaption={t('home.pill.ofGoal')}
+            ringLabel={t('home.ringLabel', { steps: format(steps), goal: format(goal) })}
+          />
+        </HomeHero>
 
-      {health !== 'ready' && health !== 'checking' && (
-        <Card>
-          <AppText variant="title">{t(`home.health.${health}.title`)}</AppText>
-          <AppText tone="secondary">{t(`home.health.${health}.body`)}</AppText>
-          <Pressable
-            accessibilityRole="button"
+        {health !== 'ready' && health !== 'checking' && (
+          <NoticeCard
+            title={t(`home.health.${health}.title`)}
+            body={t(`home.health.${health}.body`)}
+            action={t(`home.health.${health}.action`)}
             onPress={() =>
-              health === 'needsPermission' ? void connect() : openHealthConnectSettings()
+              health === 'needsPermission' ? void connect() : openHealthConnect(health)
             }
-            style={({ pressed }) => [
-              styles.button,
-              { backgroundColor: colors.primary, opacity: pressed ? 0.8 : 1 },
-            ]}
-          >
-            <AppText style={{ color: colors.onPrimary }}>
-              {t(`home.health.${health}.action`)}
-            </AppText>
-          </Pressable>
-        </Card>
-      )}
-
-      <Card style={styles.ringCard}>
-        <GoalRing
-          steps={steps}
-          goal={DEFAULT_DAILY_GOAL}
-          label={format(steps)}
-          caption={t('home.goal', { goal: format(DEFAULT_DAILY_GOAL) })}
-        />
-        {steps >= DEFAULT_DAILY_GOAL && (
-          <AppText tone="brand" variant="title">
-            {t('home.goalReached')}
-          </AppText>
+          />
         )}
-      </Card>
 
-      <View style={styles.stats}>
-        <StatTile
-          value={format((today?.distanceMeters ?? 0) / 1000, 1)}
-          label={t('home.stats.km')}
-        />
-        <StatTile value={format(today?.activeMinutes ?? 0)} label={t('home.stats.activeMinutes')} />
-        <StatTile value={format(today?.caloriesKcal ?? 0)} label={t('home.stats.calories')} />
+        <BannerCarousel banners={banners} />
+
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: colors.primary }]}>
+            {t('home.todayTitle')}
+          </Text>
+          {sync !== 'idle' && (
+            <View
+              style={[styles.status, { backgroundColor: colors.surfaceMuted }]}
+              accessible
+              accessibilityLabel={t(`home.sync.${sync}`)}
+            >
+              <Icon
+                name={statusIcons[sync]}
+                color={colors.textSecondary}
+                size={13}
+                strokeWidth={2.5}
+              />
+              <Text style={[styles.statusText, { color: colors.textSecondary }]}>
+                {t(`home.status.${sync}`)}
+              </Text>
+            </View>
+          )}
+        </View>
+
+        <View style={styles.tiles}>
+          <Tile
+            icon="timer"
+            value={format(today?.activeMinutes ?? 0)}
+            unit={t('home.units.min')}
+            label={t('home.metrics.active')}
+            style={cardStyle}
+          />
+          <Tile
+            icon="flame"
+            value={format(today?.caloriesKcal ?? 0)}
+            unit={t('home.units.kcal')}
+            label={t('home.metrics.calories')}
+            style={cardStyle}
+          />
+          <Tile
+            icon="flag"
+            value={format(goal)}
+            unit=""
+            label={t('home.metrics.goal')}
+            style={cardStyle}
+          />
+        </View>
+
+        <View style={[styles.card, cardStyle]}>
+          <WeekBars days={week} goal={goal} />
+        </View>
+      </Animated.ScrollView>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.scrim,
+          { height: insets.top, backgroundColor: colors.background, opacity: scrimOpacity },
+        ]}
+      />
+    </View>
+  );
+}
+
+function Tile({
+  icon,
+  value,
+  unit,
+  label,
+  style,
+}: {
+  icon: IconName;
+  value: string;
+  unit: string;
+  label: string;
+  style: ViewStyle;
+}) {
+  const { colors, scheme } = useTheme();
+
+  return (
+    <View style={[styles.tile, style]} accessible accessibilityLabel={`${label}: ${value} ${unit}`}>
+      <View
+        style={[
+          styles.tileIcon,
+          { backgroundColor: scheme === 'dark' ? colors.surfaceMuted : colors.primaryMuted },
+        ]}
+      >
+        <Icon name={icon} color={colors.primary} size={18} />
       </View>
-
-      {days.length > 0 && (
-        <WeekBars days={days} goal={DEFAULT_DAILY_GOAL} title={t('home.lastSevenDays')} />
-      )}
-    </Screen>
+      <View style={styles.tileValueRow}>
+        <Text style={[styles.tileValue, { color: colors.textPrimary }]} numberOfLines={1}>
+          {value}
+        </Text>
+        {unit !== '' && (
+          <Text style={[styles.tileUnit, { color: colors.textSecondary }]}>{unit}</Text>
+        )}
+      </View>
+      <Text style={[styles.tileLabel, { color: colors.textSecondary }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  ringCard: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xl },
-  stats: { flexDirection: 'row', gap: spacing.sm },
-  button: {
-    minHeight: minTouchTarget,
+  content: { gap: spacing.xl },
+  scrim: { position: 'absolute', top: 0, left: 0, right: 0 },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.xl,
+    marginBottom: -spacing.sm,
+  },
+  sectionTitle: { fontSize: 24, fontWeight: typography.weight.bold, textAlign: 'left' },
+  status: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 4,
+    borderRadius: radius.pill,
+  },
+  statusText: { fontSize: 12, fontWeight: typography.weight.semibold },
+  tiles: { flexDirection: 'row', gap: spacing.md, paddingHorizontal: spacing.lg },
+  tile: {
+    flex: 1,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
+  tileIcon: {
+    width: 34,
+    height: 34,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: spacing.sm,
+    marginBottom: spacing.xs,
   },
+  tileValueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 3 },
+  tileValue: {
+    fontSize: 20,
+    fontWeight: typography.weight.bold,
+    fontVariant: ['tabular-nums'],
+  },
+  tileUnit: { fontSize: 12 },
+  tileLabel: { fontSize: 12, textAlign: 'left' },
+  card: { marginHorizontal: spacing.lg, borderRadius: radius.xl, padding: spacing.xl },
 });

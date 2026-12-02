@@ -10,7 +10,8 @@
     "delete": "حذف",
     "previous": "السابق",
     "next": "التالي",
-    "saving": "جارٍ الحفظ…"
+    "saving": "جارٍ الحفظ…",
+    "back": "رجوع"
   },
   "settings": {
     "title": "الإعدادات",
@@ -26,7 +27,11 @@
   },
   "tabs": {
     "home": "الرئيسية",
-    "profile": "الملف الشخصي"
+    "profile": "الملف الشخصي",
+    "rankings": "الترتيب",
+    "kudos": "الإشادات",
+    "challenges": "التحديات",
+    "history": "السجل"
   },
   "home": {
     "greeting": {
@@ -44,7 +49,6 @@
       "calories": "سعرة"
     },
     "sync": {
-      "idle": "",
       "syncing": "جارٍ المزامنة…",
       "synced": "محدّث",
       "offline": "محفوظ على الهاتف. ستتم المزامنة عند الاتصال."
@@ -53,17 +57,68 @@
       "unavailable": {
         "title": "Health Connect غير متوفر",
         "body": "ثبّت Health Connect من متجر Play لحساب خطواتك.",
-        "action": "فتح Health Connect"
+        "action": "فتح متجر Play"
       },
       "needsUpdate": {
-        "title": "حدّث Health Connect",
-        "body": "يحتاج تطبيق Health Connect إلى تحديث قبل قراءة الخطوات.",
-        "action": "فتح Health Connect"
+        "title": "احصل على Health Connect",
+        "body": "يقرأ CGB Steps خطواتك من Health Connect. ثبّته أو حدّثه من متجر Play.",
+        "action": "فتح متجر Play"
       },
       "needsPermission": {
         "title": "اربط خطواتك",
         "body": "اسمح لتطبيق CGB Steps بقراءة الخطوات والمسافة والتمارين والسعرات من Health Connect.",
         "action": "ربط Health Connect"
+      }
+    },
+    "ringLabel": "{{steps}} من {{goal}} خطوة اليوم",
+    "status": {
+      "syncing": "جارٍ المزامنة",
+      "synced": "تمت المزامنة",
+      "offline": "غير متصل"
+    },
+    "metrics": {
+      "distance": "المسافة",
+      "active": "وقت النشاط",
+      "calories": "السعرات",
+      "goal": "الهدف اليومي"
+    },
+    "units": {
+      "km": "كم",
+      "min": "د",
+      "kcal": "سعرة"
+    },
+    "week": {
+      "title": "هذا الأسبوع",
+      "average": "المعدل اليومي",
+      "total": "المجموع",
+      "steps": "{{formatted}} خطوة"
+    },
+    "hi": "مرحباً، {{name}}",
+    "walkedToday": "مشيت اليوم",
+    "todayTitle": "نشاط اليوم",
+    "mood": {
+      "start": "لنبدأ الحركة",
+      "keepGoing": "واصل التقدم",
+      "almost": "اقتربت من هدفك",
+      "done": "حققت هدفك"
+    },
+    "pill": {
+      "steps": "الخطوات",
+      "ranking": "الترتيب",
+      "ofGoal": "من الهدف"
+    },
+    "banners": {
+      "goal": {
+        "title": "كل خطوة تُحتسب",
+        "body": "حقق {{goal}} خطوة يومياً وشاهد حلقتك تكتمل."
+      },
+      "challenges": {
+        "title": "تحديات الإدارات",
+        "body": "انضم إلى فريق إدارتك وتقدّم في لوحة الترتيب."
+      },
+      "kudos": {
+        "title": "أرسل إشادة",
+        "body": "شجّع زميلك بإشادة وملصقات قطرية."
       }
     }
   },
@@ -148,5 +203,151 @@
     "search": "ابحث بالاسم أو الرقم الوظيفي",
     "loadError": "تعذر تحميل قائمة الموظفين. تحقق من الاتصال.",
     "switch": "تغيير الموظف"
+  },
+  "features": {
+    "profile": "الملف الشخصي",
+    "rankings": "الترتيب",
+    "kudos": "حائط الإشادات",
+    "challenges": "التحديات",
+    "history": "السجل",
+    "badges": "أوسمتي",
+    "events": "الفعاليات",
+    "coinShop": "متجر العملات",
+    "notifications": "الإشعارات",
+    "help": "المساعدة والتواصل",
+    "about": "حول CGB Steps"
+  },
+  "comingSoon": {
+    "badge": "قريباً",
+    "body": "نعمل على هذه الميزة، وستتوفر في تحديث قادم."
+  },
+  "drawer": {
+    "open": "فتح القائمة",
+    "close": "إغلاق القائمة",
+    "menu": "القائمة",
+    "version": "الإصدار {{version}}"
+  },
+  "kudos": {
+    "title": "الشكر والتقدير",
+    "wallet": {
+      "yourCoins": "عملاتك",
+      "leftToday": "المتبقي للإهداء اليوم",
+      "coins": "{{count}} عملة"
+    },
+    "filters": {
+      "all": "الكل",
+      "department": "إدارتي",
+      "forMe": "لي"
+    },
+    "card": {
+      "recognised": "شكر",
+      "you": "أنت",
+      "youLower": "أنت",
+      "andMore": "+{{count}}",
+      "coinsBadge": "+{{count}}",
+      "giftSummary": "{{coins}} عملة من {{count}} زملاء",
+      "giftSummaryOne": "{{coins}} عملة من زميل واحد",
+      "giftFirst": "كن أول من يهدي عملات",
+      "giftButton": "أهدِ عملات",
+      "comments": "التعليقات، {{count}}",
+      "commentPlaceholder": "اكتب تعليقاً…",
+      "sendComment": "إرسال التعليق",
+      "reaction": "{{name}}، {{count}}"
+    },
+    "values": {
+      "teamwork": "العمل الجماعي",
+      "aboveAndBeyond": "ما يفوق التوقعات",
+      "helpingHand": "يد العون",
+      "leadership": "القيادة",
+      "customerFirst": "العميل أولاً"
+    },
+    "stickers": {
+      "shukran": "شكراً",
+      "mabrook": "مبروك",
+      "yalla": "يلا",
+      "bravo": "برافو"
+    },
+    "reactions": {
+      "clap": "تصفيق",
+      "love": "حب",
+      "fire": "ملهم"
+    },
+    "gift": {
+      "title": "أهدِ عملات إلى {{name}}",
+      "note": "العملات للتقدير فقط. المتبقي اليوم {{left}} عملة.",
+      "unit": "عملة",
+      "send": "إرسال {{count}} عملة",
+      "close": "إغلاق"
+    },
+    "compose": {
+      "fab": "قدّم شكراً",
+      "title": "شكر جديد",
+      "subtitle": "مرئي لجميع موظفي CGB",
+      "post": "نشر",
+      "close": "إغلاق",
+      "to": "إلى",
+      "nobody": "لم يُختر أحد",
+      "oneSelected": "زميل واحد",
+      "selected": "{{count}} من {{max}} كحد أقصى",
+      "pickHint": "اختر زميلاً أو أكثر من القائمة",
+      "search": "ابحث عن زميل",
+      "allDepartments": "الكل",
+      "noMatch": "لا يوجد زميل مطابق في هذه الإدارة.",
+      "summary": "{{names}} و{{count}} آخرين",
+      "summaryOne": "{{names}} وزميل آخر",
+      "edit": "تعديل",
+      "showAll": "عرض الكل ({{count}})",
+      "showLess": "عرض أقل",
+      "clearAll": "مسح الكل",
+      "remove": "إزالة {{name}}",
+      "recipientsA11y": "المستلمون: {{names}}. انقر مرتين للتعديل.",
+      "placeholderOne": "ما الذي فعله {{name}} وأحدث فرقاً؟",
+      "placeholderMany": "ما الذي فعله الفريق وأحدث فرقاً؟",
+      "placeholderNone": "ما الذي فعلوه وأحدث فرقاً؟",
+      "message": "الرسالة",
+      "mentionHint": "اكتب @ للإشارة إلى زميل",
+      "mentionAdd": "+ إضافة",
+      "mentionIn": "مضاف",
+      "valuesTitle": "نشكرهم على",
+      "stickerTitle": "أضف ملصقاً",
+      "optional": "اختياري",
+      "coinsTitle": "أضف عملات",
+      "coinsLeft": "المتبقي للإهداء اليوم {{count}} عملة",
+      "total": "المجموع",
+      "split": "تقسيم بالتساوي",
+      "individual": "لكل شخص",
+      "none": "لا شيء",
+      "splitNote": "لا يمكن تقسيم {{count}} عملة بالتساوي، لذا سيُرسل {{total}}.",
+      "postButton": "نشر الشكر",
+      "postButtonCoins": "نشر الشكر · {{count}} عملة",
+      "fewer": "عملات أقل لـ {{name}}",
+      "more": "عملات أكثر لـ {{name}}"
+    },
+    "toast": {
+      "posted": "نُشر الشكر على الحائط",
+      "gifted": "أُرسلت {{count}} عملة إلى {{name}}"
+    },
+    "errors": {
+      "dailyCapReached": "وصلت إلى حد الإهداء اليومي",
+      "selfGift": "لا يمكنك إهداء العملات لنفسك",
+      "tooManyRecipients": "يمكنك شكر {{max}} زملاء كحد أقصى في المرة الواحدة",
+      "invalidInput": "هناك خطأ ما. تحقق وحاول مرة أخرى.",
+      "network": "تعذر الاتصال بالخادم. حاول مرة أخرى.",
+      "needRecipient": "اختر زميلاً واحداً على الأقل",
+      "needMessage": "اكتب رسالة قصيرة أولاً",
+      "notEnough": "العملات غير كافية ليحصل الجميع على عملة"
+    },
+    "empty": {
+      "title": "لا توجد رسائل شكر بعد",
+      "body": "كن أول من يشكر زميلاً."
+    },
+    "loadError": "تعذر تحميل الحائط.",
+    "time": {
+      "now": "الآن",
+      "minutes": "{{count}} د",
+      "hours": "{{count}} س",
+      "yesterday": "أمس",
+      "days": "{{count}} ي"
+    }
   }
 }

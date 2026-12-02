@@ -2,8 +2,11 @@ export const palette = {
   maroon50: '#FBEFF3',
   maroon100: '#F3D3DE',
   maroon300: '#C9617F',
+  maroon400: '#A8264D',
   maroon500: '#8A1538',
   maroon700: '#5E0E26',
+  maroon900: '#3A0818',
+  gold100: '#FBF1D6',
   gold300: '#F1D58A',
   gold500: '#C9A227',
   gold700: '#8C6F12',
@@ -32,6 +35,11 @@ export interface ThemeColors {
   onPrimary: string;
   primaryMuted: string;
   coin: string;
+  coinMuted: string;
+  /** Top and bottom of the branded header gradient. */
+  heroStart: string;
+  heroEnd: string;
+  onHero: string;
   success: string;
   danger: string;
 }
@@ -48,6 +56,10 @@ export const colors: Record<ColorScheme, ThemeColors> = {
     onPrimary: palette.neutral0,
     primaryMuted: palette.maroon100,
     coin: palette.gold500,
+    coinMuted: palette.gold100,
+    heroStart: palette.maroon700,
+    heroEnd: palette.maroon400,
+    onHero: palette.neutral0,
     success: palette.success,
     danger: palette.danger,
   },
@@ -62,6 +74,10 @@ export const colors: Record<ColorScheme, ThemeColors> = {
     onPrimary: palette.neutral900,
     primaryMuted: palette.maroon700,
     coin: palette.gold300,
+    coinMuted: '#3B3220',
+    heroStart: palette.maroon900,
+    heroEnd: palette.maroon700,
+    onHero: palette.neutral0,
     success: '#5FB383',
     danger: '#EF6B6B',
   },

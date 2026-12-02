@@ -1,0 +1,61 @@
+import { minTouchTarget, radius, spacing, typography } from '@cgb/ui-tokens';
+import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../theme/ThemeProvider';
+import { Icon } from '../ui/Icon';
+import { PressableScale } from '../ui/PressableScale';
+
+/** Header for pushed screens (opened from the menu): back button and title. */
+export function ScreenHeader({ title }: { title: string }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  return (
+    <View
+      style={[
+        styles.bar,
+        { paddingTop: insets.top + spacing.sm, backgroundColor: colors.background },
+      ]}
+    >
+      <PressableScale
+        onPress={goBack}
+        accessibilityRole="button"
+        accessibilityLabel={t('common.back')}
+        style={[styles.button, { backgroundColor: colors.surfaceMuted }]}
+      >
+        <Icon name="back" color={colors.primary} size={22} />
+      </PressableScale>
+      <Text
+        style={[styles.title, { color: colors.textPrimary }]}
+        numberOfLines={1}
+        accessibilityRole="header"
+      >
+        {title}
+      </Text>
+      <View style={styles.button} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm,
+    gap: spacing.md,
+  },
+  button: {
+    width: minTouchTarget + 4,
+    height: minTouchTarget + 4,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: { flex: 1, textAlign: 'center', fontSize: 20, fontWeight: typography.weight.bold },
+});

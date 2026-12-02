@@ -3,5 +3,5 @@ import { useCurrentEmployee } from '../../features/identity/currentEmployee';
 
 export default function HomeRoute() {
   const employee = useCurrentEmployee();
-  return employee ? <HomeScreen employee={employee} /> : null;
+  return <HomeScreen employee={employee} />;
 }

@@ -1,49 +1,26 @@
-import { useSyncExternalStore } from 'react';
-import { z } from 'zod';
-import { preferences } from '../../shared/storage';
-
 /**
- * TEMPORARY until login is built: the employee picked on the "Who are you?" screen.
- * Anyone can pick any employee, so this is for testing only.
+ * TEMPORARY until sign-in is built (Increment 1): the app always runs as one hard-coded
+ * test employee from the seeded roster. Replace with the signed-in user's profile.
  */
-const currentEmployeeSchema = z.object({
-  id: z.string(),
-  employeeId: z.string(),
-  fullName: z.string(),
-  departmentName: z.string(),
-});
-
-export type CurrentEmployee = z.infer<typeof currentEmployeeSchema>;
-
-const listeners = new Set<() => void>();
-let cached: CurrentEmployee | null | undefined;
-
-function read(): CurrentEmployee | null {
-  if (cached !== undefined) return cached;
-  const raw = preferences.get('currentEmployee');
-  const parsed = raw ? currentEmployeeSchema.safeParse(JSON.parse(raw)) : null;
-  cached = parsed?.success ? parsed.data : null;
-  return cached;
+export interface CurrentEmployee {
+  id: string;
+  employeeId: string;
+  fullName: string;
+  departmentName: string;
 }
 
-function notify(next: CurrentEmployee | null) {
-  cached = next;
-  listeners.forEach((listener) => listener());
+const TEST_EMPLOYEE: CurrentEmployee = {
+  id: '01a21dae-68f5-7925-be25-3cb1d770824b',
+  employeeId: 'CGB1001',
+  fullName: 'Ahmed Al-Thani',
+  departmentName: 'Finance',
+};
+
+export function useCurrentEmployee(): CurrentEmployee {
+  return TEST_EMPLOYEE;
 }
 
-export function setCurrentEmployee(employee: CurrentEmployee) {
-  preferences.set('currentEmployee', JSON.stringify(employee));
-  notify(employee);
-}
-
-export function clearCurrentEmployee() {
-  preferences.remove('currentEmployee');
-  notify(null);
-}
-
-export function useCurrentEmployee() {
-  return useSyncExternalStore((listener) => {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  }, read);
+/** Same as `useCurrentEmployee`, for code outside React (data sources, stores). */
+export function getCurrentEmployee(): CurrentEmployee {
+  return TEST_EMPLOYEE;
 }
