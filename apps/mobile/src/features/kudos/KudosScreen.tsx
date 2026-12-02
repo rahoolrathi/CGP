@@ -34,7 +34,7 @@ import { EmojiPicker } from './ui/EmojiPicker';
 import { GiftSheet } from './ui/GiftSheet';
 import { CoinIcon } from './ui/parts';
 import { PostCard } from './ui/PostCard';
-import { Toast, useToast } from './ui/Toast';
+import { Toast, useToast } from '../../shared/ui/Toast';
 
 const FAB_SIZE = 60;
 /** Scroll distance in one direction before the wallet hides or comes back. */

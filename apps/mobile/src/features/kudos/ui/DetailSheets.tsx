@@ -7,7 +7,7 @@ import { PressableScale } from '../../../shared/ui/PressableScale';
 import { kudosRepository, type CoinEvent, type KudosPost, type Page, type Reactor } from '../data';
 import { compactCount, sharesAreEqual } from '../data/logic';
 import { Avatar, CoinIcon, firstName, timeAgo } from './parts';
-import { BottomSheet } from './BottomSheet';
+import { BottomSheet } from '../../../shared/ui/BottomSheet';
 
 interface SheetProps {
   post: KudosPost;

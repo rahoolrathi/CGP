@@ -9,7 +9,7 @@ import { newIdempotencyKey, type KudosErrorCode, type KudosPost } from '../data'
 import { kudosActions } from '../data/kudosStore';
 import { shareEach } from '../data/logic';
 import { Avatar, AvatarStack, firstName } from './parts';
-import { BottomSheet } from './BottomSheet';
+import { BottomSheet } from '../../../shared/ui/BottomSheet';
 
 const AMOUNTS = [5, 10, 20, 50] as const;
 

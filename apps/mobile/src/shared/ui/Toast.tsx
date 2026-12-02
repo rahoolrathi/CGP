@@ -1,7 +1,7 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, StyleSheet, Text } from 'react-native';
-import { Icon } from '../../../shared/ui/Icon';
+import { Icon } from './Icon';
 
 /** Short message shown above the tab bar, e.g. "Kudos posted". */
 export function useToast() {

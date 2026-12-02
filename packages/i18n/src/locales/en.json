@@ -11,7 +11,8 @@
     "previous": "Previous",
     "next": "Next",
     "saving": "Saving…",
-    "back": "Back"
+    "back": "Back",
+    "close": "Close"
   },
   "settings": {
     "title": "Settings",
@@ -490,6 +491,154 @@
       "reactionsWithYou_one": "1 reaction, yours",
       "coinsTotal_one": "1 total",
       "coinsValue_one": "1 coin from {{givers}} people"
+    }
+  },
+  "history": {
+    "title": "History",
+    "loadError": "We couldn't load your history.",
+    "streak": {
+      "title": "{{count}}-day streak",
+      "title_one": "1-day streak",
+      "best": "Best: {{count}} days",
+      "best_one": "Best: 1 day",
+      "detailsA11y": "Streak rewards and how they work",
+      "dayReached": "{{day}}: goal reached",
+      "dayMissed": "{{day}}: goal not reached",
+      "days": "{{count}} days",
+      "days_one": "1 day",
+      "plusCoins": "+{{count}} coins",
+      "plusCoins_one": "+1 coin",
+      "unlocked": "Unlocked",
+      "rewardFor": "your {{count}}-day streak reward",
+      "collect": "Collect",
+      "collectA11y": "Collect {{count}} coins",
+      "nextUnlock": "Next unlock",
+      "atStreak": "at your {{count}}-day streak",
+      "daysLeft": "days",
+      "daysLeft_one": "day",
+      "nextA11y": "Next unlock: {{count}} coins at a {{days}}-day streak, {{left}} days to go",
+      "allDone": "Every streak reward unlocked",
+      "allDoneSub": "Keep your streak going to stay on top.",
+      "sheetTitle": "Streak rewards",
+      "current": "Current streak",
+      "bestLabel": "Best streak",
+      "howItWorks": "Reach your daily step goal every day to grow your streak. Each milestone unlocks coins once. Today counts as soon as you reach your goal, so your streak never breaks in the morning.",
+      "milestone": "{{count}}-day streak",
+      "statusCollected": "Collected",
+      "statusReady": "Ready to collect",
+      "statusLocked": "{{count}} more days",
+      "statusLocked_one": "1 more day"
+    },
+    "coins": {
+      "amount": "{{count}} coins",
+      "amount_one": "1 coin",
+      "balanceA11y": "{{count}} coins",
+      "balanceA11y_one": "1 coin",
+      "unlockedToast": "{{count}} coins unlocked",
+      "unlockedToast_one": "1 coin unlocked",
+      "noCashValue": "Coins are for recognition and personalization only. They have no cash value and are never linked to pay or HR."
+    },
+    "calendar": {
+      "previous": "Previous month",
+      "next": "Next month",
+      "future": "upcoming",
+      "noData": "no steps recorded",
+      "reached": "{{steps}} steps, goal reached",
+      "steps": "{{steps}} steps",
+      "underReview": "Under review",
+      "legendReached": "Goal reached",
+      "legendPartial": "Part of goal",
+      "swipeHint": "Swipe for other months"
+    },
+    "chart": {
+      "title": "Activity",
+      "week": "Week",
+      "month": "Month",
+      "metrics": {
+        "steps": "Steps",
+        "distance": "Distance",
+        "active": "Active time",
+        "calories": "Calories"
+      },
+      "units": {
+        "steps": "steps",
+        "distance": "km",
+        "active": "min",
+        "calories": "kcal"
+      },
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "dailyAverage": "Daily average",
+      "viewDay": "View day",
+      "dragHint": "Drag across the bars to see each day",
+      "goalReached": "Goal reached",
+      "goalDays": "{{count}} of {{total}} days",
+      "bestDay": "Best day"
+    },
+    "badges": {
+      "title": "Badges",
+      "count": "{{count}} of {{total}} unlocked",
+      "next": "Next badge",
+      "nextA11y": "Next badge: {{name}}, {{percent}}% done",
+      "toGo": "{{amount}} {{unit}} to go",
+      "done": "done",
+      "unlocked": "unlocked",
+      "locked": "locked",
+      "unlockedOn": "Unlocked {{date}}",
+      "progress": "{{progress}} of {{target}} {{unit}}",
+      "items": {
+        "firstSteps": {
+          "name": "First steps",
+          "description": "Synced your first day of steps."
+        },
+        "tenK": {
+          "name": "10K Club",
+          "description": "Walked 10,000 steps in a single day."
+        },
+        "weekWarrior": {
+          "name": "Week warrior",
+          "description": "Reached your daily goal 7 days in a row."
+        },
+        "marathonWeek": {
+          "name": "Marathon week",
+          "description": "Covered 42 km in one week."
+        },
+        "monthMaster": {
+          "name": "Month master",
+          "description": "Reach your daily goal 30 days in a row."
+        },
+        "million": {
+          "name": "Million steps",
+          "description": "Walk 1,000,000 steps in total."
+        }
+      }
+    },
+    "units": {
+      "days": "days",
+      "days_one": "day",
+      "steps": "steps",
+      "steps_one": "step",
+      "km": "km"
+    },
+    "day": {
+      "ofGoal": "of {{goal}} steps",
+      "noData": "No steps recorded",
+      "reached": "Goal reached",
+      "short": "{{formatted}} steps short of goal",
+      "short_one": "1 step short of goal",
+      "flagged": "This day is under review because it includes a manual entry or an unusual value. It counts once an admin approves it."
+    },
+    "sheet": {
+      "done": "Done",
+      "gotIt": "Got it",
+      "nice": "Nice!",
+      "keepGoing": "Keep going"
+    },
+    "errors": {
+      "notReady": "This reward isn't unlocked yet.",
+      "alreadyCollected": "You've already collected this reward.",
+      "network": "You're offline. Try again when you're connected.",
+      "unknown": "Something went wrong. Please try again."
     }
   }
 }

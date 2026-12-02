@@ -43,7 +43,7 @@ import {
   timeAgo,
   ValueTag,
 } from './ui/parts';
-import { Toast, useToast } from './ui/Toast';
+import { Toast, useToast } from '../../shared/ui/Toast';
 
 type Sheet = 'people' | 'coins' | null;
 

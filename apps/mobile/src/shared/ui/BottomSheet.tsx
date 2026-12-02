@@ -13,8 +13,8 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '../../../shared/theme/ThemeProvider';
-import { useReduceMotion } from '../../../shared/useReduceMotion';
+import { useTheme } from '../theme/ThemeProvider';
+import { useReduceMotion } from '../useReduceMotion';
 
 interface BottomSheetProps {
   visible: boolean;
@@ -83,7 +83,7 @@ export function BottomSheet({
           style={StyleSheet.absoluteFill}
           onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel={t('kudos.sheet.close')}
+          accessibilityLabel={t('common.close')}
         />
         <Animated.View
           accessibilityViewIsModal

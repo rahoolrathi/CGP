@@ -1,5 +1,5 @@
-import { FeatureTab } from '../../shared/navigation/FeatureTab';
+import { HistoryScreen } from '../../features/history/HistoryScreen';
 
 export default function HistoryTab() {
-  return <FeatureTab feature="history" />;
+  return <HistoryScreen />;
 }

@@ -11,7 +11,8 @@
     "previous": "السابق",
     "next": "التالي",
     "saving": "جارٍ الحفظ…",
-    "back": "رجوع"
+    "back": "رجوع",
+    "close": "إغلاق"
   },
   "settings": {
     "title": "الإعدادات",
@@ -490,6 +491,154 @@
       "reactionsWithYou_one": "تفاعل واحد، وهو تفاعلك",
       "coinsTotal_one": "المجموع 1",
       "coinsValue_one": "عملة واحدة من {{givers}} أشخاص"
+    }
+  },
+  "history": {
+    "title": "السجل",
+    "loadError": "تعذّر تحميل سجلّك.",
+    "streak": {
+      "title": "سلسلة {{count}} يومًا",
+      "title_one": "سلسلة يوم واحد",
+      "best": "الأفضل: {{count}} يومًا",
+      "best_one": "الأفضل: يوم واحد",
+      "detailsA11y": "مكافآت السلسلة وطريقة عملها",
+      "dayReached": "{{day}}: تم بلوغ الهدف",
+      "dayMissed": "{{day}}: لم يتم بلوغ الهدف",
+      "days": "{{count}} يومًا",
+      "days_one": "يوم واحد",
+      "plusCoins": "+{{count}} عملة",
+      "plusCoins_one": "+عملة واحدة",
+      "unlocked": "تم الفتح",
+      "rewardFor": "مكافأة سلسلة {{count}} يومًا",
+      "collect": "استلام",
+      "collectA11y": "استلام {{count}} عملة",
+      "nextUnlock": "الفتح التالي",
+      "atStreak": "عند سلسلة {{count}} يومًا",
+      "daysLeft": "أيام",
+      "daysLeft_one": "يوم",
+      "nextA11y": "الفتح التالي: {{count}} عملة عند سلسلة {{days}} يومًا، متبقٍ {{left}} أيام",
+      "allDone": "فتحت كل مكافآت السلسلة",
+      "allDoneSub": "حافظ على سلسلتك لتبقى في القمة.",
+      "sheetTitle": "مكافآت السلسلة",
+      "current": "السلسلة الحالية",
+      "bestLabel": "أفضل سلسلة",
+      "howItWorks": "حقّق هدف خطواتك اليومي كل يوم لتطول سلسلتك. كل محطة تفتح عملات مرة واحدة. يُحتسب اليوم بمجرد بلوغ هدفك، لذلك لا تنقطع سلسلتك في الصباح.",
+      "milestone": "سلسلة {{count}} يومًا",
+      "statusCollected": "تم الاستلام",
+      "statusReady": "جاهزة للاستلام",
+      "statusLocked": "متبقٍ {{count}} أيام",
+      "statusLocked_one": "متبقٍ يوم واحد"
+    },
+    "coins": {
+      "amount": "{{count}} عملة",
+      "amount_one": "عملة واحدة",
+      "balanceA11y": "{{count}} عملة",
+      "balanceA11y_one": "عملة واحدة",
+      "unlockedToast": "تم فتح {{count}} عملة",
+      "unlockedToast_one": "تم فتح عملة واحدة",
+      "noCashValue": "العملات للتقدير والتخصيص فقط. ليس لها قيمة نقدية ولا ترتبط بالراتب أو الموارد البشرية."
+    },
+    "calendar": {
+      "previous": "الشهر السابق",
+      "next": "الشهر التالي",
+      "future": "قادم",
+      "noData": "لا توجد خطوات مسجّلة",
+      "reached": "{{steps}} خطوة، تم بلوغ الهدف",
+      "steps": "{{steps}} خطوة",
+      "underReview": "قيد المراجعة",
+      "legendReached": "تم بلوغ الهدف",
+      "legendPartial": "جزء من الهدف",
+      "swipeHint": "اسحب لعرض الأشهر الأخرى"
+    },
+    "chart": {
+      "title": "النشاط",
+      "week": "أسبوع",
+      "month": "شهر",
+      "metrics": {
+        "steps": "الخطوات",
+        "distance": "المسافة",
+        "active": "وقت النشاط",
+        "calories": "السعرات"
+      },
+      "units": {
+        "steps": "خطوة",
+        "distance": "كم",
+        "active": "دقيقة",
+        "calories": "سعرة"
+      },
+      "previousWeek": "الأسبوع السابق",
+      "nextWeek": "الأسبوع التالي",
+      "dailyAverage": "المتوسط اليومي",
+      "viewDay": "عرض اليوم",
+      "dragHint": "اسحب على الأعمدة لرؤية كل يوم",
+      "goalReached": "تم بلوغ الهدف",
+      "goalDays": "{{count}} من {{total}} أيام",
+      "bestDay": "أفضل يوم"
+    },
+    "badges": {
+      "title": "الأوسمة",
+      "count": "{{count}} من {{total}} مفتوحة",
+      "next": "الوسام التالي",
+      "nextA11y": "الوسام التالي: {{name}}، مكتمل {{percent}}٪",
+      "toGo": "متبقٍ {{amount}} {{unit}}",
+      "done": "مكتمل",
+      "unlocked": "مفتوح",
+      "locked": "مقفل",
+      "unlockedOn": "فُتح في {{date}}",
+      "progress": "{{progress}} من {{target}} {{unit}}",
+      "items": {
+        "firstSteps": {
+          "name": "الخطوات الأولى",
+          "description": "زامنت أول يوم من خطواتك."
+        },
+        "tenK": {
+          "name": "نادي العشرة آلاف",
+          "description": "مشيت 10,000 خطوة في يوم واحد."
+        },
+        "weekWarrior": {
+          "name": "بطل الأسبوع",
+          "description": "بلغت هدفك اليومي 7 أيام متتالية."
+        },
+        "marathonWeek": {
+          "name": "أسبوع الماراثون",
+          "description": "قطعت 42 كم في أسبوع واحد."
+        },
+        "monthMaster": {
+          "name": "سيد الشهر",
+          "description": "ابلغ هدفك اليومي 30 يومًا متتالية."
+        },
+        "million": {
+          "name": "مليون خطوة",
+          "description": "امشِ 1,000,000 خطوة إجمالًا."
+        }
+      }
+    },
+    "units": {
+      "days": "أيام",
+      "days_one": "يوم",
+      "steps": "خطوة",
+      "steps_one": "خطوة",
+      "km": "كم"
+    },
+    "day": {
+      "ofGoal": "من {{goal}} خطوة",
+      "noData": "لا توجد خطوات مسجّلة",
+      "reached": "تم بلوغ الهدف",
+      "short": "متبقٍ {{formatted}} خطوة لبلوغ الهدف",
+      "short_one": "متبقٍ خطوة واحدة لبلوغ الهدف",
+      "flagged": "هذا اليوم قيد المراجعة لأنه يتضمن إدخالًا يدويًا أو قيمة غير معتادة. يُحتسب بعد موافقة المشرف."
+    },
+    "sheet": {
+      "done": "تم",
+      "gotIt": "فهمت",
+      "nice": "رائع!",
+      "keepGoing": "واصل التقدم"
+    },
+    "errors": {
+      "notReady": "لم تُفتح هذه المكافأة بعد.",
+      "alreadyCollected": "استلمت هذه المكافأة من قبل.",
+      "network": "أنت غير متصل. حاول مرة أخرى عند الاتصال.",
+      "unknown": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
     }
   }
 }

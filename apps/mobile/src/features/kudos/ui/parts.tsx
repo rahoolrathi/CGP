@@ -9,7 +9,6 @@ import {
   type TextProps,
   type TextStyle,
 } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { Icon } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
@@ -72,21 +71,7 @@ export function Avatar({ person, size, ring, ringWidth = 2 }: AvatarProps) {
 }
 
 /** Gold coin drawn in SVG so it is crisp at any size. */
-export function CoinIcon({ size = 18 }: { size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 26 26" accessibilityElementsHidden>
-      <Circle cx={13} cy={13} r={12} fill={palette.gold300} />
-      <Circle cx={13} cy={13} r={8.5} fill="none" stroke={palette.gold500} strokeWidth={2} />
-      <Path
-        d="M15.6 10.2a3.6 3.6 0 1 0 0 5.6"
-        fill="none"
-        stroke={palette.gold700}
-        strokeWidth={2}
-        strokeLinecap="round"
-      />
-    </Svg>
-  );
-}
+export { CoinIcon } from '../../../shared/ui/CoinIcon';
 
 interface StickerStyle {
   arabic: string;

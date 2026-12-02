@@ -34,7 +34,7 @@ import {
 } from './data';
 import { kudosActions, useKudosState } from './data/kudosStore';
 import { Avatar, CoinIcon, firstName, stickers } from './ui/parts';
-import { Toast, useToast } from './ui/Toast';
+import { Toast, useToast } from '../../shared/ui/Toast';
 
 type CoinMode = 'split' | 'each';
 

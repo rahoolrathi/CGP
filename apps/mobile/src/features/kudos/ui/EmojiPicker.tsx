@@ -6,7 +6,7 @@ import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { Icon } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
 import { emojiSections, type EmojiEntry } from '../data/emoji';
-import { BottomSheet } from './BottomSheet';
+import { BottomSheet } from '../../../shared/ui/BottomSheet';
 
 const COLUMNS = 8;
 
