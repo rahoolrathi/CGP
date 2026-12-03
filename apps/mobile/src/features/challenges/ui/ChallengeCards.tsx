@@ -212,9 +212,10 @@ export function JoinCard({
 /** Calendar tile, title and a bell to be reminded when it starts. */
 export function UpcomingRow({
   challenge,
+  today,
   onOpen,
   onRemind,
-}: Omit<CardProps, 'today'> & { onRemind: () => void }) {
+}: CardProps & { onRemind: () => void }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const { colors } = useTheme();
@@ -223,37 +224,47 @@ export function UpcomingRow({
   const month = formatDay(challenge.startsOn, lang, { month: 'short' });
   const day = formatDay(challenge.startsOn, lang, { day: 'numeric' });
   const startDate = formatDay(challenge.startsOn, lang, { day: 'numeric', month: 'long' });
+  const kind = t(`challenges.kind.${challenge.kind}`);
 
   return (
-    <View style={styles.upcoming}>
-      <PressableScale
-        onPress={onOpen}
-        pressedScale={0.98}
-        accessibilityRole="button"
-        accessibilityLabel={t('challenges.upcoming.a11y', {
-          title: challenge.title,
-          kind: t(`challenges.kind.${challenge.kind}`),
-          date: startDate,
-        })}
-        style={styles.upcomingMain}
-      >
-        <View style={[styles.dateTile, { backgroundColor: colors.background }]}>
-          <View style={[styles.dateMonth, { backgroundColor: look.banner[0] }]}>
-            <Text style={styles.dateMonthText}>{month}</Text>
-          </View>
-          <Text style={[styles.dateDay, { color: colors.textPrimary }]}>{day}</Text>
+    <PressableScale
+      onPress={onOpen}
+      pressedScale={0.98}
+      accessibilityRole="button"
+      accessibilityLabel={t('challenges.upcoming.a11y', {
+        title: challenge.title,
+        kind,
+        date: startDate,
+      })}
+      style={[styles.upcoming, { backgroundColor: colors.surface, borderColor: colors.border }]}
+    >
+      <View style={[styles.upcomingAccent, { backgroundColor: look.banner[0] }]} />
+      <View style={[styles.dateTile, { backgroundColor: colors.surfaceMuted }]}>
+        <View style={[styles.dateMonth, { backgroundColor: look.banner[0] }]}>
+          <Text style={styles.dateMonthText}>{month}</Text>
         </View>
-        <View style={styles.grow}>
-          <Text style={[styles.upcomingTitle, { color: colors.textPrimary }]} numberOfLines={1}>
-            {challenge.title}
-          </Text>
-          <Text style={[styles.upcomingSub, { color: colors.textSecondary }]} numberOfLines={1}>
-            {t(`challenges.kind.${challenge.kind}`)}
+        <Text style={[styles.dateDay, { color: colors.textPrimary }]}>{day}</Text>
+      </View>
+      <View style={styles.grow}>
+        <Text style={[styles.upcomingTitle, { color: colors.textPrimary }]} numberOfLines={1}>
+          {challenge.title}
+        </Text>
+        <Text style={[styles.upcomingSub, { color: colors.textSecondary }]} numberOfLines={1}>
+          {kind}
+        </Text>
+        <View style={[styles.upcomingChip, { backgroundColor: colors.surfaceMuted }]}>
+          <Icon name="clock" size={12} color={colors.textSecondary} strokeWidth={2.4} />
+          <Text
+            style={[styles.upcomingChipText, { color: colors.textSecondary }]}
+            numberOfLines={1}
+          >
+            {timeLabel(challenge, today, t)}
           </Text>
         </View>
-      </PressableScale>
+      </View>
       <PressableScale
         onPress={onRemind}
+        hitSlop={4}
         accessibilityRole="switch"
         accessibilityState={{ checked: on }}
         accessibilityLabel={t('challenges.upcoming.remindA11y', { title: challenge.title })}
@@ -266,7 +277,7 @@ export function UpcomingRow({
           strokeWidth={2.2}
         />
       </PressableScale>
-    </View>
+    </PressableScale>
   );
 }
 
@@ -449,9 +460,31 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   joinButtonText: { color: palette.neutral0, fontSize: 15, fontWeight: typography.weight.heavy },
-  upcoming: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 8 },
-  upcomingMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  dateTile: { width: 48, height: 52, borderRadius: 14, overflow: 'hidden', alignItems: 'center' },
+  upcoming: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 14,
+    paddingStart: 18,
+    paddingEnd: 14,
+    borderRadius: 20,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+    boxShadow: '0 4px 16px rgba(94,14,38,0.06)',
+  },
+  upcomingAccent: { position: 'absolute', start: 0, top: 0, bottom: 0, width: 5 },
+  upcomingChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    marginTop: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  upcomingChipText: { fontSize: 11, fontWeight: typography.weight.bold },
+  dateTile: { width: 52, height: 58, borderRadius: 14, overflow: 'hidden', alignItems: 'center' },
   dateMonth: { alignSelf: 'stretch', alignItems: 'center', paddingVertical: 2 },
   dateMonthText: {
     color: palette.neutral0,

@@ -288,11 +288,12 @@ export function ChallengesScreen() {
                 >
                   {t('challenges.sections.upcoming')}
                 </Text>
-                <View style={[styles.panel, { backgroundColor: colors.surface }]}>
+                <View style={styles.stack}>
                   {groups.upcoming.map((c) => (
                     <UpcomingRow
                       key={c.id}
                       challenge={c}
+                      today={today}
                       onOpen={() => open(c.id)}
                       onRemind={() => void remind(c)}
                     />
@@ -407,7 +408,6 @@ const styles = StyleSheet.create({
   bleed: { marginHorizontal: -spacing.lg },
   rail: { gap: 12, paddingHorizontal: spacing.lg, paddingBottom: 10 },
   stack: { gap: 12 },
-  panel: { borderRadius: 22, padding: 4, boxShadow: '0 4px 16px rgba(94,14,38,0.05)' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   dashed: {
     borderWidth: 2,
