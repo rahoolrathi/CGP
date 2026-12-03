@@ -213,7 +213,6 @@
     "challenges": "Challenges",
     "history": "History",
     "badges": "My badges",
-    "coinShop": "Coin Shop",
     "notifications": "Notifications",
     "help": "Help & contact",
     "about": "About CGB Steps"
@@ -923,7 +922,7 @@
       "perMember": "Every member earns this",
       "earned": "You earned {{coins}} coins",
       "earnedNone": "No coins this time",
-      "earnedSub": "Coins are for recognition and Coin Shop unlocks only.",
+      "earnedSub": "Coins are for recognition only and have no cash value.",
       "you": "YOU",
       "caption": "{{place}} · every member earns {{coins}} coins",
       "captionMine": "Your department is here now · {{coins}} coins each if it holds",

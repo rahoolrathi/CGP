@@ -129,12 +129,6 @@ export function SideDrawer() {
     },
     { key: 'kudos', icon: featureIcons.kudos, label: t('features.kudos'), href: '/kudos' },
     {
-      key: 'coinShop',
-      icon: featureIcons.coinShop,
-      label: t('features.coinShop'),
-      href: soon('coinShop'),
-    },
-    {
       key: 'notifications',
       icon: featureIcons.notifications,
       label: t('features.notifications'),
