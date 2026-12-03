@@ -127,7 +127,6 @@ export function SideDrawer() {
       label: t('features.challenges'),
       href: '/challenges',
     },
-    { key: 'events', icon: featureIcons.events, label: t('features.events'), href: soon('events') },
     { key: 'kudos', icon: featureIcons.kudos, label: t('features.kudos'), href: '/kudos' },
     {
       key: 'coinShop',
