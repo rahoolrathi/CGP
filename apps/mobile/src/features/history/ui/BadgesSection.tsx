@@ -5,9 +5,9 @@ import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { Icon } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
-import { formatDay } from '../data/dates';
+import { formatDay } from '../../../shared/dates';
 import type { Badge, BadgeTier } from '../data/model';
-import { ProgressRing } from './ProgressRing';
+import { ProgressRing } from '../../../shared/ui/ProgressRing';
 
 export const medal: Record<BadgeTier, { from: string; to: string; ink: string }> = {
   bronze: { from: '#E9B98F', to: '#B9784A', ink: '#5A3317' },

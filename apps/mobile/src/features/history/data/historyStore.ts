@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { newIdempotencyKey } from '../../../shared/idempotency';
-import { daysInMonth, firstOfMonth, fromUtc, toUtc, type MonthRef } from './dates';
+import { daysInMonth, firstOfMonth, fromUtc, toUtc, type MonthRef } from '../../../shared/dates';
 import {
   HistoryError,
   historyRepository,

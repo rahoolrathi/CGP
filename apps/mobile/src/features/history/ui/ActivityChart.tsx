@@ -13,7 +13,13 @@ import Svg, { Line } from 'react-native-svg';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { Icon } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
-import { addDays, daysInMonth, firstOfMonth, formatDay, type MonthRef } from '../data/dates';
+import {
+  addDays,
+  daysInMonth,
+  firstOfMonth,
+  formatDay,
+  type MonthRef,
+} from '../../../shared/dates';
 import { formatMetric, metricValue, reachedGoal } from '../data/logic';
 import { metrics, type HistoryDay, type Metric, type MetricGoals } from '../data/model';
 import { ArrowButton } from './MonthCalendar';

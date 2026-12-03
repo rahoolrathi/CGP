@@ -14,7 +14,7 @@ import {
   shiftMonth,
   startOfWeek,
   type MonthRef,
-} from './data/dates';
+} from '../../shared/dates';
 import { historyActions, useHistoryState } from './data/historyStore';
 import type { Badge, StreakMilestone } from './data/model';
 import { ActivityChart } from './ui/ActivityChart';

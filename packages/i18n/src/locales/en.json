@@ -12,7 +12,8 @@
     "next": "Next",
     "saving": "Saving…",
     "back": "Back",
-    "close": "Close"
+    "close": "Close",
+    "cancel": "Cancel"
   },
   "settings": {
     "title": "Settings",
@@ -749,6 +750,153 @@
     },
     "errors": {
       "detail": "We couldn't load the top walkers."
+    }
+  },
+  "challenges": {
+    "title": "Challenges",
+    "loadError": "We couldn't load challenges.",
+    "filters": {
+      "all": "All",
+      "joined": "Joined",
+      "open": "To join",
+      "upcoming": "Coming up",
+      "finished": "Finished"
+    },
+    "sections": {
+      "mine": "My challenges",
+      "open": "Join a challenge",
+      "upcoming": "Coming up",
+      "finished": "Finished",
+      "active": "{{formatted}} active",
+      "active_one": "1 active"
+    },
+    "empty": {
+      "mineTitle": "You haven't joined one yet",
+      "mineSub": "Pick one below to start.",
+      "joined": "You haven't joined a challenge yet",
+      "open": "You've joined every challenge running now",
+      "upcoming": "Nothing new is planned yet",
+      "finished": "No finished challenges yet",
+      "seeOpen": "See challenges to join"
+    },
+    "kind": {
+      "departmentRace": "Department race",
+      "teamGoal": "Team goal",
+      "personalGoal": "Personal goal"
+    },
+    "time": {
+      "ended": "Ended",
+      "startsIn": "Starts in {{count}} days",
+      "startsIn_one": "Starts tomorrow",
+      "lastDay": "Last day",
+      "left": "{{count}} days left",
+      "left_one": "1 day left"
+    },
+    "progress": {
+      "noRank": "Not ranked yet",
+      "behind": "{{department}} · {{steps}} behind {{ahead}}",
+      "leading": "{{department}} is leading",
+      "km": "{{done}} of {{target}} km",
+      "steps": "{{done}} of {{target}} steps"
+    },
+    "goal": {
+      "departmentRace": "Highest average steps per person wins",
+      "teamGoal": "Walk {{km}} km together",
+      "personalGoal": "Walk {{steps}} steps"
+    },
+    "card": {
+      "a11y": "{{title}}, {{kind}}, {{progress}}, {{time}}",
+      "view": "View",
+      "joined": "{{formatted}} joined",
+      "joined_one": "1 joined"
+    },
+    "actions": {
+      "join": "Join",
+      "joinA11y": "Join {{title}}",
+      "joined": "Joined",
+      "leave": "Leave challenge",
+      "joinFor": "Join for {{department}}",
+      "joinChallenge": "Join challenge",
+      "joinEarly": "Join now",
+      "remind": "Remind me when it starts",
+      "reminderOn": "Reminder on"
+    },
+    "upcoming": {
+      "a11y": "{{title}}, {{kind}}, starts {{date}}",
+      "remindA11y": "Remind me when {{title}} starts"
+    },
+    "result": {
+      "place": "#{{place}} of {{total}}",
+      "reached": "Goal reached",
+      "missed": "Goal missed"
+    },
+    "toast": {
+      "joined": "You joined {{title}}",
+      "left": "You left {{title}}",
+      "reminderOn": "We'll remind you on {{date}}",
+      "reminderOff": "Reminder off"
+    },
+    "errors": {
+      "join": "We couldn't join you. Try again.",
+      "closed": "This challenge has closed.",
+      "leave": "We couldn't take you out. Try again.",
+      "reminder": "We couldn't change the reminder. Try again.",
+      "detail": "We couldn't load this challenge."
+    },
+    "leave": {
+      "title": "Leave {{title}}?",
+      "body": "Your steps stop counting for this challenge. You can join again while it runs.",
+      "confirm": "Leave"
+    },
+    "tabs": {
+      "board": "Leaderboard",
+      "whoIsIn": "Who's in",
+      "me": "My progress",
+      "about": "About"
+    },
+    "strip": {
+      "people": "joined",
+      "ofTotal": "of {{total}}",
+      "status": "status",
+      "rank": "rank",
+      "avgSteps": "avg steps",
+      "joined": "joined",
+      "ofKm": "of {{km}} km",
+      "toStop": "to {{stop}}",
+      "goal": "goal",
+      "stepGoal": "step goal",
+      "days": "days"
+    },
+    "board": {
+      "andMore": "{{formatted}} colleagues have joined",
+      "andMore_one": "1 colleague has joined",
+      "notStarted": "Standings appear once the challenge starts.",
+      "routeA11y": "{{done}} of {{target}} km walked. Next stop: {{stop}}.",
+      "rowA11y": "Rank {{rank}}, {{name}}, {{value}}"
+    },
+    "me": {
+      "shareOfTotal": "{{percent}}% of the total",
+      "added": "you added",
+      "ofTarget": "of {{target}}",
+      "ofAverage": "{{percent}}% of {{department}} average",
+      "yourSteps": "your steps",
+      "dayA11y": "{{date}}: {{steps}} steps",
+      "upcoming": "Your progress shows here once it starts.",
+      "notJoined": "Join to add your steps since day one."
+    },
+    "rules": {
+      "averagePerPerson": "Ranked by average steps per person who joined",
+      "lateJoinCounts": "Steps since day one count, even if you join late",
+      "healthConnectOnly": "Only steps synced from Health Connect count",
+      "stepsPerKm": "About 1,330 steps make a kilometre",
+      "postcardAtStops": "Everyone who joined gets a postcard at each stop",
+      "weekendTarget": "Reach the step goal across the challenge days",
+      "noRanking": "Just you against the goal, no ranking"
+    },
+    "unlock": {
+      "departmentRace": "Top 3 departments unlock",
+      "teamGoal": "Reach the goal to unlock",
+      "personalGoal": "Finishers unlock"
     }
   }
 }

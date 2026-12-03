@@ -1,4 +1,4 @@
-import { addDays } from './dates';
+import { addDays } from '../../../shared/dates';
 import type { HistoryDay, Metric, MetricGoals, StreakMilestone } from './model';
 
 /** Streak milestones and the coins each one unlocks. The server owns the real values. */

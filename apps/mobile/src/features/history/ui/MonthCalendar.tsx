@@ -21,10 +21,10 @@ import {
   formatDay,
   weekday,
   type MonthRef,
-} from '../data/dates';
+} from '../../../shared/dates';
 import { goalShare, reachedGoal } from '../data/logic';
 import type { HistoryDay, MetricGoals } from '../data/model';
-import { ProgressRing } from './ProgressRing';
+import { ProgressRing } from '../../../shared/ui/ProgressRing';
 
 const SWIPE_DISTANCE = 50;
 /** A Sunday, used only to print the weekday initials. */

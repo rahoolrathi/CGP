@@ -7,9 +7,9 @@ import { CoinIcon } from '../../../shared/ui/CoinIcon';
 import { Icon } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
 import { useReduceMotion } from '../../../shared/useReduceMotion';
-import { formatDay } from '../data/dates';
+import { formatDay } from '../../../shared/dates';
 import type { StreakMilestone, StreakSummary } from '../data/model';
-import { ProgressRing } from './ProgressRing';
+import { ProgressRing } from '../../../shared/ui/ProgressRing';
 
 const NODE = 28;
 const BURST = [-56, -30, -8, 14, 36, 58];

@@ -6,11 +6,11 @@ import { BottomSheet } from '../../../shared/ui/BottomSheet';
 import { CoinIcon } from '../../../shared/ui/CoinIcon';
 import { Icon, type IconName } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
-import { formatDay } from '../data/dates';
+import { formatDay } from '../../../shared/dates';
 import { formatMetric, goalShare, metricValue, reachedGoal } from '../data/logic';
 import type { Badge, HistoryDay, MetricGoals, StreakSummary } from '../data/model';
 import { badgeShare, Medal } from './BadgesSection';
-import { ProgressRing } from './ProgressRing';
+import { ProgressRing } from '../../../shared/ui/ProgressRing';
 
 function SheetButton({ label, onPress }: { label: string; onPress: () => void }) {
   const { colors } = useTheme();

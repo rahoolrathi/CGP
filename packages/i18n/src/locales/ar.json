@@ -12,7 +12,8 @@
     "next": "التالي",
     "saving": "جارٍ الحفظ…",
     "back": "رجوع",
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "cancel": "إلغاء"
   },
   "settings": {
     "title": "الإعدادات",
@@ -749,6 +750,153 @@
     },
     "errors": {
       "detail": "تعذّر تحميل أكثر المشاة."
+    }
+  },
+  "challenges": {
+    "title": "التحديات",
+    "loadError": "تعذّر تحميل التحديات.",
+    "filters": {
+      "all": "الكل",
+      "joined": "انضممت",
+      "open": "للانضمام",
+      "upcoming": "قادمة",
+      "finished": "منتهية"
+    },
+    "sections": {
+      "mine": "تحدياتي",
+      "open": "انضم إلى تحدٍّ",
+      "upcoming": "قادمة",
+      "finished": "منتهية",
+      "active": "{{formatted}} نشطة",
+      "active_one": "تحدٍّ نشط واحد"
+    },
+    "empty": {
+      "mineTitle": "لم تنضم إلى أي تحدٍّ بعد",
+      "mineSub": "اختر تحديًا من الأسفل للبدء.",
+      "joined": "لم تنضم إلى أي تحدٍّ بعد",
+      "open": "انضممت إلى كل التحديات الجارية",
+      "upcoming": "لا توجد تحديات مخطط لها بعد",
+      "finished": "لا توجد تحديات منتهية بعد",
+      "seeOpen": "عرض التحديات المتاحة"
+    },
+    "kind": {
+      "departmentRace": "سباق الإدارات",
+      "teamGoal": "هدف جماعي",
+      "personalGoal": "هدف شخصي"
+    },
+    "time": {
+      "ended": "انتهى",
+      "startsIn": "يبدأ بعد {{count}} يومًا",
+      "startsIn_one": "يبدأ غدًا",
+      "lastDay": "اليوم الأخير",
+      "left": "باقٍ {{count}} يومًا",
+      "left_one": "باقٍ يوم واحد"
+    },
+    "progress": {
+      "noRank": "لم يُرتّب بعد",
+      "behind": "{{department}} · خلف {{ahead}} بـ {{steps}}",
+      "leading": "{{department}} في الصدارة",
+      "km": "{{done}} من {{target}} كم",
+      "steps": "{{done}} من {{target}} خطوة"
+    },
+    "goal": {
+      "departmentRace": "يفوز الأعلى في متوسط الخطوات لكل شخص",
+      "teamGoal": "امشوا {{km}} كم معًا",
+      "personalGoal": "امشِ {{steps}} خطوة"
+    },
+    "card": {
+      "a11y": "{{title}}، {{kind}}، {{progress}}، {{time}}",
+      "view": "عرض",
+      "joined": "انضم {{formatted}}",
+      "joined_one": "انضم شخص واحد"
+    },
+    "actions": {
+      "join": "انضم",
+      "joinA11y": "انضم إلى {{title}}",
+      "joined": "انضممت",
+      "leave": "مغادرة التحدي",
+      "joinFor": "انضم باسم {{department}}",
+      "joinChallenge": "انضم إلى التحدي",
+      "joinEarly": "انضم الآن",
+      "remind": "ذكّرني عند البدء",
+      "reminderOn": "التذكير مفعّل"
+    },
+    "upcoming": {
+      "a11y": "{{title}}، {{kind}}، يبدأ {{date}}",
+      "remindA11y": "ذكّرني عند بدء {{title}}"
+    },
+    "result": {
+      "place": "المركز {{place}} من {{total}}",
+      "reached": "تحقق الهدف",
+      "missed": "لم يتحقق الهدف"
+    },
+    "toast": {
+      "joined": "انضممت إلى {{title}}",
+      "left": "غادرت {{title}}",
+      "reminderOn": "سنذكّرك في {{date}}",
+      "reminderOff": "أُوقف التذكير"
+    },
+    "errors": {
+      "join": "تعذّر الانضمام. حاول مرة أخرى.",
+      "closed": "أُغلق هذا التحدي.",
+      "leave": "تعذّرت المغادرة. حاول مرة أخرى.",
+      "reminder": "تعذّر تغيير التذكير. حاول مرة أخرى.",
+      "detail": "تعذّر تحميل هذا التحدي."
+    },
+    "leave": {
+      "title": "مغادرة {{title}}؟",
+      "body": "لن تُحتسب خطواتك في هذا التحدي. يمكنك الانضمام مجددًا ما دام جاريًا.",
+      "confirm": "مغادرة"
+    },
+    "tabs": {
+      "board": "الترتيب",
+      "whoIsIn": "المشاركون",
+      "me": "تقدّمي",
+      "about": "عن التحدي"
+    },
+    "strip": {
+      "people": "مشاركون",
+      "ofTotal": "من {{total}}",
+      "status": "الحالة",
+      "rank": "المرتبة",
+      "avgSteps": "متوسط الخطوات",
+      "joined": "انضموا",
+      "ofKm": "من {{km}} كم",
+      "toStop": "إلى {{stop}}",
+      "goal": "الهدف",
+      "stepGoal": "هدف الخطوات",
+      "days": "أيام"
+    },
+    "board": {
+      "andMore": "انضم {{formatted}} زميلًا",
+      "andMore_one": "انضم زميل واحد",
+      "notStarted": "يظهر الترتيب عند بدء التحدي.",
+      "routeA11y": "قُطع {{done}} من {{target}} كم. المحطة التالية: {{stop}}.",
+      "rowA11y": "المرتبة {{rank}}، {{name}}، {{value}}"
+    },
+    "me": {
+      "shareOfTotal": "{{percent}}٪ من المجموع",
+      "added": "أضفتها",
+      "ofTarget": "من {{target}}",
+      "ofAverage": "{{percent}}٪ من متوسط {{department}}",
+      "yourSteps": "خطواتك",
+      "dayA11y": "{{date}}: {{steps}} خطوة",
+      "upcoming": "يظهر تقدّمك هنا عند البدء.",
+      "notJoined": "انضم لإضافة خطواتك منذ اليوم الأول."
+    },
+    "rules": {
+      "averagePerPerson": "الترتيب حسب متوسط الخطوات لكل مشارك",
+      "lateJoinCounts": "تُحتسب الخطوات منذ اليوم الأول حتى لو انضممت متأخرًا",
+      "healthConnectOnly": "تُحتسب الخطوات المُزامنة من Health Connect فقط",
+      "stepsPerKm": "كل 1,330 خطوة تقريبًا تساوي كيلومترًا",
+      "postcardAtStops": "يحصل كل مشارك على بطاقة عند كل محطة",
+      "weekendTarget": "حقق هدف الخطوات خلال أيام التحدي",
+      "noRanking": "أنت والهدف فقط، دون ترتيب"
+    },
+    "unlock": {
+      "departmentRace": "تفتح أفضل 3 إدارات",
+      "teamGoal": "حققوا الهدف لفتح",
+      "personalGoal": "يفتح المُنجزون"
     }
   }
 }

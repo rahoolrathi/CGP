@@ -1,5 +1,5 @@
-import { FeatureTab } from '../../shared/navigation/FeatureTab';
+import { ChallengesScreen } from '../../features/challenges/ChallengesScreen';
 
 export default function ChallengesTab() {
-  return <FeatureTab feature="challenges" />;
+  return <ChallengesScreen />;
 }

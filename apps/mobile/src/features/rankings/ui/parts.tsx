@@ -4,6 +4,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { avatarColor, initialsOf } from '../../../shared/ui/avatar';
+
+export { DepartmentTile } from '../../../shared/ui/DepartmentTile';
 import type { RankedPerson } from '../data/model';
 
 const EYE_OFF = [
@@ -73,50 +75,6 @@ export function PersonAvatar({
   );
 }
 
-const tiles: Record<string, string> = {
-  fin: palette.maroon500,
-  ops: '#2F5D8A',
-  it: '#3F6B4F',
-  hr: '#7A4B2A',
-  mkt: '#6A3D8A',
-  risk: '#45535F',
-  retail: palette.gold700,
-  treasury: '#1F6B6B',
-};
-
-export function DepartmentTile({
-  id,
-  shortName,
-  size,
-}: {
-  id: string;
-  shortName: string;
-  size: number;
-}) {
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={[
-        styles.tile,
-        {
-          width: size,
-          height: size,
-          borderRadius: size * 0.3,
-          backgroundColor: tiles[id] ?? avatarColor(id),
-        },
-      ]}
-    >
-      <Text
-        allowFontScaling={false}
-        style={[styles.initials, { fontSize: Math.round(size * 0.32) }]}
-      >
-        {shortName}
-      </Text>
-    </View>
-  );
-}
-
 /** Up or down arrow with the number of places moved, or a dash when unchanged. */
 export function Movement({ move, pill = false }: { move: number | null; pill?: boolean }) {
   const { t } = useTranslation();
@@ -161,7 +119,6 @@ export function Movement({ move, pill = false }: { move: number | null; pill?: b
 
 const styles = StyleSheet.create({
   avatar: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  tile: { alignItems: 'center', justifyContent: 'center' },
   initials: { color: palette.neutral0, fontWeight: typography.weight.heavy },
   move: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   movePill: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
