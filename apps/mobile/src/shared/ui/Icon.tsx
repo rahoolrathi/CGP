@@ -210,6 +210,32 @@ const icons = {
     </>
   ),
   minus: <Path d="M5 12h14" />,
+  gift: (
+    <>
+      <Rect x="3" y="8" width="18" height="4" rx="1" />
+      <Path d="M12 8v13" />
+      <Path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+      <Path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />
+    </>
+  ),
+  undo: (
+    <>
+      <Path d="M3 7v6h6" />
+      <Path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+    </>
+  ),
+  arrowIn: (
+    <>
+      <Path d="M7 7h10v10" />
+      <Path d="M7 17 17 7" />
+    </>
+  ),
+  arrowOut: (
+    <>
+      <Path d="M17 17H7V7" />
+      <Path d="M17 7 7 17" />
+    </>
+  ),
   send: (
     <>
       <Path d="m22 2-7 20-4-9-9-4Z" />

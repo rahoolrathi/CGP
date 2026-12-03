@@ -952,5 +952,44 @@
       "seeAll_one": "See who joined",
       "open": "Opens who's in"
     }
+  },
+  "wallet": {
+    "title": "Wallet",
+    "earned": "Earned",
+    "spent": "Spent",
+    "balanceA11y_one": "{{count}} coin",
+    "balanceA11y_other": "{{count}} coins",
+    "afterA11y_one": "Balance after: {{count}} coin",
+    "afterA11y_other": "Balance after: {{count}} coins",
+    "giveToday": "Left to give today",
+    "giveA11y": "Left to give today: {{left}} of {{cap}}",
+    "rangeA11y": "Dates: {{range}}",
+    "range": {
+      "week": "Last 7 days",
+      "month": "This month",
+      "lastMonth": "Last month",
+      "all": "All time"
+    },
+    "source": {
+      "all": "All",
+      "challenges": "Challenges",
+      "kudos": "Kudos",
+      "steps": "Steps"
+    },
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "empty": "Nothing here",
+    "error": "Couldn't load your coins",
+    "kind": {
+      "challengeEntry": "Joined {{name}}",
+      "challengeReward": "{{name}} · {{place}}",
+      "challengeGoal": "{{name}} · goal reached",
+      "challengeRefund": "Refund · {{name}}",
+      "kudosReceived": "Kudos from {{name}}",
+      "kudosGiven": "Gift to {{name}}",
+      "dailyGoal": "Daily goal reached",
+      "streak_one": "{{count}}-day streak",
+      "streak_other": "{{count}}-day streak"
+    }
   }
 }

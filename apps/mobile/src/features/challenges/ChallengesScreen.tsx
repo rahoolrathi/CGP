@@ -20,6 +20,7 @@ import { Toast, useToast } from '../../shared/ui/Toast';
 import type { ChallengeSummary } from './data';
 import { CoinBalancePill } from './ui/CoinParts';
 import { JoinSheet } from './ui/ChallengeSheets';
+import { WalletSheet } from '../wallet/WalletSheet';
 import {
   challengeFilters,
   challengesActions,
@@ -46,6 +47,7 @@ export function ChallengesScreen() {
   const toast = useToast();
   const [today] = useState(() => qatarToday());
   const [paying, setPaying] = useState<string | null>(null);
+  const [walletOpen, setWalletOpen] = useState(false);
 
   useEffect(() => {
     void challengesActions.load();
@@ -113,7 +115,7 @@ export function ChallengesScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <AppHeader
         title={t('challenges.title')}
-        end={<CoinBalancePill balance={state.coinBalance} />}
+        end={<CoinBalancePill balance={state.coinBalance} onPress={() => setWalletOpen(true)} />}
       />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: clearance + spacing.lg }]}
@@ -387,6 +389,7 @@ export function ChallengesScreen() {
         onConfirm={() => payingChallenge && void doJoin(payingChallenge)}
         onClose={() => setPaying(null)}
       />
+      <WalletSheet visible={walletOpen} source="challenges" onClose={() => setWalletOpen(false)} />
       <Confetti playKey={state.celebration} />
       <Toast
         message={toast.message}

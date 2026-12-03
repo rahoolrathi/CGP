@@ -35,6 +35,7 @@ import { GiftSheet } from './ui/GiftSheet';
 import { CoinIcon } from './ui/parts';
 import { PostCard } from './ui/PostCard';
 import { Toast, useToast } from '../../shared/ui/Toast';
+import { WalletSheet } from '../wallet/WalletSheet';
 
 const FAB_SIZE = 60;
 /** Scroll distance in one direction before the wallet hides or comes back. */
@@ -42,7 +43,7 @@ const SCROLL_SLOP = 8;
 
 /**
  * The Kudos wall. The coin wallet and filters slide away while scrolling down, leaving
- * a small coin pill in the top bar; scrolling up or tapping the pill brings them back.
+ * a small coin pill in the top bar. The card and the pill both open the wallet.
  */
 export function KudosScreen() {
   const { t } = useTranslation();
@@ -56,6 +57,7 @@ export function KudosScreen() {
   const [pickTarget, setPickTarget] = useState<ReactionTarget | null>(null);
   const [topHeight, setTopHeight] = useState(148);
   const [collapsed, setCollapsed] = useState(false);
+  const [walletOpen, setWalletOpen] = useState(false);
   const [collapse] = useState(() => new Animated.Value(0));
   const lastY = useRef(0);
   const turnY = useRef(0);
@@ -166,7 +168,7 @@ export function KudosScreen() {
               accessibilityElementsHidden={!collapsed}
             >
               <PressableScale
-                onPress={() => setHeader(false)}
+                onPress={() => setWalletOpen(true)}
                 accessibilityRole="button"
                 accessibilityLabel={t('kudos.wallet.pillA11y', {
                   balance: wallet.balance,
@@ -261,7 +263,15 @@ export function KudosScreen() {
             },
           ]}
         >
-          <View style={styles.wallet} accessible accessibilityRole="summary">
+          <PressableScale
+            onPress={() => setWalletOpen(true)}
+            pressedScale={0.98}
+            accessibilityRole="button"
+            accessibilityLabel={
+              wallet ? t('kudos.wallet.pillA11y', { balance: wallet.balance, left }) : undefined
+            }
+            style={styles.wallet}
+          >
             <Svg style={StyleSheet.absoluteFill} viewBox="0 0 360 90" preserveAspectRatio="none">
               <Defs>
                 <LinearGradient id="wallet" x1="0" y1="0" x2="1" y2="1">
@@ -280,6 +290,7 @@ export function KudosScreen() {
                   <Text style={styles.walletValue}>
                     {wallet ? wallet.balance.toLocaleString() : '—'}
                   </Text>
+                  <Icon name="chevron" color={palette.neutral0} size={18} strokeWidth={2.6} />
                 </View>
               </View>
               <View style={styles.walletEnd}>
@@ -292,7 +303,7 @@ export function KudosScreen() {
             <View style={styles.capTrack}>
               <View style={[styles.capFill, { width: `${Math.round(capShare * 100)}%` }]} />
             </View>
-          </View>
+          </PressableScale>
 
           <View style={styles.filters} accessibilityRole="tablist">
             {feedFilters.map((filter) => {
@@ -373,6 +384,8 @@ export function KudosScreen() {
           toast.show(error ? errorText(error) : summary);
         }}
       />
+
+      <WalletSheet visible={walletOpen} source="all" onClose={() => setWalletOpen(false)} />
 
       <Toast
         message={toast.message}

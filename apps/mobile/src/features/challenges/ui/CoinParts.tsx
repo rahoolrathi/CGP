@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { CoinIcon } from '../../../shared/ui/CoinIcon';
+import { PressableScale } from '../../../shared/ui/PressableScale';
 import { useReduceMotion } from '../../../shared/useReduceMotion';
 import type { ChallengeSummary } from '../data';
 
@@ -64,7 +65,14 @@ export function EarnLine({ challenge }: { challenge: ChallengeSummary }) {
  * Coin balance pill. When the balance changes it bounces and a "+50" or "−50" floats up,
  * so the employee sees where the coins went.
  */
-export function CoinBalancePill({ balance }: { balance: number | null }) {
+export function CoinBalancePill({
+  balance,
+  onPress,
+}: {
+  balance: number | null;
+  /** Opens the wallet. */
+  onPress?: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
@@ -96,12 +104,14 @@ export function CoinBalancePill({ balance }: { balance: number | null }) {
   if (balance === null) return null;
   const lang = i18n.language;
   return (
-    <View>
+    <PressableScale
+      onPress={onPress}
+      disabled={!onPress}
+      accessibilityRole={onPress ? 'button' : 'text'}
+      accessibilityLabel={t('challenges.coins.balanceA11y', { count: balance })}
+    >
       <Animated.View
         style={[styles.pill, { backgroundColor: colors.coinMuted, transform: [{ scale: bounce }] }]}
-        accessible
-        accessibilityRole="text"
-        accessibilityLabel={t('challenges.coins.balanceA11y', { count: balance })}
       >
         <CoinIcon size={16} />
         <Text style={[styles.pillText, { color: colors.textPrimary }]}>
@@ -126,7 +136,7 @@ export function CoinBalancePill({ balance }: { balance: number | null }) {
           {Math.abs(delta).toLocaleString(lang)}
         </Animated.Text>
       )}
-    </View>
+    </PressableScale>
   );
 }
 

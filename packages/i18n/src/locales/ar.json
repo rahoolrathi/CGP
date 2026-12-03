@@ -952,5 +952,56 @@
       "seeAll_one": "عرض من انضم",
       "open": "يفتح قائمة المشاركين"
     }
+  },
+  "wallet": {
+    "title": "المحفظة",
+    "earned": "المكتسب",
+    "spent": "المنفق",
+    "balanceA11y_zero": "{{count}} عملة",
+    "balanceA11y_one": "عملة واحدة",
+    "balanceA11y_two": "عملتان",
+    "balanceA11y_few": "{{count}} عملات",
+    "balanceA11y_many": "{{count}} عملة",
+    "balanceA11y_other": "{{count}} عملة",
+    "afterA11y_zero": "الرصيد بعدها: {{count}} عملة",
+    "afterA11y_one": "الرصيد بعدها: عملة واحدة",
+    "afterA11y_two": "الرصيد بعدها: عملتان",
+    "afterA11y_few": "الرصيد بعدها: {{count}} عملات",
+    "afterA11y_many": "الرصيد بعدها: {{count}} عملة",
+    "afterA11y_other": "الرصيد بعدها: {{count}} عملة",
+    "giveToday": "المتبقي للإهداء اليوم",
+    "giveA11y": "المتبقي للإهداء اليوم: {{left}} من {{cap}}",
+    "rangeA11y": "التاريخ: {{range}}",
+    "range": {
+      "week": "آخر 7 أيام",
+      "month": "هذا الشهر",
+      "lastMonth": "الشهر الماضي",
+      "all": "كل الأوقات"
+    },
+    "source": {
+      "all": "الكل",
+      "challenges": "التحديات",
+      "kudos": "الإشادات",
+      "steps": "الخطوات"
+    },
+    "today": "اليوم",
+    "yesterday": "أمس",
+    "empty": "لا يوجد شيء هنا",
+    "error": "تعذر تحميل عملاتك",
+    "kind": {
+      "challengeEntry": "الانضمام إلى {{name}}",
+      "challengeReward": "{{name}} · {{place}}",
+      "challengeGoal": "{{name}} · تم بلوغ الهدف",
+      "challengeRefund": "استرداد · {{name}}",
+      "kudosReceived": "إشادة من {{name}}",
+      "kudosGiven": "هدية إلى {{name}}",
+      "dailyGoal": "تم بلوغ الهدف اليومي",
+      "streak_zero": "سلسلة {{count}} يوم",
+      "streak_one": "سلسلة يوم واحد",
+      "streak_two": "سلسلة يومين",
+      "streak_few": "سلسلة {{count}} أيام",
+      "streak_many": "سلسلة {{count}} يومًا",
+      "streak_other": "سلسلة {{count}} يوم"
+    }
   }
 }
