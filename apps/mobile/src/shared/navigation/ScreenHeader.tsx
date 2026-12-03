@@ -1,5 +1,6 @@
 import { minTouchTarget, radius, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,8 +8,8 @@ import { useTheme } from '../theme/ThemeProvider';
 import { Icon } from '../ui/Icon';
 import { PressableScale } from '../ui/PressableScale';
 
-/** Header for pushed screens (opened from the menu): back button and title. */
-export function ScreenHeader({ title }: { title: string }) {
+/** Header for pushed screens (opened from the menu): back button, title, optional end item. */
+export function ScreenHeader({ title, end }: { title: string; end?: ReactNode }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -37,7 +38,7 @@ export function ScreenHeader({ title }: { title: string }) {
       >
         {title}
       </Text>
-      <View style={styles.button} />
+      {end ?? <View style={styles.button} />}
     </View>
   );
 }

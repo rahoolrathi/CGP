@@ -120,7 +120,7 @@ export function SideDrawer() {
       label: t('features.profile'),
       href: soon('profile'),
     },
-    { key: 'badges', icon: featureIcons.badges, label: t('features.badges'), href: soon('badges') },
+    { key: 'badges', icon: featureIcons.badges, label: t('features.badges'), href: '/badges' },
     {
       key: 'challenges',
       icon: featureIcons.challenges,

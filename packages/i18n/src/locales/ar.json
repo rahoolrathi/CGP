@@ -1003,5 +1003,164 @@
       "streak_many": "سلسلة {{count}} يومًا",
       "streak_other": "سلسلة {{count}} يوم"
     }
+  },
+  "badges": {
+    "title": "الأوسمة",
+    "countA11y_zero": "{{count}} من {{total}} وسام",
+    "countA11y_one": "{{count}} من {{total}} وسام",
+    "countA11y_two": "{{count}} من {{total}} وسام",
+    "countA11y_few": "{{count}} من {{total}} وسام",
+    "countA11y_many": "{{count}} من {{total}} وسام",
+    "countA11y_other": "{{count}} من {{total}} وسام",
+    "new": "جديد",
+    "tapToUnlock": "اضغط للفتح",
+    "newA11y": "وسام جديد: {{name}}. اضغط للفتح",
+    "nextA11y": "الوسام التالي: {{name}}، أُنجز {{percent}}٪",
+    "toGo": "تبقى {{amount}} {{unit}}",
+    "sections": {
+      "earned": "المكتسبة",
+      "locked": "المقفلة"
+    },
+    "filters": {
+      "all": "الكل",
+      "steps": "الخطوات",
+      "streaks": "السلاسل",
+      "challenges": "التحديات",
+      "kudos": "الشكر"
+    },
+    "tiers": {
+      "bronze": "برونزي",
+      "silver": "فضي",
+      "gold": "ذهبي",
+      "special": "مميز"
+    },
+    "stateNew": "جديد",
+    "stateEarned": "مكتسب",
+    "stateLocked": "مقفل، أُنجز {{percent}}٪",
+    "coinsA11y_zero": "{{count}} عملة",
+    "coinsA11y_one": "عملة واحدة",
+    "coinsA11y_two": "عملتان",
+    "coinsA11y_few": "{{count}} عملات",
+    "coinsA11y_many": "{{count}} عملة",
+    "coinsA11y_other": "{{count}} عملة",
+    "progress": "{{progress}} / {{target}}",
+    "share": "شارك في الشكر",
+    "shared": "تمت المشاركة في الشكر",
+    "shareError": "تعذرت المشاركة. حاول مرة أخرى.",
+    "loadError": "تعذر تحميل الأوسمة.",
+    "done": "تم",
+    "unlockedA11y": "تم فتح وسام: {{name}}",
+    "units": {
+      "steps_zero": "خطوة",
+      "steps_one": "خطوة",
+      "steps_two": "خطوتان",
+      "steps_few": "خطوات",
+      "steps_many": "خطوة",
+      "steps_other": "خطوة",
+      "days_zero": "يوم",
+      "days_one": "يوم",
+      "days_two": "يومان",
+      "days_few": "أيام",
+      "days_many": "يومًا",
+      "days_other": "يوم",
+      "mornings_zero": "صباح",
+      "mornings_one": "صباح",
+      "mornings_two": "صباحان",
+      "mornings_few": "صباحات",
+      "mornings_many": "صباحًا",
+      "mornings_other": "صباح",
+      "challenges_zero": "تحدٍ",
+      "challenges_one": "تحدٍ",
+      "challenges_two": "تحديان",
+      "challenges_few": "تحديات",
+      "challenges_many": "تحديًا",
+      "challenges_other": "تحدٍ",
+      "wins_zero": "فوز",
+      "wins_one": "فوز",
+      "wins_two": "فوزان",
+      "wins_few": "انتصارات",
+      "wins_many": "فوزًا",
+      "wins_other": "فوز",
+      "races_zero": "سباق",
+      "races_one": "سباق",
+      "races_two": "سباقان",
+      "races_few": "سباقات",
+      "races_many": "سباقًا",
+      "races_other": "سباق",
+      "gifts_zero": "إهداء",
+      "gifts_one": "إهداء",
+      "gifts_two": "إهداءان",
+      "gifts_few": "إهداءات",
+      "gifts_many": "إهداءً",
+      "gifts_other": "إهداء",
+      "kudos_zero": "شكر",
+      "kudos_one": "شكر",
+      "kudos_two": "شكران",
+      "kudos_few": "رسائل شكر",
+      "kudos_many": "رسالة شكر",
+      "kudos_other": "شكر"
+    },
+    "items": {
+      "first10k": {
+        "name": "أول 10 آلاف",
+        "goal": "امشِ 10,000 خطوة في يوم واحد"
+      },
+      "club100k": {
+        "name": "نادي 100 ألف",
+        "goal": "امشِ {{target}} خطوة إجمالًا"
+      },
+      "halfMillion": {
+        "name": "نصف مليون",
+        "goal": "امشِ {{target}} خطوة إجمالًا"
+      },
+      "million": {
+        "name": "المليون",
+        "goal": "امشِ {{target}} خطوة إجمالًا"
+      },
+      "earlyBird": {
+        "name": "الطائر المبكر",
+        "goal": "أكمل 2,000 خطوة قبل 8 صباحًا في {{target}} أيام"
+      },
+      "streak3": {
+        "name": "بداية قوية",
+        "goal": "حقق هدفك {{target}} أيام متتالية"
+      },
+      "streak7": {
+        "name": "أسبوع كامل",
+        "goal": "حقق هدفك {{target}} أيام متتالية"
+      },
+      "streak30": {
+        "name": "لا يتوقف",
+        "goal": "حقق هدفك {{target}} يومًا متتاليًا"
+      },
+      "firstChallenge": {
+        "name": "المنافس",
+        "goal": "أكمل أول تحدٍ لك"
+      },
+      "podium": {
+        "name": "منصة التتويج",
+        "goal": "أنهِ تحديًا ضمن المراكز الثلاثة الأولى"
+      },
+      "champion": {
+        "name": "البطل",
+        "goal": "افز بتحدٍ"
+      },
+      "teamPlayer": {
+        "name": "روح الفريق",
+        "goal": "شارك في {{target}} سباقات للأقسام"
+      },
+      "firstKudos": {
+        "name": "أول شكر",
+        "goal": "أرسل أول رسالة شكر"
+      },
+      "generous": {
+        "name": "كريم",
+        "goal": "أهدِ العملات {{target}} مرة"
+      },
+      "appreciated": {
+        "name": "محل تقدير",
+        "goal": "استقبل {{target}} رسالة شكر"
+      }
+    }
   }
 }

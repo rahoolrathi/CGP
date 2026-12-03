@@ -991,5 +991,124 @@
       "streak_one": "{{count}}-day streak",
       "streak_other": "{{count}}-day streak"
     }
+  },
+  "badges": {
+    "title": "Badges",
+    "countA11y_one": "{{count}} of {{total}} badges earned",
+    "countA11y_other": "{{count}} of {{total}} badges earned",
+    "new": "NEW",
+    "tapToUnlock": "Tap to unlock",
+    "newA11y": "New badge: {{name}}. Tap to unlock",
+    "nextA11y": "Next badge: {{name}}, {{percent}}% done",
+    "toGo": "{{amount}} {{unit}} to go",
+    "sections": {
+      "earned": "Earned",
+      "locked": "Locked"
+    },
+    "filters": {
+      "all": "All",
+      "steps": "Steps",
+      "streaks": "Streaks",
+      "challenges": "Challenges",
+      "kudos": "Kudos"
+    },
+    "tiers": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "special": "Special"
+    },
+    "stateNew": "new",
+    "stateEarned": "earned",
+    "stateLocked": "locked, {{percent}}% done",
+    "coinsA11y_one": "{{count}} coin",
+    "coinsA11y_other": "{{count}} coins",
+    "progress": "{{progress}} / {{target}}",
+    "share": "Share to Kudos",
+    "shared": "Shared to Kudos",
+    "shareError": "Couldn't share. Try again.",
+    "loadError": "Couldn't load badges.",
+    "done": "Done",
+    "unlockedA11y": "Badge unlocked: {{name}}",
+    "units": {
+      "steps_one": "step",
+      "steps_other": "steps",
+      "days_one": "day",
+      "days_other": "days",
+      "mornings_one": "morning",
+      "mornings_other": "mornings",
+      "challenges_one": "challenge",
+      "challenges_other": "challenges",
+      "wins_one": "win",
+      "wins_other": "wins",
+      "races_one": "race",
+      "races_other": "races",
+      "gifts_one": "gift",
+      "gifts_other": "gifts",
+      "kudos_one": "kudos",
+      "kudos_other": "kudos"
+    },
+    "items": {
+      "first10k": {
+        "name": "First 10K",
+        "goal": "Walk 10,000 steps in one day"
+      },
+      "club100k": {
+        "name": "100K Club",
+        "goal": "Walk {{target}} steps in total"
+      },
+      "halfMillion": {
+        "name": "Half Million",
+        "goal": "Walk {{target}} steps in total"
+      },
+      "million": {
+        "name": "Millionaire",
+        "goal": "Walk {{target}} steps in total"
+      },
+      "earlyBird": {
+        "name": "Early Bird",
+        "goal": "Reach 2,000 steps before 8 AM on {{target}} mornings"
+      },
+      "streak3": {
+        "name": "On a Roll",
+        "goal": "Hit your goal {{target}} days in a row"
+      },
+      "streak7": {
+        "name": "Week Strong",
+        "goal": "Hit your goal {{target}} days in a row"
+      },
+      "streak30": {
+        "name": "Unstoppable",
+        "goal": "Hit your goal {{target}} days in a row"
+      },
+      "firstChallenge": {
+        "name": "Contender",
+        "goal": "Finish your first challenge"
+      },
+      "podium": {
+        "name": "Podium",
+        "goal": "Finish a challenge in the top 3"
+      },
+      "champion": {
+        "name": "Champion",
+        "goal": "Win a challenge"
+      },
+      "teamPlayer": {
+        "name": "Team Player",
+        "goal": "Join {{target}} department races"
+      },
+      "firstKudos": {
+        "name": "First Thanks",
+        "goal": "Send your first kudos"
+      },
+      "generous": {
+        "name": "Generous",
+        "goal": "Gift coins {{target}} times"
+      },
+      "appreciated": {
+        "name": "Appreciated",
+        "goal": "Receive {{target}} kudos"
+      }
+    }
   }
 }
