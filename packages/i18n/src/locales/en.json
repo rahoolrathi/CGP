@@ -819,7 +819,8 @@
       "joinChallenge": "Join challenge",
       "joinEarly": "Join now",
       "remind": "Remind me when it starts",
-      "reminderOn": "Reminder on"
+      "reminderOn": "Reminder on",
+      "joinedA11y": "Joined. {{count}} people are in. Opens who's in."
     },
     "upcoming": {
       "a11y": "{{title}}, {{kind}}, starts {{date}}",
@@ -841,12 +842,16 @@
       "closed": "This challenge has closed.",
       "leave": "We couldn't take you out. Try again.",
       "reminder": "We couldn't change the reminder. Try again.",
-      "detail": "We couldn't load this challenge."
+      "detail": "We couldn't load this challenge.",
+      "notEnoughCoins": "You don't have enough coins to join."
     },
     "leave": {
       "title": "Leave {{title}}?",
       "body": "Your steps stop counting for this challenge. You can join again while it runs.",
-      "confirm": "Leave"
+      "confirm": "Leave challenge",
+      "refund": "Your {{coins}} entry coins come back",
+      "noRefund": "Your {{coins}} entry coins won't come back",
+      "stay": "Stay in"
     },
     "tabs": {
       "board": "Leaderboard",
@@ -898,6 +903,52 @@
       "departmentRace": "Top 3 departments unlock",
       "teamGoal": "Reach the goal to unlock",
       "personalGoal": "Finishers unlock"
+    },
+    "coins": {
+      "free": "Free",
+      "entryA11y": "{{count}} coins to join",
+      "entryA11y_one": "1 coin to join",
+      "earnUpTo": "Earn up to {{coins}} coins",
+      "balanceA11y": "Your coins: {{count}}",
+      "balanceA11y_one": "Your coins: 1"
+    },
+    "rewards": {
+      "title": "Coins to earn",
+      "place1": "1st place",
+      "place2": "2nd place",
+      "place3": "3rd place",
+      "goal": "Reach the goal",
+      "youAreHere": "You are here",
+      "perMember": "Every member earns this",
+      "earned": "You earned {{coins}} coins",
+      "earnedNone": "No coins this time",
+      "earnedSub": "Coins are for recognition and Coin Shop unlocks only."
+    },
+    "joinSheet": {
+      "balance": "Your coins",
+      "entry": "Entry",
+      "after": "After joining",
+      "confirm": "Join now",
+      "refundNote": "Entry coins come back only if you leave before it starts. Coins have no cash value.",
+      "short": "You need {{formatted}} more coins",
+      "short_one": "You need 1 more coin",
+      "shortHint": "Earn coins from kudos, streaks and other challenges."
+    },
+    "people": {
+      "title": "Who's in",
+      "search": "Search name or department",
+      "clear": "Clear search",
+      "error": "We couldn't load who's in.",
+      "matches": "{{formatted}} matches",
+      "matches_one": "1 match",
+      "none": "No one matches \"{{query}}\"",
+      "empty": "No one has joined yet",
+      "you": "You",
+      "hidden": "Steps hidden",
+      "steps": "{{steps}} steps",
+      "seeAll": "See all {{formatted}} and search",
+      "seeAll_one": "See who joined",
+      "open": "Opens who's in"
     }
   }
 }

@@ -1,4 +1,4 @@
-/** Department race: highest average steps per person who joined wins. */
+/** Department race: departments ranked by average steps per person who joined. */
 export const challengeKinds = ['departmentRace', 'teamGoal', 'personalGoal'] as const;
 export type ChallengeKind = (typeof challengeKinds)[number];
 
@@ -69,11 +69,54 @@ export interface ChallengeSummary {
   result: { place: number | null; total: number | null; reached: boolean } | null;
   /** Cosmetic unlock for finishers, e.g. "National Day trophy banner". No cash value. */
   unlock: string | null;
+  /** Coins it costs to join; 0 means free. Coins are recognition only, never cash. */
+  entryCoins: number;
+  /**
+   * Coins CGB gives at the end, set by the admin. They never come from other people's
+   * entry coins, so a challenge is not a wager.
+   */
+  rewards: CoinReward[];
+  /** Finished only: coins this employee earned, or null if they did not take part. */
+  coinsEarned: number | null;
+}
+
+/**
+ * One reward line. `place` 1 to 3 goes to everyone in that place (a department race pays
+ * each member of the department); null goes to everyone who reaches the goal.
+ */
+export interface CoinReward {
+  place: number | null;
+  coins: number;
 }
 
 export interface ChallengeList {
   challenges: ChallengeSummary[];
+  /** The employee's coin balance, so the screens can tell what they can afford. */
+  coinBalance: number;
   updatedAt: string;
+}
+
+/** What a join or leave returns: the changed challenge and the new balance. */
+export interface ParticipationResult {
+  challenge: ChallengeSummary;
+  coinBalance: number;
+}
+
+/** Someone who joined. Steps are null for colleagues who hide them. */
+export interface Participant {
+  id: string;
+  fullName: string;
+  departmentName: string;
+  steps: number | null;
+  isMe: boolean;
+}
+
+export interface ParticipantPage {
+  people: Participant[];
+  /** Opaque; null on the last page. */
+  nextCursor: string | null;
+  /** Matches for the search, not only this page. */
+  total: number;
 }
 
 export interface Standing {
@@ -113,7 +156,13 @@ export interface ChallengeDetail {
   rules: RuleKey[];
 }
 
-export const challengeErrorCodes = ['notFound', 'closed', 'network', 'unknown'] as const;
+export const challengeErrorCodes = [
+  'notFound',
+  'closed',
+  'notEnoughCoins',
+  'network',
+  'unknown',
+] as const;
 export type ChallengeErrorCode = (typeof challengeErrorCodes)[number];
 
 export class ChallengeError extends Error {

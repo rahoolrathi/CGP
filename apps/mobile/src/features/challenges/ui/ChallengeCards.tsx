@@ -12,11 +12,13 @@ import {
 import { formatDay } from '../../../shared/dates';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { avatarColor, initialsOf } from '../../../shared/ui/avatar';
+import { CoinIcon } from '../../../shared/ui/CoinIcon';
 import { Icon } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
 import { ProgressRing } from '../../../shared/ui/ProgressRing';
 import { useReduceMotion } from '../../../shared/useReduceMotion';
 import type { ChallengeSummary } from '../data';
+import { EarnLine, EntryChip } from './CoinParts';
 import { Emblem, GradientFill, Hexagon } from './Graphics';
 import { goalText, looks, progressView, timeLabel } from './look';
 
@@ -171,6 +173,7 @@ export function JoinCard({
         <View style={styles.joinBody}>
           <Text style={[styles.joinTitle, { color: colors.textPrimary }]}>{challenge.title}</Text>
           <Text style={[styles.joinGoal, { color: colors.textSecondary }]}>{goal}</Text>
+          <EarnLine challenge={challenge} />
         </View>
       </PressableScale>
       <View style={styles.joinFooter}>
@@ -187,7 +190,11 @@ export function JoinCard({
           onPress={onJoin}
           disabled={pending}
           accessibilityRole="button"
-          accessibilityLabel={t('challenges.actions.joinA11y', { title: challenge.title })}
+          accessibilityLabel={`${t('challenges.actions.joinA11y', { title: challenge.title })}, ${
+            challenge.entryCoins
+              ? t('challenges.coins.entryA11y', { count: challenge.entryCoins })
+              : t('challenges.coins.free')
+          }`}
           accessibilityState={{ busy: pending }}
           style={[styles.joinButton, { backgroundColor: colors.primary }]}
         >
@@ -197,6 +204,14 @@ export function JoinCard({
             <>
               <Icon name="plus" color={palette.neutral0} size={16} strokeWidth={2.8} />
               <Text style={styles.joinButtonText}>{t('challenges.actions.join')}</Text>
+              <View style={styles.joinPrice}>
+                {challenge.entryCoins > 0 && <CoinIcon size={14} />}
+                <Text style={styles.joinPriceText}>
+                  {challenge.entryCoins > 0
+                    ? challenge.entryCoins.toLocaleString(lang)
+                    : t('challenges.coins.free')}
+                </Text>
+              </View>
             </>
           )}
         </PressableScale>
@@ -247,14 +262,17 @@ export function UpcomingRow({
         <Text style={[styles.upcomingSub, { color: colors.textSecondary }]} numberOfLines={1}>
           {kind}
         </Text>
-        <View style={[styles.upcomingChip, { backgroundColor: colors.surfaceMuted }]}>
-          <Icon name="clock" size={12} color={colors.textSecondary} strokeWidth={2.4} />
-          <Text
-            style={[styles.upcomingChipText, { color: colors.textSecondary }]}
-            numberOfLines={1}
-          >
-            {timeLabel(challenge, today, t)}
-          </Text>
+        <View style={styles.upcomingChips}>
+          <View style={[styles.upcomingChip, { backgroundColor: colors.surfaceMuted }]}>
+            <Icon name="clock" size={12} color={colors.textSecondary} strokeWidth={2.4} />
+            <Text
+              style={[styles.upcomingChipText, { color: colors.textSecondary }]}
+              numberOfLines={1}
+            >
+              {timeLabel(challenge, today, t)}
+            </Text>
+          </View>
+          <EntryChip coins={challenge.entryCoins} />
         </View>
       </View>
       <PressableScale
@@ -338,6 +356,14 @@ export function FinishedTile({
       <Text style={[styles.finishedTitle, { color: colors.textPrimary }]} numberOfLines={2}>
         {challenge.title}
       </Text>
+      {challenge.coinsEarned !== null && challenge.coinsEarned > 0 && (
+        <View style={[styles.earned, { backgroundColor: colors.coinMuted }]}>
+          <CoinIcon size={14} />
+          <Text style={[styles.earnedText, { color: colors.textPrimary }]}>
+            +{challenge.coinsEarned.toLocaleString(lang)}
+          </Text>
+        </View>
+      )}
       <Text
         style={[
           styles.finishedResult,
@@ -447,7 +473,8 @@ const styles = StyleSheet.create({
   joinButton: {
     minWidth: 96,
     height: 44,
-    paddingHorizontal: 20,
+    paddingStart: 14,
+    paddingEnd: 8,
     borderRadius: radius.pill,
     flexDirection: 'row',
     alignItems: 'center',
@@ -470,9 +497,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 4,
-    marginTop: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingHorizontal: 9,
+    height: 28,
     borderRadius: 999,
   },
   upcomingChipText: { fontSize: 11, fontWeight: typography.weight.bold },
@@ -504,5 +530,26 @@ const styles = StyleSheet.create({
   },
   medalText: { fontSize: 17, fontWeight: typography.weight.heavy },
   finishedTitle: { fontSize: 14, fontWeight: typography.weight.heavy, textAlign: 'center' },
+  earned: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    height: 24,
+    borderRadius: radius.pill,
+  },
+  earnedText: { fontSize: 12, fontWeight: typography.weight.heavy },
+  upcomingChips: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
+  joinPrice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    marginStart: 2,
+    paddingHorizontal: 7,
+    height: 24,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(0,0,0,0.22)',
+  },
+  joinPriceText: { color: palette.neutral0, fontSize: 12, fontWeight: typography.weight.heavy },
   finishedResult: { fontSize: 12, fontWeight: typography.weight.semibold, textAlign: 'center' },
 });

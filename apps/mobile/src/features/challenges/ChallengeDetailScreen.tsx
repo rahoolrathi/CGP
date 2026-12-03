@@ -2,18 +2,26 @@ import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { daysBetween, formatDay, qatarToday } from '../../shared/dates';
 import { useTheme } from '../../shared/theme/ThemeProvider';
 import { avatarColor, initialsOf } from '../../shared/ui/avatar';
+import { CoinIcon } from '../../shared/ui/CoinIcon';
 import { DepartmentTile } from '../../shared/ui/DepartmentTile';
 import { Icon, type IconName } from '../../shared/ui/Icon';
 import { PressableScale } from '../../shared/ui/PressableScale';
 import { ProgressRing } from '../../shared/ui/ProgressRing';
 import { Toast, useToast } from '../../shared/ui/Toast';
 import type { ChallengeDetail, ChallengeSummary, RuleKey } from './data';
-import { challengesActions, summaryOf, useChallengesState } from './data/challengesStore';
+import {
+  challengesActions,
+  refundsOnLeave,
+  summaryOf,
+  useChallengesState,
+} from './data/challengesStore';
+import { ChallengeSheets, type SheetKind } from './ui/ChallengeSheets';
+import { CoinBalancePill, RewardTiles } from './ui/CoinParts';
 import { Confetti, Emblem, GradientFill } from './ui/Graphics';
 import { goalText, kmOf, looks, timeLabel } from './ui/look';
 import { RouteLine } from './ui/RouteLine';
@@ -41,6 +49,7 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
   const state = useChallengesState();
   const toast = useToast();
   const [tab, setTab] = useState<Tab>('board');
+  const [sheet, setSheet] = useState<SheetKind | null>(null);
   const [today] = useState(() => qatarToday());
 
   useEffect(() => {
@@ -90,35 +99,26 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
   const kind = t(`challenges.kind.${challenge.kind}`);
   const dates = `${formatDay(challenge.startsOn, lang, { day: 'numeric', month: 'short' })} – ${formatDay(challenge.endsOn, lang, { day: 'numeric', month: 'short' })}`;
 
-  const join = async () => {
+  const doJoin = async () => {
     const error = await challengesActions.join(challenge.id);
+    setSheet(null);
     toast.show(
       error
-        ? t(`challenges.errors.${error === 'closed' ? 'closed' : 'join'}`)
+        ? t(
+            `challenges.errors.${error === 'closed' ? 'closed' : error === 'notEnoughCoins' ? 'notEnoughCoins' : 'join'}`,
+          )
         : t('challenges.toast.joined', { title: challenge.title }),
     );
   };
 
-  const leave = () => {
-    Alert.alert(
-      t('challenges.leave.title', { title: challenge.title }),
-      t('challenges.leave.body'),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('challenges.leave.confirm'),
-          style: 'destructive',
-          onPress: () => {
-            void challengesActions.leave(challenge.id).then((error) => {
-              toast.show(
-                error
-                  ? t('challenges.errors.leave')
-                  : t('challenges.toast.left', { title: challenge.title }),
-              );
-            });
-          },
-        },
-      ],
+  // Paid challenges confirm the coins first; free ones join on the tap.
+  const join = () => (challenge.entryCoins > 0 ? setSheet('join') : void doJoin());
+
+  const doLeave = async () => {
+    const error = await challengesActions.leave(challenge.id);
+    setSheet(null);
+    toast.show(
+      error ? t('challenges.errors.leave') : t('challenges.toast.left', { title: challenge.title }),
     );
   };
 
@@ -146,10 +146,15 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
     { id: 'about', label: t('challenges.tabs.about') },
   ];
   const active = challenge.status === 'active';
+  const joinLabel =
+    challenge.kind === 'departmentRace' &&
+    challenge.progress.kind === 'departmentRace' &&
+    challenge.progress.myDepartment
+      ? t('challenges.actions.joinFor', { department: challenge.progress.myDepartment.name })
+      : t('challenges.actions.joinChallenge');
   // Nothing to rank or track before the start, so an upcoming challenge shows only its rules.
   const upcoming = challenge.status === 'upcoming';
   const shownTab: Tab = upcoming ? 'about' : tab;
-  const started = daysBetween(today, challenge.startsOn) <= 0;
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -165,8 +170,11 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
             >
               <Icon name="back" color={palette.neutral0} size={22} strokeWidth={2.4} />
             </PressableScale>
-            <View style={styles.heroChip}>
-              <Text style={styles.heroChipText}>{timeLabel(challenge, today, t)}</Text>
+            <View style={styles.heroEnd}>
+              <View style={styles.heroChip}>
+                <Text style={styles.heroChipText}>{timeLabel(challenge, today, t)}</Text>
+              </View>
+              <CoinBalancePill balance={state.coinBalance} />
             </View>
           </View>
           <Emblem emblem={challenge.emblem} size={92} />
@@ -179,7 +187,9 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
           <Text style={styles.heroGoal}>{goalText(challenge, t, lang)}</Text>
         </View>
 
-        <Strip challenge={challenge} detail={detail} />
+        <Strip challenge={challenge} detail={detail} onPeople={() => setSheet('people')} />
+
+        <Rewards challenge={challenge} />
 
         {!upcoming && (
           <View
@@ -240,7 +250,7 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
               </View>
             )
           ) : shownTab === 'board' ? (
-            <Board detail={detail} />
+            <Board detail={detail} onPeople={() => setSheet('people')} />
           ) : shownTab === 'me' ? (
             <MyProgress detail={detail} />
           ) : (
@@ -258,10 +268,15 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
         >
           {challenge.joined ? (
             <>
-              <View
+              <PressableScale
+                onPress={() => setSheet('people')}
+                accessibilityRole="button"
+                accessibilityLabel={t('challenges.actions.joinedA11y', {
+                  count: challenge.participantCount,
+                })}
                 style={[
                   styles.joined,
-                  { backgroundColor: colors.surface, borderColor: colors.border },
+                  { backgroundColor: colors.surface, borderColor: colors.success },
                 ]}
               >
                 <View style={[styles.tick, { backgroundColor: colors.success }]}>
@@ -270,51 +285,54 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
                 <Text style={[styles.joinedText, { color: colors.success }]}>
                   {t('challenges.actions.joined')}
                 </Text>
-              </View>
+                <View style={[styles.joinedCount, { backgroundColor: colors.surfaceMuted }]}>
+                  <Icon name="users" color={colors.textSecondary} size={14} />
+                  <Text style={[styles.joinedCountText, { color: colors.textSecondary }]}>
+                    {challenge.participantCount.toLocaleString(lang)}
+                  </Text>
+                </View>
+              </PressableScale>
               <PressableScale
-                onPress={leave}
+                onPress={() => setSheet('leave')}
                 disabled={pending}
                 accessibilityRole="button"
                 accessibilityLabel={t('challenges.actions.leave')}
-                style={[
-                  styles.leave,
-                  { backgroundColor: colors.surface, borderColor: colors.border },
-                ]}
+                style={[styles.leave, { backgroundColor: colors.danger }]}
               >
-                <Icon name="logout" color={colors.textSecondary} size={20} />
+                <Icon name="logout" color={palette.neutral0} size={22} strokeWidth={2.4} />
               </PressableScale>
             </>
           ) : active ? (
             <PressableScale
-              onPress={() => void join()}
+              onPress={join}
               disabled={pending}
               accessibilityRole="button"
               accessibilityState={{ busy: pending }}
-              style={[
-                styles.wide,
-                styles.grow,
-                {
-                  backgroundColor:
-                    challenge.kind === 'personalGoal' ? palette.neutral900 : colors.primary,
-                },
-              ]}
+              accessibilityLabel={`${joinLabel}, ${
+                challenge.entryCoins
+                  ? t('challenges.coins.entryA11y', { count: challenge.entryCoins })
+                  : t('challenges.coins.free')
+              }`}
+              style={[styles.joinBar, { backgroundColor: colors.primary }]}
             >
               {pending ? (
-                <ActivityIndicator color={palette.neutral0} />
+                <ActivityIndicator color={colors.onPrimary} />
               ) : (
                 <>
-                  <Icon name="plus" color={palette.neutral0} size={18} strokeWidth={2.8} />
-                  <Text style={[styles.wideText, { color: palette.neutral0 }]}>
-                    {challenge.kind === 'departmentRace' &&
-                    challenge.progress.kind === 'departmentRace' &&
-                    challenge.progress.myDepartment
-                      ? t('challenges.actions.joinFor', {
-                          department: challenge.progress.myDepartment.name,
-                        })
-                      : started
-                        ? t('challenges.actions.joinChallenge')
-                        : t('challenges.actions.joinEarly')}
+                  <View style={styles.joinPlus}>
+                    <Icon name="plus" color={palette.neutral0} size={18} strokeWidth={3} />
+                  </View>
+                  <Text style={[styles.joinBarText, { color: colors.onPrimary }]} numberOfLines={1}>
+                    {joinLabel}
                   </Text>
+                  <View style={styles.joinPrice}>
+                    {challenge.entryCoins > 0 && <CoinIcon size={18} />}
+                    <Text style={styles.joinPriceText}>
+                      {challenge.entryCoins > 0
+                        ? challenge.entryCoins.toLocaleString(lang)
+                        : t('challenges.coins.free')}
+                    </Text>
+                  </View>
                 </>
               )}
             </PressableScale>
@@ -355,6 +373,16 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
           )}
         </View>
       )}
+      <ChallengeSheets
+        sheet={sheet}
+        challenge={challenge}
+        balance={state.coinBalance}
+        pending={pending}
+        refund={refundsOnLeave(challenge)}
+        onJoin={() => void doJoin()}
+        onLeave={() => void doLeave()}
+        onClose={() => setSheet(null)}
+      />
       <Confetti playKey={state.celebration} />
       <Toast
         message={toast.message}
@@ -370,17 +398,23 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
 function Strip({
   challenge,
   detail,
+  onPeople,
 }: {
   challenge: ChallengeSummary;
   detail: ChallengeDetail | null;
+  onPeople: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const { colors } = useTheme();
   const n = (value: number) => value.toLocaleString(lang);
   const p = challenge.progress;
-  const people = { value: n(challenge.participantCount), label: t('challenges.strip.people') };
-  let items: { value: string; label: string; accent?: boolean }[];
+  const people = {
+    value: n(challenge.participantCount),
+    label: t('challenges.strip.people'),
+    people: challenge.participantCount > 0,
+  };
+  let items: { value: string; label: string; accent?: boolean; people?: boolean }[];
 
   if (challenge.status === 'upcoming') {
     items = [
@@ -429,6 +463,7 @@ function Strip({
         ? {
             value: `${n(detail.myDepartmentJoined.joined)}/${n(detail.myDepartmentJoined.members)}`,
             label: t('challenges.strip.joined'),
+            people: challenge.participantCount > 0,
           }
         : people,
     ];
@@ -460,35 +495,51 @@ function Strip({
 
   return (
     <View style={[styles.strip, { backgroundColor: colors.surface }]}>
-      {items.map((item, i) => (
-        <View
-          key={i}
-          style={[
-            styles.stripItem,
-            i > 0 && { borderStartWidth: 1, borderColor: colors.surfaceMuted },
-          ]}
-          accessible
-          accessibilityLabel={`${item.value} ${item.label}`}
-        >
-          <Text
-            style={[
-              styles.stripValue,
-              { color: item.accent ? colors.primary : colors.textPrimary },
-            ]}
-            numberOfLines={1}
+      {items.map((item, i) => {
+        const style = [
+          styles.stripItem,
+          i > 0 && { borderStartWidth: 1, borderColor: colors.surfaceMuted },
+        ];
+        const content = (
+          <>
+            <Text
+              style={[
+                styles.stripValue,
+                { color: item.accent ? colors.primary : colors.textPrimary },
+              ]}
+              numberOfLines={1}
+            >
+              {item.value}
+            </Text>
+            <View style={styles.stripLabelRow}>
+              <Text style={[styles.stripLabel, { color: colors.textSecondary }]} numberOfLines={1}>
+                {item.label}
+              </Text>
+              {item.people && <Icon name="chevron" color={colors.textSecondary} size={12} />}
+            </View>
+          </>
+        );
+        return item.people ? (
+          <PressableScale
+            key={i}
+            onPress={onPeople}
+            accessibilityRole="button"
+            accessibilityLabel={`${item.value} ${item.label}. ${t('challenges.people.open')}`}
+            style={style}
           >
-            {item.value}
-          </Text>
-          <Text style={[styles.stripLabel, { color: colors.textSecondary }]} numberOfLines={1}>
-            {item.label}
-          </Text>
-        </View>
-      ))}
+            {content}
+          </PressableScale>
+        ) : (
+          <View key={i} style={style} accessible accessibilityLabel={`${item.value} ${item.label}`}>
+            {content}
+          </View>
+        );
+      })}
     </View>
   );
 }
 
-function Board({ detail }: { detail: ChallengeDetail }) {
+function Board({ detail, onPeople }: { detail: ChallengeDetail; onPeople: () => void }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const { colors } = useTheme();
@@ -519,12 +570,7 @@ function Board({ detail }: { detail: ChallengeDetail }) {
             </View>
           </View>
         ))}
-        <Text style={[styles.note, styles.padded, { color: colors.textSecondary }]}>
-          {t('challenges.board.andMore', {
-            count: c.participantCount,
-            formatted: c.participantCount.toLocaleString(lang),
-          })}
-        </Text>
+        <SeeAll count={c.participantCount} onPress={onPeople} />
       </View>
     );
   }
@@ -607,8 +653,83 @@ function Board({ detail }: { detail: ChallengeDetail }) {
             </View>
           );
         })}
+        {c.participantCount > 0 && <SeeAll count={c.participantCount} onPress={onPeople} />}
       </View>
     </>
+  );
+}
+
+/** Row at the end of a list that opens everyone who joined, with search. */
+function SeeAll({ count, onPress }: { count: number; onPress: () => void }) {
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <PressableScale
+      onPress={onPress}
+      accessibilityRole="button"
+      style={[styles.seeAll, { borderColor: colors.surfaceMuted }]}
+    >
+      <Icon name="search" color={colors.primary} size={16} />
+      <Text style={[styles.seeAllText, { color: colors.primary }]}>
+        {t('challenges.people.seeAll', { count, formatted: count.toLocaleString(i18n.language) })}
+      </Text>
+      <Icon name="chevron" color={colors.primary} size={14} />
+    </PressableScale>
+  );
+}
+
+/** Coins on offer, or what the employee earned once it is over. */
+function Rewards({ challenge }: { challenge: ChallengeSummary }) {
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
+  const p = challenge.progress;
+  if (!challenge.rewards.length) return null;
+  const earned = challenge.coinsEarned;
+
+  if (challenge.status === 'finished' && earned !== null) {
+    return (
+      <View
+        style={[styles.earned, { backgroundColor: earned > 0 ? colors.coinMuted : colors.surface }]}
+        accessible
+        accessibilityLabel={
+          earned > 0
+            ? t('challenges.rewards.earned', { coins: earned })
+            : t('challenges.rewards.earnedNone')
+        }
+      >
+        <CoinIcon size={34} />
+        <View style={styles.grow}>
+          <Text style={[styles.earnedTitle, { color: colors.textPrimary }]}>
+            {earned > 0
+              ? t('challenges.rewards.earned', { coins: earned.toLocaleString(i18n.language) })
+              : t('challenges.rewards.earnedNone')}
+          </Text>
+          <Text style={[styles.earnedSub, { color: colors.textSecondary }]}>
+            {t('challenges.rewards.earnedSub')}
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
+  const highlight =
+    challenge.joined && challenge.status === 'active' && p.kind === 'departmentRace'
+      ? (p.myDepartment?.rank ?? null)
+      : null;
+  return (
+    <View style={[styles.rewards, { backgroundColor: colors.surface }]}>
+      <View style={styles.rewardsHead}>
+        <Text style={[styles.rewardsTitle, { color: colors.textPrimary }]}>
+          {t('challenges.rewards.title')}
+        </Text>
+        {challenge.kind === 'departmentRace' && (
+          <Text style={[styles.rewardsNote, { color: colors.textSecondary }]} numberOfLines={1}>
+            {t('challenges.rewards.perMember')}
+          </Text>
+        )}
+      </View>
+      <RewardTiles challenge={challenge} highlight={highlight} />
+    </View>
   );
 }
 
@@ -803,6 +924,45 @@ const styles = StyleSheet.create({
     boxShadow: '0 8px 22px rgba(94,14,38,0.1)',
   },
   stripItem: { flex: 1, alignItems: 'center', gap: 2, paddingHorizontal: 4 },
+  stripLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  heroEnd: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  rewards: {
+    marginTop: spacing.lg,
+    marginHorizontal: spacing.lg,
+    borderRadius: 20,
+    padding: 14,
+    gap: 12,
+    boxShadow: '0 4px 16px rgba(94,14,38,0.05)',
+  },
+  rewardsHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  rewardsTitle: { fontSize: 15, fontWeight: typography.weight.heavy },
+  rewardsNote: { fontSize: 12, flexShrink: 1 },
+  earned: {
+    marginTop: spacing.lg,
+    marginHorizontal: spacing.lg,
+    borderRadius: 20,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  earnedTitle: { fontSize: 17, fontWeight: typography.weight.heavy, textAlign: 'left' },
+  earnedSub: { fontSize: 12, marginTop: 2, textAlign: 'left' },
+  seeAll: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    minHeight: 48,
+    marginTop: 4,
+    borderTopWidth: 1,
+  },
+  seeAllText: { fontSize: 14, fontWeight: typography.weight.bold },
   stripValue: { fontSize: 18, fontWeight: typography.weight.heavy },
   stripLabel: { fontSize: 11, fontWeight: typography.weight.semibold },
   tabs: {
@@ -930,14 +1090,54 @@ const styles = StyleSheet.create({
   },
   tick: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   joinedText: { fontSize: 16, fontWeight: typography.weight.heavy },
+  joinedCount: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    height: 26,
+    borderRadius: radius.pill,
+    marginStart: 4,
+  },
+  joinedCountText: { fontSize: 12, fontWeight: typography.weight.bold },
   leave: {
     width: 54,
     height: 54,
     borderRadius: 27,
-    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
+    boxShadow: '0 6px 14px rgba(198,40,40,0.3)',
   },
+  joinBar: {
+    flex: 1,
+    height: 58,
+    borderRadius: radius.pill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingStart: 8,
+    paddingEnd: 8,
+    boxShadow: '0 8px 20px rgba(94,14,38,0.3)',
+  },
+  joinPlus: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.18)',
+  },
+  joinBarText: { flex: 1, fontSize: 16, fontWeight: typography.weight.heavy, textAlign: 'left' },
+  joinPrice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    height: 42,
+    paddingHorizontal: 14,
+    borderRadius: 21,
+    backgroundColor: 'rgba(0,0,0,0.22)',
+  },
+  joinPriceText: { color: palette.neutral0, fontSize: 15, fontWeight: typography.weight.heavy },
   wide: {
     height: 54,
     paddingHorizontal: spacing.xl,

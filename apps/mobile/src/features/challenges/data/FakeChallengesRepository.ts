@@ -7,6 +7,10 @@ import {
   type ChallengeDetail,
   type ChallengeList,
   type ChallengeSummary,
+  type CoinReward,
+  type Participant,
+  type ParticipantPage,
+  type ParticipationResult,
   type Standing,
 } from './model';
 
@@ -67,6 +71,48 @@ const people = {
   dana: { id: 'c-dana', fullName: 'Dana Fakhro' },
   ali: { id: 'c-ali', fullName: 'Ali Al-Naimi' },
 };
+const firstNames = [
+  'Aisha',
+  'Mohammed',
+  'Noora',
+  'Yousef',
+  'Maryam',
+  'Abdulla',
+  'Sara',
+  'Jassim',
+  'Hind',
+  'Faisal',
+  'Lulwa',
+  'Nasser',
+  'Ameera',
+  'Saad',
+  'Hessa',
+  'Tamim',
+  'Rania',
+  'Majed',
+];
+const lastNames = [
+  'Al-Sulaiti',
+  'Al-Mohannadi',
+  'Al-Emadi',
+  'Al-Hajri',
+  'Al-Dosari',
+  'Al-Khater',
+  'Al-Mannai',
+  'Al-Obaidli',
+  'Haddad',
+  'Al-Jaber',
+  'Al-Sada',
+  'Al-Shammari',
+];
+const departmentIds = Object.keys(departments);
+const raceRewards: CoinReward[] = [
+  { place: 1, coins: 300 },
+  { place: 2, coins: 200 },
+  { place: 3, coins: 100 },
+];
+const START_BALANCE = 240;
+
 const myDailySteps = [9620, 8710, 9600, 10240, 7980, 11020, 9350];
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
@@ -79,14 +125,19 @@ const round1 = (value: number) => Math.round(value * 10) / 10;
 export class FakeChallengesRepository implements ChallengesRepository {
   private readonly joined = new Set<string>(['national-day']);
   private readonly reminders = new Set<string>();
-  private readonly seenKeys = new Map<string, ChallengeSummary>();
+  private readonly seenKeys = new Map<string, ParticipationResult>();
+  private coinBalance = START_BALANCE;
   private readonly today = qatarToday();
 
   constructor(private readonly me: CurrentEmployee) {}
 
   async list(): Promise<ChallengeList> {
     await wait();
-    return clone({ challenges: this.all(), updatedAt: new Date().toISOString() });
+    return clone({
+      challenges: this.all(),
+      coinBalance: this.coinBalance,
+      updatedAt: new Date().toISOString(),
+    });
   }
 
   async getChallenge(id: string): Promise<ChallengeDetail> {
@@ -132,20 +183,29 @@ export class FakeChallengesRepository implements ChallengesRepository {
     } satisfies ChallengeDetail);
   }
 
-  async join(id: string, idempotencyKey: string): Promise<ChallengeSummary> {
+  async join(id: string, idempotencyKey: string): Promise<ParticipationResult> {
     return this.once(idempotencyKey, () => {
       const challenge = this.find(id);
-      if (challenge.status === 'finished') throw new ChallengeError('closed');
-      this.joined.add(id);
-      return this.find(id);
+      if (challenge.status !== 'active') throw new ChallengeError('closed');
+      if (!challenge.joined) {
+        if (challenge.entryCoins > this.coinBalance) throw new ChallengeError('notEnoughCoins');
+        this.coinBalance -= challenge.entryCoins;
+        this.joined.add(id);
+      }
+      return { challenge: this.find(id), coinBalance: this.coinBalance };
     });
   }
 
-  async leave(id: string, idempotencyKey: string): Promise<ChallengeSummary> {
+  async leave(id: string, idempotencyKey: string): Promise<ParticipationResult> {
     return this.once(idempotencyKey, () => {
-      this.find(id);
-      this.joined.delete(id);
-      return this.find(id);
+      const challenge = this.find(id);
+      if (challenge.joined) {
+        if (daysBetween(this.today, challenge.startsOn) > 0) {
+          this.coinBalance += challenge.entryCoins;
+        }
+        this.joined.delete(id);
+      }
+      return { challenge: this.find(id), coinBalance: this.coinBalance };
     });
   }
 
@@ -158,7 +218,64 @@ export class FakeChallengesRepository implements ChallengesRepository {
     return clone(this.find(id));
   }
 
-  private async once(key: string, run: () => ChallengeSummary): Promise<ChallengeSummary> {
+  async participants(
+    id: string,
+    { query, cursor, limit }: { query: string; cursor: string | null; limit: number },
+  ): Promise<ParticipantPage> {
+    await wait();
+    const challenge = this.find(id);
+    const needle = query.trim().toLowerCase();
+    const everyone = this.everyone(challenge);
+    const matches = needle
+      ? everyone.filter(
+          (p) =>
+            p.fullName.toLowerCase().includes(needle) ||
+            p.departmentName.toLowerCase().includes(needle),
+        )
+      : everyone;
+    const start = cursor ? Number(cursor) : 0;
+    const end = start + limit;
+    return clone({
+      people: matches.slice(start, end),
+      nextCursor: end < matches.length ? String(end) : null,
+      total: matches.length,
+    });
+  }
+
+  /** A believable, stable list of everyone in a challenge, most steps first. */
+  private everyone(challenge: ChallengeSummary): Participant[] {
+    const others = challenge.participantCount - (challenge.joined ? 1 : 0);
+    const seed = [...challenge.id].reduce((total, ch) => total + ch.charCodeAt(0), 0);
+    const named = [...Object.values(people), ...challenge.participantPreview];
+    const list: Participant[] = Array.from({ length: Math.max(others, 0) }, (_, i) => {
+      const known = i < named.length ? named[i] : undefined;
+      const n = seed + i * 7;
+      const dep = departments[departmentIds[n % departmentIds.length] ?? 'fin'];
+      return {
+        id: known?.id ?? `${challenge.id}-p${i}`,
+        fullName:
+          known?.fullName ??
+          `${firstNames[n % firstNames.length]} ${lastNames[(n * 5 + i) % lastNames.length]}`,
+        departmentName: dep?.name ?? 'Finance',
+        // Every seventh colleague hides their steps; the server never sends them.
+        steps: i % 7 === 3 ? null : 4000 + ((n * 7919) % 120000),
+        isMe: false,
+      };
+    });
+    const unique = [...new Map(list.map((p) => [p.id, p])).values()];
+    if (challenge.joined) {
+      unique.push({
+        id: this.me.id,
+        fullName: this.me.fullName,
+        departmentName: this.me.departmentName,
+        steps: sum(this.myDays(challenge.startsOn).map((d) => d.steps)),
+        isMe: true,
+      });
+    }
+    return unique.sort((a, b) => (b.steps ?? -1) - (a.steps ?? -1));
+  }
+
+  private async once(key: string, run: () => ParticipationResult): Promise<ParticipationResult> {
     await wait();
     const seen = this.seenKeys.get(key);
     if (seen) return clone(seen);
@@ -236,6 +353,9 @@ export class FakeChallengesRepository implements ChallengesRepository {
         },
         result: null,
         unlock: 'National Day trophy banner',
+        entryCoins: 0,
+        rewards: raceRewards,
+        coinsEarned: null,
       },
       {
         id: 'around-qatar',
@@ -252,6 +372,9 @@ export class FakeChallengesRepository implements ChallengesRepository {
         progress: { kind: 'teamGoal', doneKm, targetKm: 600, nextStop },
         result: null,
         unlock: 'Around Qatar ring style',
+        entryCoins: 0,
+        rewards: [{ place: null, coins: 150 }],
+        coinsEarned: null,
       },
       {
         id: 'weekend-20k',
@@ -268,6 +391,28 @@ export class FakeChallengesRepository implements ChallengesRepository {
         progress: { kind: 'personalGoal', steps: 0, targetSteps: 20000 },
         result: null,
         unlock: 'Golden weekend ring style',
+        entryCoins: 50,
+        rewards: [{ place: null, coins: 120 }],
+        coinsEarned: null,
+      },
+      {
+        id: 'corniche-daily',
+        kind: 'personalGoal',
+        status: 'active',
+        title: 'Corniche 15K a Day',
+        startsOn: addDays(t, -1),
+        endsOn: addDays(t, 12),
+        emblem: { theme: 'maroon', icon: 'star', text: null },
+        joined: is('corniche-daily'),
+        reminder: false,
+        participantCount: 23 + (is('corniche-daily') ? 1 : 0),
+        participantPreview: [people.hamad, people.reem, people.khalid],
+        progress: { kind: 'personalGoal', steps: 0, targetSteps: 210000 },
+        result: null,
+        unlock: 'Corniche profile frame',
+        entryCoins: 400,
+        rewards: [{ place: null, coins: 900 }],
+        coinsEarned: null,
       },
       {
         id: 'new-year-streak',
@@ -284,6 +429,13 @@ export class FakeChallengesRepository implements ChallengesRepository {
         progress: { kind: 'departmentRace', myDepartment: null, ahead: null },
         result: null,
         unlock: 'New Year celebration effect',
+        entryCoins: 100,
+        rewards: [
+          { place: 1, coins: 500 },
+          { place: 2, coins: 300 },
+          { place: 3, coins: 150 },
+        ],
+        coinsEarned: null,
       },
       {
         id: 'sport-day',
@@ -300,6 +452,9 @@ export class FakeChallengesRepository implements ChallengesRepository {
         progress: { kind: 'teamGoal', doneKm: 0, targetKm: 750, nextStop: null },
         result: null,
         unlock: 'Sport Day sticker pack',
+        entryCoins: 0,
+        rewards: [{ place: null, coins: 100 }],
+        coinsEarned: null,
       },
       {
         id: 'november-move',
@@ -316,6 +471,9 @@ export class FakeChallengesRepository implements ChallengesRepository {
         progress: { kind: 'departmentRace', myDepartment: null, ahead: null },
         result: { place: 2, total: 8, reached: false },
         unlock: 'Silver team banner',
+        entryCoins: 0,
+        rewards: raceRewards,
+        coinsEarned: 200,
       },
       {
         id: 'walk-to-work',
@@ -332,6 +490,9 @@ export class FakeChallengesRepository implements ChallengesRepository {
         progress: { kind: 'teamGoal', doneKm: 1605, targetKm: 1500, nextStop: null },
         result: { ...none, reached: true },
         unlock: 'Commuter sticker pack',
+        entryCoins: 0,
+        rewards: [{ place: null, coins: 80 }],
+        coinsEarned: null,
       },
       {
         id: 'summer-steps',
@@ -348,6 +509,9 @@ export class FakeChallengesRepository implements ChallengesRepository {
         progress: { kind: 'departmentRace', myDepartment: null, ahead: null },
         result: { place: 5, total: 8, reached: false },
         unlock: null,
+        entryCoins: 50,
+        rewards: raceRewards,
+        coinsEarned: 0,
       },
     ];
   }

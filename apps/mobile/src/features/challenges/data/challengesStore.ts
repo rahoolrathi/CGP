@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { daysBetween, qatarToday } from '../../../shared/dates';
 import { newIdempotencyKey } from '../../../shared/idempotency';
 import {
   challengesRepository,
@@ -25,6 +26,8 @@ export interface ChallengesState {
   freshId: string | null;
   /** Goes up on every join, to replay the celebration. */
   celebration: number;
+  /** Coin balance from the server; null until the list loads. */
+  coinBalance: number | null;
 }
 
 let state: ChallengesState = {
@@ -37,6 +40,7 @@ let state: ChallengesState = {
   pending: {},
   freshId: null,
   celebration: 0,
+  coinBalance: null,
 };
 
 const listeners = new Set<() => void>();
@@ -75,7 +79,8 @@ async function loadList(force = false): Promise<void> {
   if (!force && (state.status === 'ready' || (state.status === 'loading' && state.list))) return;
   if (!state.list) set({ status: 'loading' });
   try {
-    set({ list: await challengesRepository.list(), status: 'ready' });
+    const list = await challengesRepository.list();
+    set({ list, coinBalance: list.coinBalance, status: 'ready' });
   } catch {
     set({ status: state.list ? 'ready' : 'error' });
   }
@@ -95,27 +100,43 @@ async function loadDetail(id: string, force = false): Promise<void> {
   }
 }
 
+/** True when leaving now gives the entry coins back: only before the start day. */
+export function refundsOnLeave(challenge: ChallengeSummary): boolean {
+  return challenge.entryCoins > 0 && daysBetween(qatarToday(), challenge.startsOn) > 0;
+}
+
+/** Whether the balance covers the entry. Unknown balance counts as yes; the server decides. */
+export function canAfford(s: ChallengesState, challenge: ChallengeSummary): boolean {
+  return s.coinBalance === null || s.coinBalance >= challenge.entryCoins;
+}
+
 /**
- * Joins or leaves with an optimistic flip: the card moves at once and moves back if the
- * server says no. Returns the error code, or null when it worked.
+ * Joins or leaves with an optimistic flip: the card moves and the coins change at once,
+ * and both move back if the server says no. Returns the error code, or null when it worked.
  */
 async function changeParticipation(id: string, join: boolean): Promise<string | null> {
   const before = summaryOf(state, id);
   if (!before || state.pending[id] || before.joined === join) return null;
+  if (join && !canAfford(state, before)) return 'notEnoughCoins';
+  const balanceBefore = state.coinBalance;
+  const coinChange = join ? -before.entryCoins : refundsOnLeave(before) ? before.entryCoins : 0;
   setPending(id, true);
   put({ ...before, joined: join, participantCount: before.participantCount + (join ? 1 : -1) });
+  set({ coinBalance: balanceBefore === null ? null : balanceBefore + coinChange });
   if (join) set({ freshId: id, celebration: state.celebration + 1 });
   try {
     const key = newIdempotencyKey();
     const after = join
       ? await challengesRepository.join(id, key)
       : await challengesRepository.leave(id, key);
-    put(after);
+    put(after.challenge);
+    set({ coinBalance: after.coinBalance });
     // Standings and my days change with participation.
     if (state.details[id]) void loadDetail(id, true);
     return null;
   } catch (error) {
     put(before);
+    set({ coinBalance: balanceBefore });
     if (join) set({ freshId: null });
     return error instanceof ChallengeError ? error.code : 'unknown';
   } finally {

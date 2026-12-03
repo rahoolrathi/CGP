@@ -18,6 +18,8 @@ import { Icon } from '../../shared/ui/Icon';
 import { PressableScale } from '../../shared/ui/PressableScale';
 import { Toast, useToast } from '../../shared/ui/Toast';
 import type { ChallengeSummary } from './data';
+import { CoinBalancePill } from './ui/CoinParts';
+import { JoinSheet } from './ui/ChallengeSheets';
 import {
   challengeFilters,
   challengesActions,
@@ -43,6 +45,7 @@ export function ChallengesScreen() {
   const { width } = useWindowDimensions();
   const toast = useToast();
   const [today] = useState(() => qatarToday());
+  const [paying, setPaying] = useState<string | null>(null);
 
   useEffect(() => {
     void challengesActions.load();
@@ -59,14 +62,21 @@ export function ChallengesScreen() {
     finished: groups.finished.length,
   };
 
-  const join = async (c: ChallengeSummary) => {
+  const doJoin = async (c: ChallengeSummary) => {
     const error = await challengesActions.join(c.id);
+    setPaying(null);
     toast.show(
       error
-        ? t(`challenges.errors.${error === 'closed' ? 'closed' : 'join'}`)
+        ? t(
+            `challenges.errors.${error === 'closed' ? 'closed' : error === 'notEnoughCoins' ? 'notEnoughCoins' : 'join'}`,
+          )
         : t('challenges.toast.joined', { title: c.title }),
     );
   };
+
+  // Paid challenges confirm the coins in a sheet; free ones join on the tap.
+  const join = (c: ChallengeSummary) => (c.entryCoins > 0 ? setPaying(c.id) : void doJoin(c));
+  const payingChallenge = groups.open.find((c) => c.id === paying) ?? null;
 
   const remind = async (c: ChallengeSummary) => {
     const on = await challengesActions.toggleReminder(c.id);
@@ -101,7 +111,10 @@ export function ChallengesScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <AppHeader title={t('challenges.title')} />
+      <AppHeader
+        title={t('challenges.title')}
+        end={<CoinBalancePill balance={state.coinBalance} />}
+      />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: clearance + spacing.lg }]}
         refreshControl={
@@ -274,7 +287,7 @@ export function ChallengesScreen() {
                     today={today}
                     pending={!!state.pending[c.id]}
                     onOpen={() => open(c.id)}
-                    onJoin={() => void join(c)}
+                    onJoin={() => join(c)}
                   />
                 ))}
               </View>
@@ -367,6 +380,13 @@ export function ChallengesScreen() {
           </>
         )}
       </ScrollView>
+      <JoinSheet
+        challenge={payingChallenge}
+        balance={state.coinBalance}
+        pending={payingChallenge ? !!state.pending[payingChallenge.id] : false}
+        onConfirm={() => payingChallenge && void doJoin(payingChallenge)}
+        onClose={() => setPaying(null)}
+      />
       <Confetti playKey={state.celebration} />
       <Toast
         message={toast.message}

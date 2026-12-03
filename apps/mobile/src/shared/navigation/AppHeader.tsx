@@ -21,10 +21,18 @@ interface AppHeaderProps {
    */
   accessory?: ReactNode;
   titleOpacity?: Animated.AnimatedInterpolation<number> | Animated.Value;
+  /** Small element before the notifications button, e.g. the coin balance. */
+  end?: ReactNode;
 }
 
 /** Top bar shared by every tab: menu button, logo or title, notifications. */
-export function AppHeader({ title, overlay = false, accessory, titleOpacity }: AppHeaderProps) {
+export function AppHeader({
+  title,
+  overlay = false,
+  accessory,
+  titleOpacity,
+  end,
+}: AppHeaderProps) {
   const { t } = useTranslation();
   const { colors, scheme } = useTheme();
   const { open } = useDrawer();
@@ -73,6 +81,7 @@ export function AppHeader({ title, overlay = false, accessory, titleOpacity }: A
         ) : null}
       </View>
 
+      {end}
       <PressableScale
         onPress={() =>
           router.push({ pathname: '/soon/[feature]', params: { feature: 'notifications' } })

@@ -17,9 +17,12 @@ import {
  * Colleagues who hide their steps count toward totals but are never listed by name.
  *   GET    /challenges                          -> ChallengeList
  *   GET    /challenges/{id}                     -> ChallengeDetail
- *   POST   /challenges/{id}/participation       -> ChallengeSummary  (Idempotency-Key)
- *   DELETE /challenges/{id}/participation       -> ChallengeSummary  (Idempotency-Key)
+ *   POST   /challenges/{id}/participation       -> ParticipationResult (Idempotency-Key)
+ *   DELETE /challenges/{id}/participation       -> ParticipationResult (Idempotency-Key)
  *   PUT    /challenges/{id}/reminder  { on }    -> ChallengeSummary
+ *   GET    /challenges/{id}/participants?q=&cursor=&limit= -> ParticipantPage
+ * Joining takes the entry coins from the append-only coin ledger in the same transaction;
+ * a short balance fails with code `notEnoughCoins`. Rewards are paid by a job at the end.
  * Responses are validated with Zod, so a contract drift fails loudly instead of rendering junk.
  */
 
@@ -81,9 +84,34 @@ const summary = z.object({
     })
     .nullable(),
   unlock: z.string().max(80).nullable(),
+  entryCoins: count,
+  rewards: z
+    .array(z.object({ place: z.number().int().min(1).max(3).nullable(), coins: count }))
+    .max(4),
+  coinsEarned: count.nullable(),
 });
 
-const list = z.object({ challenges: z.array(summary).max(100), updatedAt: z.string() });
+const list = z.object({
+  challenges: z.array(summary).max(100),
+  coinBalance: count,
+  updatedAt: z.string(),
+});
+const participation = z.object({ challenge: summary, coinBalance: count });
+const participantPage = z.object({
+  people: z
+    .array(
+      z.object({
+        id,
+        fullName: z.string().min(1).max(120),
+        departmentName: z.string().max(80),
+        steps: count.nullable(),
+        isMe: z.boolean(),
+      }),
+    )
+    .max(100),
+  nextCursor: z.string().max(200).nullable(),
+  total: count,
+});
 
 const detail = z.object({
   challenge: summary,
@@ -135,13 +163,19 @@ export class HttpChallengesRepository implements ChallengesRepository {
 
   join(challengeId: string, idempotencyKey: string) {
     return call(() =>
-      apiRequest('POST', `${path(challengeId)}/participation`, summary, {}, { idempotencyKey }),
+      apiRequest(
+        'POST',
+        `${path(challengeId)}/participation`,
+        participation,
+        {},
+        { idempotencyKey },
+      ),
     );
   }
 
   leave(challengeId: string, idempotencyKey: string) {
     return call(() =>
-      apiRequest('DELETE', `${path(challengeId)}/participation`, summary, undefined, {
+      apiRequest('DELETE', `${path(challengeId)}/participation`, participation, undefined, {
         idempotencyKey,
       }),
     );
@@ -149,5 +183,17 @@ export class HttpChallengesRepository implements ChallengesRepository {
 
   setReminder(challengeId: string, on: boolean) {
     return call(() => apiRequest('PUT', `${path(challengeId)}/reminder`, summary, { on }));
+  }
+
+  participants(
+    challengeId: string,
+    { query, cursor, limit }: { query: string; cursor: string | null; limit: number },
+  ) {
+    const params = new URLSearchParams({ limit: String(limit) });
+    if (query.trim()) params.set('q', query.trim().slice(0, 60));
+    if (cursor) params.set('cursor', cursor);
+    return call(() =>
+      apiRequest('GET', `${path(challengeId)}/participants?${params.toString()}`, participantPage),
+    );
   }
 }
