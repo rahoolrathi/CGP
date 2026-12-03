@@ -847,10 +847,9 @@
     },
     "leave": {
       "title": "Leave {{title}}?",
-      "body": "Your steps stop counting for this challenge. You can join again while it runs.",
       "confirm": "Leave challenge",
-      "refund": "Your {{coins}} entry coins come back",
-      "noRefund": "Your {{coins}} entry coins won't come back",
+      "refund": "{{coins}} back",
+      "noRefund": "{{coins}} not refunded",
       "stay": "Stay in"
     },
     "tabs": {
@@ -922,10 +921,9 @@
       "perMember": "Every member earns this",
       "earned": "You earned {{coins}} coins",
       "earnedNone": "No coins this time",
-      "earnedSub": "Coins are for recognition only and have no cash value.",
       "you": "YOU",
-      "caption": "{{place}} · every member earns {{coins}} coins",
-      "captionMine": "Your department is here now · {{coins}} coins each if it holds",
+      "caption": "{{place}} · {{coins}} each",
+      "captionMine": "You are here · {{coins}} each",
       "progress": "{{percent}}% of the way there",
       "coinsA11y": "{{count}} coins",
       "coinsA11y_one": "1 coin"
@@ -935,10 +933,8 @@
       "entry": "Entry",
       "after": "After joining",
       "confirm": "Join now",
-      "refundNote": "Entry coins come back only if you leave before it starts. Coins have no cash value.",
       "short": "You need {{formatted}} more coins",
-      "short_one": "You need 1 more coin",
-      "shortHint": "Earn coins from kudos, streaks and other challenges."
+      "short_one": "You need 1 more coin"
     },
     "people": {
       "title": "Who's in",

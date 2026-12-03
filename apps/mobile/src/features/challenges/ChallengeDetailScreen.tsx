@@ -801,9 +801,6 @@ function Rewards({ challenge }: { challenge: ChallengeSummary }) {
               ? t('challenges.rewards.earned', { coins: earned.toLocaleString(i18n.language) })
               : t('challenges.rewards.earnedNone')}
           </Text>
-          <Text style={[styles.earnedSub, { color: colors.textSecondary }]}>
-            {t('challenges.rewards.earnedSub')}
-          </Text>
         </View>
       </View>
     );
@@ -1061,7 +1058,6 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   earnedTitle: { fontSize: 17, fontWeight: typography.weight.heavy, textAlign: 'left' },
-  earnedSub: { fontSize: 12, marginTop: 2, textAlign: 'left' },
   seeAll: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -79,19 +79,12 @@ export function JoinSheet({
             </View>
           )}
 
-          <Text style={[styles.note, { color: colors.textSecondary }]}>
-            {t('challenges.joinSheet.refundNote')}
-          </Text>
-
           {short ? (
             <View style={[styles.short, { backgroundColor: colors.coinMuted }]}>
               <CoinIcon size={22} />
               <View style={styles.grow}>
                 <Text style={[styles.shortTitle, { color: colors.textPrimary }]}>
                   {t('challenges.joinSheet.short', { count: short, formatted: n(short) })}
-                </Text>
-                <Text style={[styles.shortSub, { color: colors.textSecondary }]}>
-                  {t('challenges.joinSheet.shortHint')}
                 </Text>
               </View>
             </View>
@@ -191,9 +184,6 @@ export function LeaveSheet({
           </View>
           <Text style={[styles.title, styles.center, { color: colors.textPrimary }]}>
             {t('challenges.leave.title', { title: c.title })}
-          </Text>
-          <Text style={[styles.note, styles.center, { color: colors.textSecondary }]}>
-            {t('challenges.leave.body')}
           </Text>
           {c.entryCoins > 0 && (
             <View
@@ -430,7 +420,6 @@ const styles = StyleSheet.create({
     borderRadius: 18,
   },
   shortTitle: { fontSize: 15, fontWeight: typography.weight.heavy, textAlign: 'left' },
-  shortSub: { fontSize: 13, marginTop: 2, textAlign: 'left' },
   cta: {
     height: 56,
     borderRadius: radius.pill,
