@@ -10,7 +10,7 @@ import { Icon } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
 import type { ChallengeSummary } from '../data';
 import { useParticipants } from '../data/useParticipants';
-import { RewardTiles } from './CoinParts';
+import { RewardPodium } from './RewardPodium';
 import { Emblem } from './Graphics';
 
 /**
@@ -75,7 +75,7 @@ export function JoinSheet({
               <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
                 {t('challenges.rewards.title')}
               </Text>
-              <RewardTiles challenge={c} highlight={null} />
+              <RewardPodium challenge={c} highlight={null} share={null} />
             </View>
           )}
 

@@ -820,7 +820,9 @@
       "joinEarly": "Join now",
       "remind": "Remind me when it starts",
       "reminderOn": "Reminder on",
-      "joinedA11y": "Joined. {{count}} people are in. Opens who's in."
+      "joinedA11y": "Joined. {{count}} people are in. Opens who's in.",
+      "youreIn": "You're in",
+      "leaveShort": "Leave"
     },
     "upcoming": {
       "a11y": "{{title}}, {{kind}}, starts {{date}}",
@@ -922,7 +924,13 @@
       "perMember": "Every member earns this",
       "earned": "You earned {{coins}} coins",
       "earnedNone": "No coins this time",
-      "earnedSub": "Coins are for recognition and Coin Shop unlocks only."
+      "earnedSub": "Coins are for recognition and Coin Shop unlocks only.",
+      "you": "YOU",
+      "caption": "{{place}} · every member earns {{coins}} coins",
+      "captionMine": "Your department is here now · {{coins}} coins each if it holds",
+      "progress": "{{percent}}% of the way there",
+      "coinsA11y": "{{count}} coins",
+      "coinsA11y_one": "1 coin"
     },
     "joinSheet": {
       "balance": "Your coins",

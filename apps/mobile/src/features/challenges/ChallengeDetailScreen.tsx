@@ -21,9 +21,10 @@ import {
   useChallengesState,
 } from './data/challengesStore';
 import { ChallengeSheets, type SheetKind } from './ui/ChallengeSheets';
-import { CoinBalancePill, RewardTiles } from './ui/CoinParts';
+import { CoinBalancePill } from './ui/CoinParts';
+import { RewardPodium } from './ui/RewardPodium';
 import { Confetti, Emblem, GradientFill } from './ui/Graphics';
-import { goalText, kmOf, looks, timeLabel } from './ui/look';
+import { goalText, kmOf, looks, progressView, timeLabel } from './ui/look';
 import { RouteLine } from './ui/RouteLine';
 
 type Tab = 'board' | 'me' | 'about';
@@ -268,39 +269,49 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
         >
           {challenge.joined ? (
             <>
-              <PressableScale
-                onPress={() => setSheet('people')}
-                accessibilityRole="button"
-                accessibilityLabel={t('challenges.actions.joinedA11y', {
-                  count: challenge.participantCount,
-                })}
-                style={[
-                  styles.joined,
-                  { backgroundColor: colors.surface, borderColor: colors.success },
-                ]}
-              >
-                <View style={[styles.tick, { backgroundColor: colors.success }]}>
-                  <Icon name="check" color={palette.neutral0} size={14} strokeWidth={3.2} />
-                </View>
-                <Text style={[styles.joinedText, { color: colors.success }]}>
-                  {t('challenges.actions.joined')}
-                </Text>
-                <View style={[styles.joinedCount, { backgroundColor: colors.surfaceMuted }]}>
-                  <Icon name="users" color={colors.textSecondary} size={14} />
-                  <Text style={[styles.joinedCountText, { color: colors.textSecondary }]}>
-                    {challenge.participantCount.toLocaleString(lang)}
-                  </Text>
-                </View>
-              </PressableScale>
-              <PressableScale
-                onPress={() => setSheet('leave')}
-                disabled={pending}
-                accessibilityRole="button"
-                accessibilityLabel={t('challenges.actions.leave')}
-                style={[styles.leave, { backgroundColor: colors.danger }]}
-              >
-                <Icon name="logout" color={palette.neutral0} size={22} strokeWidth={2.4} />
-              </PressableScale>
+              <View style={[styles.inBar, { backgroundColor: colors.surface }]}>
+                <PressableScale
+                  onPress={() => setSheet('people')}
+                  pressedScale={0.98}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('challenges.actions.joinedA11y', {
+                    count: challenge.participantCount,
+                  })}
+                  style={styles.inMain}
+                >
+                  <View style={[styles.inTick, { backgroundColor: colors.success }]}>
+                    <Icon name="check" color={palette.neutral0} size={18} strokeWidth={3.2} />
+                  </View>
+                  <View style={styles.grow}>
+                    <Text style={[styles.inTitle, { color: colors.textPrimary }]} numberOfLines={1}>
+                      {t('challenges.actions.youreIn')}
+                    </Text>
+                    <View style={styles.inSubRow}>
+                      <MiniFaces challenge={challenge} />
+                      <Text
+                        style={[styles.inSub, { color: colors.textSecondary }]}
+                        numberOfLines={1}
+                      >
+                        {t('challenges.card.joined', {
+                          count: challenge.participantCount,
+                          formatted: challenge.participantCount.toLocaleString(lang),
+                        })}
+                      </Text>
+                      <Icon name="chevron" color={colors.textSecondary} size={14} />
+                    </View>
+                  </View>
+                </PressableScale>
+                <PressableScale
+                  onPress={() => setSheet('leave')}
+                  disabled={pending}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('challenges.actions.leave')}
+                  style={[styles.leaveButton, { backgroundColor: colors.danger }]}
+                >
+                  <Icon name="logout" color={palette.neutral0} size={18} strokeWidth={2.4} />
+                  <Text style={styles.leaveText}>{t('challenges.actions.leaveShort')}</Text>
+                </PressableScale>
+              </View>
             </>
           ) : active ? (
             <PressableScale
@@ -659,6 +670,33 @@ function Board({ detail, onPeople }: { detail: ChallengeDetail; onPeople: () => 
   );
 }
 
+/** Up to three small overlapping faces of colleagues who joined. */
+function MiniFaces({ challenge }: { challenge: ChallengeSummary }) {
+  const { colors } = useTheme();
+  if (!challenge.participantPreview.length) return null;
+  return (
+    <View
+      style={styles.miniFaces}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      {challenge.participantPreview.map((person, i) => (
+        <View
+          key={person.id}
+          style={[
+            styles.miniFace,
+            { backgroundColor: avatarColor(person.id), borderColor: colors.surface, zIndex: 3 - i },
+          ]}
+        >
+          <Text allowFontScaling={false} style={styles.miniFaceText}>
+            {initialsOf(person.fullName)}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 /** Row at the end of a list that opens everyone who joined, with search. */
 function SeeAll({ count, onPress }: { count: number; onPress: () => void }) {
   const { t, i18n } = useTranslation();
@@ -712,10 +750,10 @@ function Rewards({ challenge }: { challenge: ChallengeSummary }) {
     );
   }
 
-  const highlight =
-    challenge.joined && challenge.status === 'active' && p.kind === 'departmentRace'
-      ? (p.myDepartment?.rank ?? null)
-      : null;
+  const running = challenge.joined && challenge.status === 'active';
+  const highlight = running && p.kind === 'departmentRace' ? (p.myDepartment?.rank ?? null) : null;
+  const share =
+    running && p.kind !== 'departmentRace' ? progressView(challenge, t, i18n.language).share : null;
   return (
     <View style={[styles.rewards, { backgroundColor: colors.surface }]}>
       <View style={styles.rewardsHead}>
@@ -728,7 +766,7 @@ function Rewards({ challenge }: { challenge: ChallengeSummary }) {
           </Text>
         )}
       </View>
-      <RewardTiles challenge={challenge} highlight={highlight} />
+      <RewardPodium challenge={challenge} highlight={highlight} share={share} />
     </View>
   );
 }
@@ -1078,36 +1116,47 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: 12,
   },
-  joined: {
+  inBar: {
     flex: 1,
-    height: 54,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
     gap: 8,
+    padding: 6,
+    paddingStart: 8,
+    borderRadius: 32,
+    boxShadow: '0 8px 24px rgba(20,6,11,0.14)',
   },
-  tick: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  joinedText: { fontSize: 16, fontWeight: typography.weight.heavy },
-  joinedCount: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    height: 26,
-    borderRadius: radius.pill,
-    marginStart: 4,
-  },
-  joinedCountText: { fontSize: 12, fontWeight: typography.weight.bold },
-  leave: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+  inMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 },
+  inTick: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    boxShadow: '0 6px 14px rgba(198,40,40,0.3)',
   },
+  inTitle: { fontSize: 16, fontWeight: typography.weight.heavy, textAlign: 'left' },
+  inSubRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+  inSub: { fontSize: 12, fontWeight: typography.weight.semibold, flexShrink: 1 },
+  miniFaces: { flexDirection: 'row', marginEnd: 4 },
+  miniFace: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1.5,
+    marginEnd: -6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  miniFaceText: { color: palette.neutral0, fontSize: 8, fontWeight: typography.weight.heavy },
+  leaveButton: {
+    height: 48,
+    paddingHorizontal: 16,
+    borderRadius: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  leaveText: { color: palette.neutral0, fontSize: 14, fontWeight: typography.weight.heavy },
   joinBar: {
     flex: 1,
     height: 58,

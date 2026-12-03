@@ -5,9 +5,7 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { CoinIcon } from '../../../shared/ui/CoinIcon';
 import { useReduceMotion } from '../../../shared/useReduceMotion';
-import type { ChallengeSummary, CoinReward } from '../data';
-
-const MEDAL: Record<number, string> = { 1: '🥇', 2: '🥈', 3: '🥉' };
+import type { ChallengeSummary } from '../data';
 
 /** The most coins one person can earn in a challenge. */
 export const topReward = (c: ChallengeSummary) =>
@@ -58,82 +56,6 @@ export function EarnLine({ challenge }: { challenge: ChallengeSummary }) {
       <Text style={[styles.earnText, { color: colors.coin }]} numberOfLines={1}>
         {t('challenges.coins.earnUpTo', { coins: top.toLocaleString(i18n.language) })}
       </Text>
-    </View>
-  );
-}
-
-function rewardLabel(reward: CoinReward, t: (key: string) => string) {
-  return reward.place === null
-    ? t('challenges.rewards.goal')
-    : t(`challenges.rewards.place${reward.place}`);
-}
-
-/**
- * The coins on offer, one tile per place or one for reaching the goal. `highlight` marks
- * the place the employee's department holds right now.
- */
-export function RewardTiles({
-  challenge,
-  highlight,
-}: {
-  challenge: ChallengeSummary;
-  highlight: number | null;
-}) {
-  const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
-  const reduceMotion = useReduceMotion();
-  const [glow] = useState(() => new Animated.Value(0));
-
-  useEffect(() => {
-    if (highlight === null || reduceMotion) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(glow, { toValue: 1, duration: 900, useNativeDriver: true }),
-        Animated.timing(glow, { toValue: 0, duration: 900, useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [glow, highlight, reduceMotion]);
-
-  return (
-    <View style={styles.tiles}>
-      {challenge.rewards.map((reward) => {
-        const mine = reward.place !== null && reward.place === highlight;
-        const label = rewardLabel(reward, t);
-        return (
-          <Animated.View
-            key={reward.place ?? 'goal'}
-            style={[
-              styles.tile,
-              {
-                backgroundColor: mine ? colors.coinMuted : colors.surfaceMuted,
-                borderColor: mine ? colors.coin : 'transparent',
-              },
-              mine && {
-                transform: [
-                  { scale: glow.interpolate({ inputRange: [0, 1], outputRange: [1, 1.04] }) },
-                ],
-              },
-            ]}
-            accessible
-            accessibilityLabel={`${label}: ${t('challenges.coins.entryA11y', { count: reward.coins })}${mine ? `, ${t('challenges.rewards.youAreHere')}` : ''}`}
-          >
-            <Text style={styles.tileMedal} allowFontScaling={false}>
-              {reward.place !== null ? MEDAL[reward.place] : '🎯'}
-            </Text>
-            <View style={styles.tileAmount}>
-              <CoinIcon size={16} />
-              <Text style={[styles.tileCoins, { color: colors.textPrimary }]}>
-                {reward.coins.toLocaleString(i18n.language)}
-              </Text>
-            </View>
-            <Text style={[styles.tileLabel, { color: colors.textSecondary }]} numberOfLines={1}>
-              {mine ? t('challenges.rewards.youAreHere') : label}
-            </Text>
-          </Animated.View>
-        );
-      })}
     </View>
   );
 }
