@@ -2,7 +2,14 @@ import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Animated,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { daysBetween, formatDay, qatarToday } from '../../shared/dates';
 import { useTheme } from '../../shared/theme/ThemeProvider';
@@ -51,6 +58,11 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
   const toast = useToast();
   const [tab, setTab] = useState<Tab>('board');
   const [sheet, setSheet] = useState<SheetKind | null>(null);
+  const [scrollY] = useState(() => new Animated.Value(0));
+  // Banner height and where its text starts, measured, so the card stops under the badge.
+  const [heroHeight, setHeroHeight] = useState(340);
+  const [textTop, setTextTop] = useState(190);
+  const { height: screenHeight } = useWindowDimensions();
   const [today] = useState(() => qatarToday());
 
   useEffect(() => {
@@ -156,11 +168,17 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
   // Nothing to rank or track before the start, so an upcoming challenge shows only its rules.
   const upcoming = challenge.status === 'upcoming';
   const shownTab: Tab = upcoming ? 'about' : tab;
+  const lift = Math.max(heroHeight - 26 - (textTop - 4), 0);
+  const sheetTop = heroHeight - 26 - lift;
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      {/* The banner with the badge stays fixed; only the content below scrolls. */}
-      <View style={[styles.hero, { paddingTop: insets.top + spacing.sm }]}>
+      {/* The banner stays fixed. The card rises a little over its text, stops under the
+          badge, and then the content scrolls inside the card. */}
+      <View
+        style={[styles.hero, { paddingTop: insets.top + spacing.sm }]}
+        onLayout={(e) => setHeroHeight(Math.round(e.nativeEvent.layout.height))}
+      >
         <GradientFill colors={look.banner} stripes />
         <View style={styles.heroBar}>
           <PressableScale
@@ -178,97 +196,128 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
             <CoinBalancePill balance={state.coinBalance} />
           </View>
         </View>
-        <Emblem emblem={challenge.emblem} size={80} />
-        <Text style={[styles.heroKind, { color: look.tag }]}>
-          {kind} · {dates}
-        </Text>
-        <Text style={styles.heroTitle} accessibilityRole="header" numberOfLines={2}>
-          {challenge.title}
-        </Text>
-        <Text style={styles.heroGoal} numberOfLines={1}>
-          {goalText(challenge, t, lang)}
-        </Text>
+        <Emblem emblem={challenge.emblem} size={84} />
+        <Animated.View
+          style={[
+            styles.heroText,
+            {
+              opacity: scrollY.interpolate({
+                inputRange: [0, Math.max(lift * 0.8, 1)],
+                outputRange: [1, 0],
+                extrapolate: 'clamp',
+              }),
+            },
+          ]}
+          onLayout={(e) => setTextTop(Math.round(e.nativeEvent.layout.y))}
+        >
+          <Text style={[styles.heroKind, { color: look.tag }]}>
+            {kind} · {dates}
+          </Text>
+          <Text style={styles.heroTitle} accessibilityRole="header" numberOfLines={2}>
+            {challenge.title}
+          </Text>
+          <Text style={styles.heroGoal} numberOfLines={1}>
+            {goalText(challenge, t, lang)}
+          </Text>
+        </Animated.View>
       </View>
 
-      <View style={[styles.sheet, { backgroundColor: colors.background }]}>
-        <ScrollView
-          contentContainerStyle={{ paddingTop: 6, paddingBottom: 120 + insets.bottom }}
+      <View style={[styles.sheet, { top: sheetTop }]}>
+        <Animated.ScrollView
+          scrollEventThrottle={16}
+          onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+            useNativeDriver: true,
+          })}
           showsVerticalScrollIndicator={false}
+          overScrollMode="never"
+          bounces={false}
         >
-          <Strip challenge={challenge} detail={detail} onPeople={() => setSheet('people')} />
+          <View style={{ height: lift }} />
+          <View
+            style={[
+              styles.sheetBody,
+              {
+                backgroundColor: colors.background,
+                minHeight: screenHeight - sheetTop,
+                paddingBottom: 120 + insets.bottom,
+              },
+            ]}
+          >
+            <Strip challenge={challenge} detail={detail} onPeople={() => setSheet('people')} />
 
-          <Rewards challenge={challenge} />
+            <Rewards challenge={challenge} />
 
-          {!upcoming && (
-            <View
-              style={[styles.tabs, { backgroundColor: colors.surfaceMuted }]}
-              accessibilityRole="tablist"
-            >
-              {tabs.map(({ id, label }) => {
-                const on = id === shownTab;
-                return (
-                  <PressableScale
-                    key={id}
-                    onPress={() => setTab(id)}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: on }}
-                    style={[
-                      styles.tab,
-                      on && {
-                        backgroundColor: colors.surface,
-                        boxShadow: '0 1px 4px rgba(0,0,0,0.12)',
-                      },
-                    ]}
-                  >
-                    <Text
+            {!upcoming && (
+              <View
+                style={[styles.tabs, { backgroundColor: colors.surfaceMuted }]}
+                accessibilityRole="tablist"
+              >
+                {tabs.map(({ id, label }) => {
+                  const on = id === shownTab;
+                  return (
+                    <PressableScale
+                      key={id}
+                      onPress={() => setTab(id)}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: on }}
                       style={[
-                        styles.tabText,
-                        { color: on ? colors.primary : colors.textSecondary },
+                        styles.tab,
+                        on && {
+                          backgroundColor: colors.surface,
+                          boxShadow: '0 1px 4px rgba(0,0,0,0.12)',
+                        },
                       ]}
-                      numberOfLines={1}
                     >
-                      {label}
-                    </Text>
-                  </PressableScale>
-                );
-              })}
-            </View>
-          )}
-
-          <View style={styles.body}>
-            {!detail ? (
-              status === 'error' ? (
-                <View style={styles.center}>
-                  <Text style={[styles.note, { color: colors.textSecondary }]}>
-                    {t('challenges.errors.detail')}
-                  </Text>
-                  <PressableScale
-                    onPress={() => void challengesActions.retryDetail(challenge.id)}
-                    accessibilityRole="button"
-                    style={styles.link}
-                  >
-                    <Text style={[styles.linkText, { color: colors.primary }]}>
-                      {t('common.retry')}
-                    </Text>
-                  </PressableScale>
-                </View>
-              ) : (
-                <View style={[styles.card, styles.loading, { backgroundColor: colors.surface }]}>
-                  <ActivityIndicator
-                    color={colors.primary}
-                    accessibilityLabel={t('common.loading')}
-                  />
-                </View>
-              )
-            ) : shownTab === 'board' ? (
-              <Board detail={detail} onPeople={() => setSheet('people')} />
-            ) : shownTab === 'me' ? (
-              <MyProgress detail={detail} />
-            ) : (
-              <About detail={detail} />
+                      <Text
+                        style={[
+                          styles.tabText,
+                          { color: on ? colors.primary : colors.textSecondary },
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {label}
+                      </Text>
+                    </PressableScale>
+                  );
+                })}
+              </View>
             )}
+
+            <View style={styles.body}>
+              {!detail ? (
+                status === 'error' ? (
+                  <View style={styles.center}>
+                    <Text style={[styles.note, { color: colors.textSecondary }]}>
+                      {t('challenges.errors.detail')}
+                    </Text>
+                    <PressableScale
+                      onPress={() => void challengesActions.retryDetail(challenge.id)}
+                      accessibilityRole="button"
+                      style={styles.link}
+                    >
+                      <Text style={[styles.linkText, { color: colors.primary }]}>
+                        {t('common.retry')}
+                      </Text>
+                    </PressableScale>
+                  </View>
+                ) : (
+                  <View style={[styles.card, styles.loading, { backgroundColor: colors.surface }]}>
+                    <ActivityIndicator
+                      color={colors.primary}
+                      accessibilityLabel={t('common.loading')}
+                    />
+                  </View>
+                )
+              ) : shownTab === 'board' ? (
+                <Board detail={detail} onPeople={() => setSheet('people')} />
+              ) : shownTab === 'me' ? (
+                <MyProgress detail={detail} />
+              ) : (
+                <About detail={detail} />
+              )}
+            </View>
           </View>
-        </ScrollView>
+        </Animated.ScrollView>
       </View>
 
       {challenge.status !== 'finished' && (
@@ -935,13 +984,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 2,
   },
+  heroText: { alignItems: 'center', gap: 6, alignSelf: 'stretch' },
   sheet: {
-    flex: 1,
-    marginTop: -26,
+    position: 'absolute',
+    start: 0,
+    end: 0,
+    bottom: 0,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     overflow: 'hidden',
   },
+  sheetBody: { paddingTop: 6, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
   round: {
     width: 44,
     height: 44,
