@@ -241,7 +241,7 @@ export function ChallengesScreen() {
                     showsHorizontalScrollIndicator={false}
                     snapToInterval={298}
                     decelerationRate="fast"
-                    style={styles.bleed}
+                    style={styles.railBleed}
                     contentContainerStyle={styles.rail}
                   >
                     {groups.mine.map((c) => (
@@ -325,7 +325,7 @@ export function ChallengesScreen() {
                   <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
-                    style={styles.bleed}
+                    style={styles.railBleed}
                     contentContainerStyle={styles.rail}
                   >
                     {groups.finished.map((c) => (
@@ -406,7 +406,8 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 19, fontWeight: typography.weight.heavy, textAlign: 'left' },
   sectionAside: { fontSize: 13, fontWeight: typography.weight.bold },
   bleed: { marginHorizontal: -spacing.lg },
-  rail: { gap: 12, paddingHorizontal: spacing.lg, paddingBottom: 10 },
+  rail: { gap: 12, paddingHorizontal: spacing.lg, paddingTop: 4, paddingBottom: 22 },
+  railBleed: { marginHorizontal: -spacing.lg, marginBottom: -12 },
   stack: { gap: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   dashed: {

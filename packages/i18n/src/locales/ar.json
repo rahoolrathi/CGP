@@ -800,7 +800,7 @@
       "steps": "{{done}} من {{target}} خطوة"
     },
     "goal": {
-      "departmentRace": "يفوز الأعلى في متوسط الخطوات لكل شخص",
+      "departmentRace": "الترتيب حسب متوسط الخطوات لكل شخص",
       "teamGoal": "امشوا {{km}} كم معًا",
       "personalGoal": "امشِ {{steps}} خطوة"
     },
@@ -865,7 +865,8 @@
       "toStop": "إلى {{stop}}",
       "goal": "الهدف",
       "stepGoal": "هدف الخطوات",
-      "days": "أيام"
+      "days": "أيام",
+      "starts": "يبدأ"
     },
     "board": {
       "andMore": "انضم {{formatted}} زميلًا",

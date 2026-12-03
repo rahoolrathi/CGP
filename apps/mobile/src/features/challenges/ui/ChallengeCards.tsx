@@ -67,7 +67,7 @@ export function MyChallengeCard({
           progress: progress.stat,
           time,
         })}
-        style={[styles.mine, { boxShadow: `0 10px 24px ${look.shadow}` }]}
+        style={[styles.mine, { boxShadow: `0 6px 14px ${look.shadow}` }]}
       >
         <GradientFill colors={look.banner} />
         <View style={styles.mineTop}>
@@ -149,7 +149,6 @@ export function JoinCard({
   const look = looks[challenge.emblem.theme];
   const time = timeLabel(challenge, today, t);
   const goal = goalText(challenge, t, lang);
-  const personal = challenge.kind === 'personalGoal';
 
   return (
     <View style={[styles.join, { backgroundColor: colors.surface }]}>
@@ -190,10 +189,7 @@ export function JoinCard({
           accessibilityRole="button"
           accessibilityLabel={t('challenges.actions.joinA11y', { title: challenge.title })}
           accessibilityState={{ busy: pending }}
-          style={[
-            styles.joinButton,
-            { backgroundColor: personal ? palette.neutral900 : colors.primary },
-          ]}
+          style={[styles.joinButton, { backgroundColor: colors.primary }]}
         >
           {pending ? (
             <ActivityIndicator color={palette.neutral0} />
@@ -236,9 +232,8 @@ export function UpcomingRow({
         kind,
         date: startDate,
       })}
-      style={[styles.upcoming, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      style={[styles.upcoming, { backgroundColor: colors.surface }]}
     >
-      <View style={[styles.upcomingAccent, { backgroundColor: look.banner[0] }]} />
       <View style={[styles.dateTile, { backgroundColor: colors.surfaceMuted }]}>
         <View style={[styles.dateMonth, { backgroundColor: look.banner[0] }]}>
           <Text style={styles.dateMonthText}>{month}</Text>
@@ -439,16 +434,16 @@ const styles = StyleSheet.create({
   people: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
   faces: { flexDirection: 'row' },
   face: {
-    width: 28,
-    height: 28,
-    marginEnd: -8,
-    borderRadius: 14,
+    width: 32,
+    height: 32,
+    marginEnd: -6,
+    borderRadius: 16,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  faceText: { color: palette.neutral0, fontSize: 10, fontWeight: typography.weight.heavy },
-  peopleText: { marginStart: 8, fontSize: 12, fontWeight: typography.weight.bold, flexShrink: 1 },
+  faceText: { color: palette.neutral0, fontSize: 11, fontWeight: typography.weight.heavy },
+  peopleText: { marginStart: 12, fontSize: 12, fontWeight: typography.weight.bold, flexShrink: 1 },
   joinButton: {
     minWidth: 96,
     height: 44,
@@ -465,14 +460,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingVertical: 14,
-    paddingStart: 18,
-    paddingEnd: 14,
+    paddingHorizontal: 14,
     borderRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
-    boxShadow: '0 4px 16px rgba(94,14,38,0.06)',
+    boxShadow: '0 4px 16px rgba(94,14,38,0.08)',
   },
-  upcomingAccent: { position: 'absolute', start: 0, top: 0, bottom: 0, width: 5 },
   upcomingChip: {
     flexDirection: 'row',
     alignItems: 'center',

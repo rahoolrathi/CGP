@@ -146,6 +146,9 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
     { id: 'about', label: t('challenges.tabs.about') },
   ];
   const active = challenge.status === 'active';
+  // Nothing to rank or track before the start, so an upcoming challenge shows only its rules.
+  const upcoming = challenge.status === 'upcoming';
+  const shownTab: Tab = upcoming ? 'about' : tab;
   const started = daysBetween(today, challenge.startsOn) <= 0;
 
   return (
@@ -178,36 +181,38 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
 
         <Strip challenge={challenge} detail={detail} />
 
-        <View
-          style={[styles.tabs, { backgroundColor: colors.surfaceMuted }]}
-          accessibilityRole="tablist"
-        >
-          {tabs.map(({ id, label }) => {
-            const on = id === tab;
-            return (
-              <PressableScale
-                key={id}
-                onPress={() => setTab(id)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                style={[
-                  styles.tab,
-                  on && {
-                    backgroundColor: colors.surface,
-                    boxShadow: '0 1px 4px rgba(0,0,0,0.12)',
-                  },
-                ]}
-              >
-                <Text
-                  style={[styles.tabText, { color: on ? colors.primary : colors.textSecondary }]}
-                  numberOfLines={1}
+        {!upcoming && (
+          <View
+            style={[styles.tabs, { backgroundColor: colors.surfaceMuted }]}
+            accessibilityRole="tablist"
+          >
+            {tabs.map(({ id, label }) => {
+              const on = id === shownTab;
+              return (
+                <PressableScale
+                  key={id}
+                  onPress={() => setTab(id)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: on }}
+                  style={[
+                    styles.tab,
+                    on && {
+                      backgroundColor: colors.surface,
+                      boxShadow: '0 1px 4px rgba(0,0,0,0.12)',
+                    },
+                  ]}
                 >
-                  {label}
-                </Text>
-              </PressableScale>
-            );
-          })}
-        </View>
+                  <Text
+                    style={[styles.tabText, { color: on ? colors.primary : colors.textSecondary }]}
+                    numberOfLines={1}
+                  >
+                    {label}
+                  </Text>
+                </PressableScale>
+              );
+            })}
+          </View>
+        )}
 
         <View style={styles.body}>
           {!detail ? (
@@ -234,9 +239,9 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
                 />
               </View>
             )
-          ) : tab === 'board' ? (
+          ) : shownTab === 'board' ? (
             <Board detail={detail} />
-          ) : tab === 'me' ? (
+          ) : shownTab === 'me' ? (
             <MyProgress detail={detail} />
           ) : (
             <About detail={detail} />
@@ -377,7 +382,20 @@ function Strip({
   const people = { value: n(challenge.participantCount), label: t('challenges.strip.people') };
   let items: { value: string; label: string; accent?: boolean }[];
 
-  if (challenge.status === 'finished' && challenge.result) {
+  if (challenge.status === 'upcoming') {
+    items = [
+      {
+        value: formatDay(challenge.startsOn, lang, { day: 'numeric', month: 'short' }),
+        label: t('challenges.strip.starts'),
+        accent: true,
+      },
+      {
+        value: n(daysBetween(challenge.startsOn, challenge.endsOn) + 1),
+        label: t('challenges.strip.days'),
+      },
+      people,
+    ];
+  } else if (challenge.status === 'finished' && challenge.result) {
     const r = challenge.result;
     items = [
       r.place !== null && r.total
@@ -392,7 +410,10 @@ function Strip({
             accent: true,
           },
       people,
-      { value: t('challenges.time.ended'), label: t('challenges.strip.status') },
+      {
+        value: n(daysBetween(challenge.startsOn, challenge.endsOn) + 1),
+        label: t('challenges.strip.days'),
+      },
     ];
   } else if (p.kind === 'departmentRace') {
     const mine = p.myDepartment;
@@ -924,7 +945,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 10,
   },
   wideText: { fontSize: 16, fontWeight: typography.weight.heavy },
   link: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.lg },

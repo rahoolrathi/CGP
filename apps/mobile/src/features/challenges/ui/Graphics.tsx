@@ -20,26 +20,39 @@ export function GradientFill({
 }) {
   const gradient = useSvgId('g');
   const pattern = useSvgId('p');
+  // Android sizes a percentage-sized Svg before layout, so measure and draw in real pixels.
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   return (
-    <Svg style={styles.fill} width="100%" height="100%" pointerEvents="none">
-      <Defs>
-        <LinearGradient id={gradient} x1="0" y1="0" x2="0.7" y2="1">
-          <Stop offset="0" stopColor={colors[0]} />
-          <Stop offset="1" stopColor={colors[1]} />
-        </LinearGradient>
-        <Pattern
-          id={pattern}
-          width="28"
-          height="28"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <Rect width="14" height="28" fill={palette.neutral0} fillOpacity={0.06} />
-        </Pattern>
-      </Defs>
-      <Rect width="100%" height="100%" fill={`url(#${gradient})`} />
-      {stripes && <Rect width="100%" height="100%" fill={`url(#${pattern})`} />}
-    </Svg>
+    <View
+      style={styles.fill}
+      pointerEvents="none"
+      onLayout={(e) => {
+        const { width, height } = e.nativeEvent.layout;
+        if (!size || size.width !== width || size.height !== height) setSize({ width, height });
+      }}
+    >
+      {size && (
+        <Svg width={size.width} height={size.height}>
+          <Defs>
+            <LinearGradient id={gradient} x1="0" y1="0" x2="0.7" y2="1">
+              <Stop offset="0" stopColor={colors[0]} />
+              <Stop offset="1" stopColor={colors[1]} />
+            </LinearGradient>
+            <Pattern
+              id={pattern}
+              width="28"
+              height="28"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <Rect width="14" height="28" fill={palette.neutral0} fillOpacity={0.06} />
+            </Pattern>
+          </Defs>
+          <Rect width="100%" height="100%" fill={`url(#${gradient})`} />
+          {stripes && <Rect width="100%" height="100%" fill={`url(#${pattern})`} />}
+        </Svg>
+      )}
+    </View>
   );
 }
 

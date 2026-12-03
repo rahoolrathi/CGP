@@ -800,7 +800,7 @@
       "steps": "{{done}} of {{target}} steps"
     },
     "goal": {
-      "departmentRace": "Highest average steps per person wins",
+      "departmentRace": "Ranked by average steps per person",
       "teamGoal": "Walk {{km}} km together",
       "personalGoal": "Walk {{steps}} steps"
     },
@@ -865,7 +865,8 @@
       "toStop": "to {{stop}}",
       "goal": "goal",
       "stepGoal": "step goal",
-      "days": "days"
+      "days": "days",
+      "starts": "starts"
     },
     "board": {
       "andMore": "{{formatted}} colleagues have joined",
