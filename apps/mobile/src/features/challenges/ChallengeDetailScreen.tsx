@@ -2,14 +2,7 @@ import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ActivityIndicator,
-  Animated,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { daysBetween, formatDay, qatarToday } from '../../shared/dates';
 import { useTheme } from '../../shared/theme/ThemeProvider';
@@ -58,9 +51,6 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
   const toast = useToast();
   const [tab, setTab] = useState<Tab>('board');
   const [sheet, setSheet] = useState<SheetKind | null>(null);
-  const [scrollY] = useState(() => new Animated.Value(0));
-  const [heroHeight, setHeroHeight] = useState(360);
-  const { height: screenHeight } = useWindowDimensions();
   const [today] = useState(() => qatarToday());
 
   useEffect(() => {
@@ -166,71 +156,45 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
   // Nothing to rank or track before the start, so an upcoming challenge shows only its rules.
   const upcoming = challenge.status === 'upcoming';
   const shownTab: Tab = upcoming ? 'about' : tab;
-  const barHeight = insets.top + spacing.sm * 2 + 44;
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      {/* The banner stays put; the page slides up over it on a rounded sheet. */}
-      <View style={[styles.heroBack, { height: heroHeight + 40 }]} pointerEvents="none">
+      {/* The banner with the badge stays fixed; only the content below scrolls. */}
+      <View style={[styles.hero, { paddingTop: insets.top + spacing.sm }]}>
         <GradientFill colors={look.banner} stripes />
-      </View>
-      <Animated.View
-        pointerEvents="none"
-        onLayout={(e) => setHeroHeight(Math.round(e.nativeEvent.layout.height))}
-        style={[
-          styles.hero,
-          { paddingTop: barHeight },
-          {
-            opacity: scrollY.interpolate({
-              inputRange: [0, heroHeight * 0.55],
-              outputRange: [1, 0],
-              extrapolate: 'clamp',
-            }),
-            transform: [
-              {
-                translateY: scrollY.interpolate({
-                  inputRange: [-200, 0, heroHeight],
-                  outputRange: [60, 0, -heroHeight * 0.35],
-                  extrapolate: 'clamp',
-                }),
-              },
-              {
-                scale: scrollY.interpolate({
-                  inputRange: [-200, 0, heroHeight],
-                  outputRange: [1.12, 1, 0.9],
-                  extrapolate: 'clamp',
-                }),
-              },
-            ],
-          },
-        ]}
-      >
-        <Emblem emblem={challenge.emblem} size={92} />
+        <View style={styles.heroBar}>
+          <PressableScale
+            onPress={goBack}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.back')}
+            style={styles.round}
+          >
+            <Icon name="back" color={palette.neutral0} size={22} strokeWidth={2.4} />
+          </PressableScale>
+          <View style={styles.heroEnd}>
+            <View style={styles.heroChip}>
+              <Text style={styles.heroChipText}>{timeLabel(challenge, today, t)}</Text>
+            </View>
+            <CoinBalancePill balance={state.coinBalance} />
+          </View>
+        </View>
+        <Emblem emblem={challenge.emblem} size={80} />
         <Text style={[styles.heroKind, { color: look.tag }]}>
           {kind} · {dates}
         </Text>
-        <Text style={styles.heroTitle} accessibilityRole="header">
+        <Text style={styles.heroTitle} accessibilityRole="header" numberOfLines={2}>
           {challenge.title}
         </Text>
-        <Text style={styles.heroGoal}>{goalText(challenge, t, lang)}</Text>
-      </Animated.View>
+        <Text style={styles.heroGoal} numberOfLines={1}>
+          {goalText(challenge, t, lang)}
+        </Text>
+      </View>
 
-      <Animated.ScrollView
-        style={styles.scroller}
-        scrollEventThrottle={16}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-          useNativeDriver: true,
-        })}
-        contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}
-      >
-        <View style={{ height: heroHeight - 6 }} />
-        <View
-          style={[
-            styles.sheet,
-            { backgroundColor: colors.background, minHeight: screenHeight - barHeight },
-          ]}
+      <View style={[styles.sheet, { backgroundColor: colors.background }]}>
+        <ScrollView
+          contentContainerStyle={{ paddingTop: 6, paddingBottom: 120 + insets.bottom }}
+          showsVerticalScrollIndicator={false}
         >
-          <View style={[styles.grabber, { backgroundColor: colors.border }]} />
           <Strip challenge={challenge} detail={detail} onPeople={() => setSheet('people')} />
 
           <Rewards challenge={challenge} />
@@ -304,55 +268,7 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
               <About detail={detail} />
             )}
           </View>
-        </View>
-      </Animated.ScrollView>
-
-      {/* Fixed top bar; fills with the banner colour once the sheet reaches it. */}
-      <View style={[styles.topBar, { paddingTop: insets.top + spacing.sm }]}>
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.topBarFill,
-            {
-              opacity: scrollY.interpolate({
-                inputRange: [heroHeight - barHeight - 40, heroHeight - barHeight],
-                outputRange: [0, 1],
-                extrapolate: 'clamp',
-              }),
-            },
-          ]}
-        >
-          <GradientFill colors={look.banner} />
-        </Animated.View>
-        <PressableScale
-          onPress={goBack}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-          style={styles.round}
-        >
-          <Icon name="back" color={palette.neutral0} size={22} strokeWidth={2.4} />
-        </PressableScale>
-        <Animated.Text
-          numberOfLines={1}
-          style={[
-            styles.topTitle,
-            {
-              opacity: scrollY.interpolate({
-                inputRange: [heroHeight - barHeight - 20, heroHeight - barHeight + 10],
-                outputRange: [0, 1],
-                extrapolate: 'clamp',
-              }),
-            },
-          ]}
-        >
-          {challenge.title}
-        </Animated.Text>
-        <View style={styles.heroEnd}>
-          <View style={styles.heroChip}>
-            <Text style={styles.heroChipText}>{timeLabel(challenge, today, t)}</Text>
-          </View>
-          <CoinBalancePill balance={state.coinBalance} />
-        </View>
+        </ScrollView>
       </View>
 
       {challenge.status !== 'finished' && (
@@ -1006,43 +922,25 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center', gap: spacing.md },
   grow: { flex: 1, minWidth: 0, gap: 2 },
   hero: {
-    position: 'absolute',
-    top: 0,
-    start: 0,
-    end: 0,
     paddingHorizontal: spacing.lg,
-    paddingBottom: 44,
+    paddingBottom: 40,
     alignItems: 'center',
-    gap: 8,
-  },
-  heroBack: { position: 'absolute', top: 0, start: 0, end: 0 },
-  scroller: { flex: 1 },
-  sheet: {
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
-    paddingTop: 10,
-    boxShadow: '0 -8px 24px rgba(20,6,11,0.18)',
-  },
-  grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, opacity: 0.7 },
-  topBar: {
-    position: 'absolute',
-    top: 0,
-    start: 0,
-    end: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.sm,
+    gap: 6,
     overflow: 'hidden',
   },
-  topBarFill: { position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 },
-  topTitle: {
+  heroBar: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 2,
+  },
+  sheet: {
     flex: 1,
-    color: palette.neutral0,
-    fontSize: 17,
-    fontWeight: typography.weight.heavy,
-    textAlign: 'left',
+    marginTop: -26,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    overflow: 'hidden',
   },
   round: {
     width: 44,
@@ -1068,13 +966,13 @@ const styles = StyleSheet.create({
   },
   heroTitle: {
     color: palette.neutral0,
-    fontSize: 26,
+    fontSize: 23,
     fontWeight: typography.weight.heavy,
     textAlign: 'center',
   },
   heroGoal: { color: 'rgba(255,255,255,0.85)', fontSize: 14, textAlign: 'center' },
   strip: {
-    marginTop: 14,
+    marginTop: 12,
     marginHorizontal: spacing.lg,
     borderRadius: 20,
     paddingVertical: 14,
