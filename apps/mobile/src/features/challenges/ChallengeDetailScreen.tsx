@@ -2,7 +2,14 @@ import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Animated,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { daysBetween, formatDay, qatarToday } from '../../shared/dates';
 import { useTheme } from '../../shared/theme/ThemeProvider';
@@ -51,6 +58,9 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
   const toast = useToast();
   const [tab, setTab] = useState<Tab>('board');
   const [sheet, setSheet] = useState<SheetKind | null>(null);
+  const [scrollY] = useState(() => new Animated.Value(0));
+  const [heroHeight, setHeroHeight] = useState(360);
+  const { height: screenHeight } = useWindowDimensions();
   const [today] = useState(() => qatarToday());
 
   useEffect(() => {
@@ -156,109 +166,194 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
   // Nothing to rank or track before the start, so an upcoming challenge shows only its rules.
   const upcoming = challenge.status === 'upcoming';
   const shownTab: Tab = upcoming ? 'about' : tab;
+  const barHeight = insets.top + spacing.sm * 2 + 44;
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}>
-        <View style={[styles.hero, { paddingTop: insets.top + spacing.sm }]}>
-          <GradientFill colors={look.banner} stripes />
-          <View style={styles.heroBar}>
-            <PressableScale
-              onPress={goBack}
-              accessibilityRole="button"
-              accessibilityLabel={t('common.back')}
-              style={styles.round}
+      {/* The banner stays put; the page slides up over it on a rounded sheet. */}
+      <View style={[styles.heroBack, { height: heroHeight + 40 }]} pointerEvents="none">
+        <GradientFill colors={look.banner} stripes />
+      </View>
+      <Animated.View
+        pointerEvents="none"
+        onLayout={(e) => setHeroHeight(Math.round(e.nativeEvent.layout.height))}
+        style={[
+          styles.hero,
+          { paddingTop: barHeight },
+          {
+            opacity: scrollY.interpolate({
+              inputRange: [0, heroHeight * 0.55],
+              outputRange: [1, 0],
+              extrapolate: 'clamp',
+            }),
+            transform: [
+              {
+                translateY: scrollY.interpolate({
+                  inputRange: [-200, 0, heroHeight],
+                  outputRange: [60, 0, -heroHeight * 0.35],
+                  extrapolate: 'clamp',
+                }),
+              },
+              {
+                scale: scrollY.interpolate({
+                  inputRange: [-200, 0, heroHeight],
+                  outputRange: [1.12, 1, 0.9],
+                  extrapolate: 'clamp',
+                }),
+              },
+            ],
+          },
+        ]}
+      >
+        <Emblem emblem={challenge.emblem} size={92} />
+        <Text style={[styles.heroKind, { color: look.tag }]}>
+          {kind} · {dates}
+        </Text>
+        <Text style={styles.heroTitle} accessibilityRole="header">
+          {challenge.title}
+        </Text>
+        <Text style={styles.heroGoal}>{goalText(challenge, t, lang)}</Text>
+      </Animated.View>
+
+      <Animated.ScrollView
+        style={styles.scroller}
+        scrollEventThrottle={16}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+          useNativeDriver: true,
+        })}
+        contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}
+      >
+        <View style={{ height: heroHeight - 6 }} />
+        <View
+          style={[
+            styles.sheet,
+            { backgroundColor: colors.background, minHeight: screenHeight - barHeight },
+          ]}
+        >
+          <View style={[styles.grabber, { backgroundColor: colors.border }]} />
+          <Strip challenge={challenge} detail={detail} onPeople={() => setSheet('people')} />
+
+          <Rewards challenge={challenge} />
+
+          {!upcoming && (
+            <View
+              style={[styles.tabs, { backgroundColor: colors.surfaceMuted }]}
+              accessibilityRole="tablist"
             >
-              <Icon name="back" color={palette.neutral0} size={22} strokeWidth={2.4} />
-            </PressableScale>
-            <View style={styles.heroEnd}>
-              <View style={styles.heroChip}>
-                <Text style={styles.heroChipText}>{timeLabel(challenge, today, t)}</Text>
-              </View>
-              <CoinBalancePill balance={state.coinBalance} />
-            </View>
-          </View>
-          <Emblem emblem={challenge.emblem} size={92} />
-          <Text style={[styles.heroKind, { color: look.tag }]}>
-            {kind} · {dates}
-          </Text>
-          <Text style={styles.heroTitle} accessibilityRole="header">
-            {challenge.title}
-          </Text>
-          <Text style={styles.heroGoal}>{goalText(challenge, t, lang)}</Text>
-        </View>
-
-        <Strip challenge={challenge} detail={detail} onPeople={() => setSheet('people')} />
-
-        <Rewards challenge={challenge} />
-
-        {!upcoming && (
-          <View
-            style={[styles.tabs, { backgroundColor: colors.surfaceMuted }]}
-            accessibilityRole="tablist"
-          >
-            {tabs.map(({ id, label }) => {
-              const on = id === shownTab;
-              return (
-                <PressableScale
-                  key={id}
-                  onPress={() => setTab(id)}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: on }}
-                  style={[
-                    styles.tab,
-                    on && {
-                      backgroundColor: colors.surface,
-                      boxShadow: '0 1px 4px rgba(0,0,0,0.12)',
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[styles.tabText, { color: on ? colors.primary : colors.textSecondary }]}
-                    numberOfLines={1}
+              {tabs.map(({ id, label }) => {
+                const on = id === shownTab;
+                return (
+                  <PressableScale
+                    key={id}
+                    onPress={() => setTab(id)}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: on }}
+                    style={[
+                      styles.tab,
+                      on && {
+                        backgroundColor: colors.surface,
+                        boxShadow: '0 1px 4px rgba(0,0,0,0.12)',
+                      },
+                    ]}
                   >
-                    {label}
-                  </Text>
-                </PressableScale>
-              );
-            })}
-          </View>
-        )}
-
-        <View style={styles.body}>
-          {!detail ? (
-            status === 'error' ? (
-              <View style={styles.center}>
-                <Text style={[styles.note, { color: colors.textSecondary }]}>
-                  {t('challenges.errors.detail')}
-                </Text>
-                <PressableScale
-                  onPress={() => void challengesActions.retryDetail(challenge.id)}
-                  accessibilityRole="button"
-                  style={styles.link}
-                >
-                  <Text style={[styles.linkText, { color: colors.primary }]}>
-                    {t('common.retry')}
-                  </Text>
-                </PressableScale>
-              </View>
-            ) : (
-              <View style={[styles.card, styles.loading, { backgroundColor: colors.surface }]}>
-                <ActivityIndicator
-                  color={colors.primary}
-                  accessibilityLabel={t('common.loading')}
-                />
-              </View>
-            )
-          ) : shownTab === 'board' ? (
-            <Board detail={detail} onPeople={() => setSheet('people')} />
-          ) : shownTab === 'me' ? (
-            <MyProgress detail={detail} />
-          ) : (
-            <About detail={detail} />
+                    <Text
+                      style={[
+                        styles.tabText,
+                        { color: on ? colors.primary : colors.textSecondary },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {label}
+                    </Text>
+                  </PressableScale>
+                );
+              })}
+            </View>
           )}
+
+          <View style={styles.body}>
+            {!detail ? (
+              status === 'error' ? (
+                <View style={styles.center}>
+                  <Text style={[styles.note, { color: colors.textSecondary }]}>
+                    {t('challenges.errors.detail')}
+                  </Text>
+                  <PressableScale
+                    onPress={() => void challengesActions.retryDetail(challenge.id)}
+                    accessibilityRole="button"
+                    style={styles.link}
+                  >
+                    <Text style={[styles.linkText, { color: colors.primary }]}>
+                      {t('common.retry')}
+                    </Text>
+                  </PressableScale>
+                </View>
+              ) : (
+                <View style={[styles.card, styles.loading, { backgroundColor: colors.surface }]}>
+                  <ActivityIndicator
+                    color={colors.primary}
+                    accessibilityLabel={t('common.loading')}
+                  />
+                </View>
+              )
+            ) : shownTab === 'board' ? (
+              <Board detail={detail} onPeople={() => setSheet('people')} />
+            ) : shownTab === 'me' ? (
+              <MyProgress detail={detail} />
+            ) : (
+              <About detail={detail} />
+            )}
+          </View>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+
+      {/* Fixed top bar; fills with the banner colour once the sheet reaches it. */}
+      <View style={[styles.topBar, { paddingTop: insets.top + spacing.sm }]}>
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.topBarFill,
+            {
+              opacity: scrollY.interpolate({
+                inputRange: [heroHeight - barHeight - 40, heroHeight - barHeight],
+                outputRange: [0, 1],
+                extrapolate: 'clamp',
+              }),
+            },
+          ]}
+        >
+          <GradientFill colors={look.banner} />
+        </Animated.View>
+        <PressableScale
+          onPress={goBack}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.back')}
+          style={styles.round}
+        >
+          <Icon name="back" color={palette.neutral0} size={22} strokeWidth={2.4} />
+        </PressableScale>
+        <Animated.Text
+          numberOfLines={1}
+          style={[
+            styles.topTitle,
+            {
+              opacity: scrollY.interpolate({
+                inputRange: [heroHeight - barHeight - 20, heroHeight - barHeight + 10],
+                outputRange: [0, 1],
+                extrapolate: 'clamp',
+              }),
+            },
+          ]}
+        >
+          {challenge.title}
+        </Animated.Text>
+        <View style={styles.heroEnd}>
+          <View style={styles.heroChip}>
+            <Text style={styles.heroChipText}>{timeLabel(challenge, today, t)}</Text>
+          </View>
+          <CoinBalancePill balance={state.coinBalance} />
+        </View>
+      </View>
 
       {challenge.status !== 'finished' && (
         <View
@@ -308,8 +403,7 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
                   accessibilityLabel={t('challenges.actions.leave')}
                   style={[styles.leaveButton, { backgroundColor: colors.danger }]}
                 >
-                  <Icon name="logout" color={palette.neutral0} size={18} strokeWidth={2.4} />
-                  <Text style={styles.leaveText}>{t('challenges.actions.leaveShort')}</Text>
+                  <Icon name="logout" color={palette.neutral0} size={20} strokeWidth={2.4} />
                 </PressableScale>
               </View>
             </>
@@ -912,17 +1006,43 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center', gap: spacing.md },
   grow: { flex: 1, minWidth: 0, gap: 2 },
   hero: {
+    position: 'absolute',
+    top: 0,
+    start: 0,
+    end: 0,
     paddingHorizontal: spacing.lg,
-    paddingBottom: 30,
+    paddingBottom: 44,
     alignItems: 'center',
     gap: 8,
+  },
+  heroBack: { position: 'absolute', top: 0, start: 0, end: 0 },
+  scroller: { flex: 1 },
+  sheet: {
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    paddingTop: 10,
+    boxShadow: '0 -8px 24px rgba(20,6,11,0.18)',
+  },
+  grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, opacity: 0.7 },
+  topBar: {
+    position: 'absolute',
+    top: 0,
+    start: 0,
+    end: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm,
     overflow: 'hidden',
   },
-  heroBar: {
-    alignSelf: 'stretch',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+  topBarFill: { position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 },
+  topTitle: {
+    flex: 1,
+    color: palette.neutral0,
+    fontSize: 17,
+    fontWeight: typography.weight.heavy,
+    textAlign: 'left',
   },
   round: {
     width: 44,
@@ -954,7 +1074,7 @@ const styles = StyleSheet.create({
   },
   heroGoal: { color: 'rgba(255,255,255,0.85)', fontSize: 14, textAlign: 'center' },
   strip: {
-    marginTop: -16,
+    marginTop: 14,
     marginHorizontal: spacing.lg,
     borderRadius: 20,
     paddingVertical: 14,
@@ -1149,14 +1269,12 @@ const styles = StyleSheet.create({
   },
   miniFaceText: { color: palette.neutral0, fontSize: 8, fontWeight: typography.weight.heavy },
   leaveButton: {
+    width: 48,
     height: 48,
-    paddingHorizontal: 16,
     borderRadius: 24,
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'center',
   },
-  leaveText: { color: palette.neutral0, fontSize: 14, fontWeight: typography.weight.heavy },
   joinBar: {
     flex: 1,
     height: 58,
