@@ -1,5 +1,5 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -58,7 +58,12 @@ export function NewKudosScreen() {
   const toast = useToast();
   const dark = scheme === 'dark';
 
-  const [toIds, setToIds] = useState<string[]>([]);
+  // Opened from another screen (e.g. Rankings) with a colleague already chosen.
+  // Unknown or malformed ids are dropped below, when recipients are matched to the directory.
+  const { to } = useLocalSearchParams<{ to?: string }>();
+  const [toIds, setToIds] = useState<string[]>(() =>
+    typeof to === 'string' && /^[\w-]{1,64}$/.test(to) ? [to] : [],
+  );
   const [mode, setMode] = useState<CoinMode>('split');
   const [total, setTotal] = useState(0);
   const [per, setPer] = useState<Record<string, number>>({});

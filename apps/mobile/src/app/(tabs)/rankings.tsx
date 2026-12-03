@@ -1,5 +1,5 @@
-import { FeatureTab } from '../../shared/navigation/FeatureTab';
+import { RankingsScreen } from '../../features/rankings/RankingsScreen';
 
 export default function RankingsTab() {
-  return <FeatureTab feature="rankings" />;
+  return <RankingsScreen />;
 }

@@ -640,5 +640,115 @@
       "network": "You're offline. Try again when you're connected.",
       "unknown": "Something went wrong. Please try again."
     }
+  },
+  "rankings": {
+    "title": "Rankings",
+    "tabs": {
+      "people": "People",
+      "departments": "Departments"
+    },
+    "periods": {
+      "today": "Today",
+      "week": "This week",
+      "month": "This month"
+    },
+    "periodNoun": {
+      "today": "today",
+      "week": "this week",
+      "month": "this month"
+    },
+    "hero": {
+      "people": {
+        "today": "Today's top walkers",
+        "week": "This week's top walkers",
+        "month": "This month's top walkers"
+      },
+      "departments": {
+        "today": "Top departments today",
+        "week": "Top departments this week",
+        "month": "Top departments this month"
+      }
+    },
+    "updated": "Updated {{count}} min ago",
+    "updated_one": "Updated 1 min ago",
+    "scope": {
+      "all": "All CGB",
+      "department": "My department"
+    },
+    "you": "You",
+    "youTag": "YOU",
+    "yoursTag": "YOURS",
+    "hidden": "Hidden",
+    "hiddenColleague": "Hidden colleague",
+    "rowA11y": "Rank {{rank}}, {{name}}, {{steps}} steps",
+    "podiumA11y": "Number {{rank}}: {{name}}, {{steps}} steps",
+    "loadError": "We couldn't load the rankings.",
+    "footnote": {
+      "people": "Rankings refresh every 10 minutes from synced steps. People who hide their steps appear as \"Hidden colleague\" and still keep their place. You can hide yours in Settings.",
+      "departments": "Departments are ranked by average steps per person, so team size doesn't decide the winner. Hidden colleagues count toward the average but are never named."
+    },
+    "move": {
+      "new": "New",
+      "upA11y": "up {{count}} places",
+      "upA11y_one": "up 1 place",
+      "downA11y": "down {{count}} places",
+      "downA11y_one": "down 1 place",
+      "sameA11y": "no change"
+    },
+    "me": {
+      "rank": "RANK",
+      "notRanked": "Not ranked yet",
+      "notRankedA11y": "You're not ranked yet. Walk to join the ranking.",
+      "walkToJoin": {
+        "today": "Walk today to join the ranking",
+        "week": "Walk this week to join the ranking",
+        "month": "Walk this month to join the ranking"
+      },
+      "a11y": "Your rank: {{rank}} of {{total}}, {{steps}} steps",
+      "atCgb": "You at CGB",
+      "inDepartment": "You in {{department}}",
+      "ofTotal": "of {{total}} · {{period}}",
+      "toPass": "{{steps}} steps to pass #{{rank}}",
+      "leading": "You lead by {{steps}} steps",
+      "topSpot": "Top spot",
+      "hiddenNote": "Your steps are hidden. Colleagues see you as \"Hidden colleague\"."
+    },
+    "myDepartment": {
+      "title": "Your department",
+      "a11y": "Your department, {{name}}, rank {{rank}} of {{total}}",
+      "of": "of {{total}}",
+      "toPass": "To pass {{name}}",
+      "lead": "Your lead",
+      "avgGap": "+{{steps}} avg",
+      "leading": "In first place",
+      "youVsAverage": "You vs team average"
+    },
+    "departments": {
+      "members": "{{count}} people",
+      "members_one": "1 person",
+      "avg": "{{steps}} avg",
+      "rowA11y": "Rank {{rank}}, {{name}}, {{steps}} average steps per person, {{count}} people",
+      "podiumA11y": "Number {{rank}}: {{name}}, {{steps}} average steps per person",
+      "sheetSub": "#{{rank}} of {{total}} · {{count}} people · {{period}}",
+      "avgPerPerson": "avg per person",
+      "together": "steps together",
+      "topWalkers": "Top walkers",
+      "fairNote": "Ranked by average steps per person, so small and large teams compete fairly. Hidden colleagues count toward the average but are never named."
+    },
+    "sheet": {
+      "atCgb": "at CGB {{period}}",
+      "inDepartment": "in {{department}} {{period}}",
+      "you": "{{name}} (you)",
+      "steps": "steps",
+      "perDay": "steps · {{steps}} a day",
+      "hiddenNote": "This colleague keeps their steps private. Their place still counts, but their name and steps are only shown to them.",
+      "meNote": "Colleagues can see your name and steps here. You can hide them any time in Settings.",
+      "cheer": "Cheer {{name}} on with kudos for keeping active.",
+      "sendKudos": "Send kudos to {{name}}",
+      "done": "Done"
+    },
+    "errors": {
+      "detail": "We couldn't load the top walkers."
+    }
   }
 }
