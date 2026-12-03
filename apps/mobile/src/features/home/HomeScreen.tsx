@@ -18,6 +18,8 @@ import { NoticeCard } from './NoticeCard';
 import { StatPill } from './StatPill';
 import { useCountUp } from './useCountUp';
 import { WeekBars, type WeekDay } from './WeekBars';
+import { profileActions, useProfileState } from '../profile/data/profileStore';
+import { WaterCard } from '../water/WaterCard';
 
 const DEFAULT_DAILY_GOAL = 10_000;
 
@@ -63,7 +65,11 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
   const format = (value: number, digits = 0) =>
     value.toLocaleString(i18n.language, { maximumFractionDigits: digits });
 
-  const goal = DEFAULT_DAILY_GOAL;
+  const { profile } = useProfileState();
+  useEffect(() => {
+    void profileActions.load();
+  }, []);
+  const goal = profile?.settings.dailyGoal ?? DEFAULT_DAILY_GOAL;
   const steps = today?.steps ?? 0;
   const shownSteps = useCountUp(steps);
   const percent = Math.floor((steps / goal) * 100);
@@ -226,6 +232,8 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
             style={cardStyle}
           />
         </View>
+
+        <WaterCard style={cardStyle} />
 
         <View style={[styles.card, cardStyle]}>
           <WeekBars days={week} goal={goal} />

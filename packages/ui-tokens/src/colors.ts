@@ -18,6 +18,11 @@ export const palette = {
   neutral700: '#45403E',
   neutral800: '#2A2625',
   neutral900: '#181514',
+  water100: '#EEF5FB',
+  water300: '#9CCBF2',
+  water400: '#6FB6F0',
+  water500: '#2A74C0',
+  water700: '#1F4E79',
   success: '#2E7D4F',
   danger: '#C62828',
 } as const;

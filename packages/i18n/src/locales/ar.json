@@ -13,7 +13,8 @@
     "saving": "جارٍ الحفظ…",
     "back": "رجوع",
     "close": "إغلاق",
-    "cancel": "إلغاء"
+    "cancel": "إلغاء",
+    "done": "تم"
   },
   "settings": {
     "title": "الإعدادات",
@@ -1162,5 +1163,273 @@
         "goal": "استقبل {{target}} رسالة شكر"
       }
     }
+  },
+  "auth": {
+    "switchLanguage": "تغيير اللغة",
+    "stepOf": "الخطوة {{step}} من {{total}}",
+    "hero": {
+      "gold": "ذهبي"
+    },
+    "fields": {
+      "employeeId": "الرقم الوظيفي",
+      "password": "كلمة المرور",
+      "newPassword": "كلمة المرور الجديدة",
+      "confirm": "تأكيد كلمة المرور",
+      "workEmail": "بريد العمل",
+      "useWorkEmail": "استخدم بريدك على ‎@cgb.qa",
+      "show": "إظهار كلمة المرور",
+      "hide": "إخفاء كلمة المرور"
+    },
+    "signIn": {
+      "title": "مرحبًا بعودتك",
+      "cta": "تسجيل الدخول",
+      "forgot": "نسيت كلمة المرور؟",
+      "newHere": "جديد هنا؟",
+      "create": "إنشاء حساب",
+      "locked": "محاولات كثيرة. حاول بعد {{time}}"
+    },
+    "signUp": {
+      "title": "إنشاء حساب",
+      "codeTitle": "تحقق من بريدك",
+      "passwordTitle": "عيّن كلمة مرور",
+      "cta": "إنشاء الحساب",
+      "welcome": "أهلًا {{name}}",
+      "start": "لنبدأ"
+    },
+    "reset": {
+      "title": "إعادة تعيين كلمة المرور",
+      "codeTitle": "تحقق من بريدك",
+      "passwordTitle": "كلمة مرور جديدة",
+      "cta": "تحديث كلمة المرور",
+      "done": "تم تحديث كلمة المرور"
+    },
+    "code": {
+      "label": "رمز من 6 أرقام",
+      "send": "إرسال الرمز",
+      "editEmail": "تغيير البريد",
+      "checking": "جارٍ التحقق…",
+      "wrong_zero": "رمز خاطئ · لا محاولات متبقية",
+      "wrong_one": "رمز خاطئ · محاولة واحدة متبقية",
+      "wrong_two": "رمز خاطئ · محاولتان متبقيتان",
+      "wrong_few": "رمز خاطئ · {{count}} محاولات متبقية",
+      "wrong_many": "رمز خاطئ · {{count}} محاولة متبقية",
+      "wrong_other": "رمز خاطئ · {{count}} محاولة متبقية",
+      "noTries": "محاولات كثيرة. اطلب رمزًا جديدًا.",
+      "expiresIn": "ينتهي خلال {{time}}",
+      "expired": "انتهت صلاحية الرمز. اطلب رمزًا جديدًا.",
+      "resend": "إعادة الإرسال",
+      "resendIn_zero": "إعادة الإرسال الآن",
+      "resendIn_one": "إعادة الإرسال بعد ثانية",
+      "resendIn_two": "إعادة الإرسال بعد ثانيتين",
+      "resendIn_few": "إعادة الإرسال بعد {{count}} ثوانٍ",
+      "resendIn_many": "إعادة الإرسال بعد {{count}} ثانية",
+      "resendIn_other": "إعادة الإرسال بعد {{count}} ثانية",
+      "startAgain": "استغرق الأمر وقتًا طويلًا. ابدأ من جديد."
+    },
+    "password": {
+      "strength": {
+        "weak": "ضعيفة",
+        "fair": "مقبولة",
+        "good": "جيدة",
+        "strong": "قوية"
+      },
+      "rules": {
+        "length_zero": "{{count}}+ حرف",
+        "length_one": "{{count}}+ حرف",
+        "length_two": "{{count}}+ حرف",
+        "length_few": "{{count}}+ أحرف",
+        "length_many": "{{count}}+ حرفًا",
+        "length_other": "{{count}}+ حرف",
+        "common": "غير شائعة",
+        "match": "متطابقة"
+      },
+      "tooCommon": "شائعة جدًا",
+      "noMatch": "غير متطابقة",
+      "done": "تم",
+      "notYet": "ليس بعد"
+    },
+    "errors": {
+      "invalid": "الرقم الوظيفي أو كلمة المرور غير صحيحة",
+      "network": "تعذّر الاتصال. حاول مرة أخرى."
+    }
+  },
+  "onboarding": {
+    "tagline": "نمشي معًا",
+    "skip": "تخطٍ",
+    "start": "ابدأ الآن",
+    "slideOf": "الشاشة {{n}} من {{total}}",
+    "kudosSample": "شكرًا لقيادتك مشي الصباح!",
+    "slides": {
+      "steps": {
+        "kicker": "امشِ",
+        "title": "كل خطوة مهمة",
+        "body": "تتم مزامنة خطواتك من هاتفك. حقق هدفك اليومي."
+      },
+      "badges": {
+        "kicker": "اكسب",
+        "title": "افتح الشارات",
+        "body": "اجمع الأوسمة والعملات أثناء تقدمك."
+      },
+      "kudos": {
+        "kicker": "تقدير",
+        "title": "شجّع زملاءك",
+        "body": "أرسل الشكر والملصقات والعملات."
+      },
+      "compete": {
+        "kicker": "تنافس",
+        "title": "امشِ مع قسمك",
+        "body": "انضم إلى التحديات وتقدّم في الترتيب معًا."
+      }
+    }
+  },
+  "profile": {
+    "edit": "تعديل الملف",
+    "week": "هذا الأسبوع",
+    "goal": "الهدف اليومي",
+    "goalLess": "خفض الهدف",
+    "goalMore": "رفع الهدف",
+    "health": "الصحة",
+    "onlyYou": "لك فقط",
+    "interests": "الاهتمامات",
+    "addInterests": "أضف اهتمامات",
+    "hideSteps": "إخفاء خطواتي",
+    "hiddenOn": "خطواتك مخفية عن زملائك",
+    "hiddenOff": "خطواتك ظاهرة مجددًا",
+    "changePassword": "تغيير كلمة المرور",
+    "currentPassword": "كلمة المرور الحالية",
+    "updatePassword": "تحديث كلمة المرور",
+    "passwordChanged": "تم تحديث كلمة المرور",
+    "wrongPassword": "كلمة المرور الحالية غير صحيحة",
+    "devices": "الأجهزة",
+    "thisDevice": "هذا الهاتف · نشط الآن",
+    "removeDevice": "تسجيل خروج {{name}}",
+    "deviceRemoved": "تم تسجيل خروج الجهاز",
+    "signOut": "تسجيل الخروج",
+    "signOutQuestion": "تسجيل الخروج؟",
+    "complete": "مكتمل",
+    "about": "عنك",
+    "body": "الجسم",
+    "select": "اختر",
+    "save": "حفظ",
+    "less": "أقل",
+    "more": "أكثر",
+    "yearsOld_zero": "{{count}} سنة",
+    "yearsOld_one": "سنة واحدة",
+    "yearsOld_two": "سنتان",
+    "yearsOld_few": "{{count}} سنوات",
+    "yearsOld_many": "{{count}} سنة",
+    "yearsOld_other": "{{count}} سنة",
+    "stats": {
+      "steps": "مجموع الخطوات",
+      "streak": "أطول سلسلة",
+      "rank": "الترتيب"
+    },
+    "units": {
+      "years": "سنة",
+      "cm": "سم",
+      "kg": "كغ"
+    },
+    "fields": {
+      "name": "الاسم",
+      "nationality": "الجنسية",
+      "dateOfBirth": "تاريخ الميلاد",
+      "gender": "الجنس",
+      "age": "العمر",
+      "height": "الطول",
+      "weight": "الوزن",
+      "activity": "مستوى النشاط"
+    },
+    "date": {
+      "day": "اليوم",
+      "month": "الشهر",
+      "year": "السنة"
+    },
+    "gender": {
+      "male": "ذكر",
+      "female": "أنثى"
+    },
+    "activity": {
+      "low": "جلوس معظم الوقت",
+      "light": "نشاط خفيف",
+      "active": "نشيط",
+      "very": "نشيط جدًا"
+    },
+    "bmi": {
+      "label": "مؤشر كتلة الجسم",
+      "empty": "مؤشر كتلة الجسم: أضف الطول والوزن",
+      "bands": {
+        "under": "منخفض",
+        "healthy": "صحي",
+        "over": "مرتفع",
+        "high": "مرتفع جدًا"
+      }
+    },
+    "nations": {
+      "QA": "قطري",
+      "PK": "باكستاني",
+      "IN": "هندي",
+      "EG": "مصري",
+      "JO": "أردني",
+      "PH": "فلبيني",
+      "GB": "بريطاني",
+      "OT": "أخرى"
+    },
+    "interestNames": {
+      "walk": "المشي",
+      "run": "الجري",
+      "cycle": "ركوب الدراجة",
+      "football": "كرة القدم",
+      "padel": "البادل",
+      "swim": "السباحة",
+      "yoga": "اليوغا",
+      "gym": "النادي الرياضي",
+      "hike": "التنزه الجبلي"
+    }
+  },
+  "water": {
+    "title": "الماء",
+    "ml": "مل",
+    "ofGoal": "من {{goal}} مل",
+    "toGo": "المتبقي",
+    "glasses_zero": "≈ لا أكواب",
+    "glasses_one": "≈ كوب واحد",
+    "glasses_two": "≈ كوبان",
+    "glasses_few": "≈ {{count}} أكواب",
+    "glasses_many": "≈ {{count}} كوبًا",
+    "glasses_other": "≈ {{count}} كوب",
+    "goalReached": "تم بلوغ الهدف",
+    "streak_zero": "بلا سلسلة",
+    "streak_one": "سلسلة يوم واحد",
+    "streak_two": "سلسلة يومين",
+    "streak_few": "سلسلة {{count}} أيام",
+    "streak_many": "سلسلة {{count}} يومًا",
+    "streak_other": "سلسلة {{count}} يوم",
+    "other": "أخرى",
+    "addAmount": "إضافة {{ml}} مل",
+    "addOther": "إضافة كمية أخرى",
+    "added": "+{{ml}} مل",
+    "removed": "تم حذف {{ml}} مل",
+    "remove": "حذف {{ml}} مل",
+    "undo": "تراجع",
+    "today": "اليوم",
+    "empty": "لا شيء بعد",
+    "week": "هذا الأسبوع",
+    "weekA11y_zero": "لم يتحقق الهدف هذا الأسبوع",
+    "weekA11y_one": "تحقق الهدف في يوم واحد هذا الأسبوع",
+    "weekA11y_two": "تحقق الهدف في يومين هذا الأسبوع",
+    "weekA11y_few": "تحقق الهدف في {{count}} أيام هذا الأسبوع",
+    "weekA11y_many": "تحقق الهدف في {{count}} يومًا هذا الأسبوع",
+    "weekA11y_other": "تحقق الهدف في {{count}} يوم هذا الأسبوع",
+    "reminders": "التذكيرات",
+    "remindersOn": "كل ساعتين · 9:00–21:00",
+    "remindersOff": "متوقفة",
+    "goal": "الهدف اليومي",
+    "goalSaved": "تم حفظ الهدف",
+    "saveGoal": "حفظ الهدف",
+    "addWater": "إضافة ماء",
+    "add": "إضافة",
+    "suggested": "المقترح {{ml}} مل",
+    "suggestedFor": "المقترح {{ml}} مل · {{kg}} كغ",
+    "a11y": "{{ml}} من {{goal}} مل، {{percent}} بالمئة"
   }
 }

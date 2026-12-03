@@ -297,12 +297,206 @@ const icons = {
       <Path d="M21 12H9" />
     </>
   ),
+  tick: <Path d="M20 6 9 17l-5-5" />,
+  arrowRight: (
+    <>
+      <Path d="M5 12h14" />
+      <Path d="m12 5 7 7-7 7" />
+    </>
+  ),
+  eye: (
+    <>
+      <Path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" />
+      <Circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  eyeOff: (
+    <>
+      <Path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c4.67 0 8.6 2.98 9.94 7a10.8 10.8 0 0 1-1.44 2.65" />
+      <Path d="M14.08 14.16a3 3 0 0 1-4.24-4.24" />
+      <Path d="M17.48 17.5A10.75 10.75 0 0 1 2.06 12a10.8 10.8 0 0 1 4.45-5.5" />
+      <Path d="m2 2 20 20" />
+    </>
+  ),
+  mail: (
+    <>
+      <Rect width="20" height="16" x="2" y="4" rx="2" />
+      <Path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    </>
+  ),
+  idCard: (
+    <>
+      <Path d="M16 10h2" />
+      <Path d="M16 14h2" />
+      <Path d="M6.17 15a3 3 0 0 1 5.66 0" />
+      <Circle cx="9" cy="11" r="2" />
+      <Rect x="2" y="5" width="20" height="14" rx="2" />
+    </>
+  ),
+  key: (
+    <>
+      <Path d="M2.59 18.59A2 2 0 0 0 2 20v2h4v-2h2v-2h2l1.17-1.17a6.5 6.5 0 1 0-2.88-2.88z" />
+      <Circle cx="16.5" cy="7.5" r=".5" />
+    </>
+  ),
+  ruler: (
+    <>
+      <Path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" />
+      <Path d="m14.5 12.5 2-2" />
+      <Path d="m11.5 9.5 2-2" />
+      <Path d="m8.5 6.5 2-2" />
+      <Path d="m17.5 15.5 2-2" />
+    </>
+  ),
+  copy: (
+    <>
+      <Rect width="14" height="14" x="8" y="8" rx="2" />
+      <Path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+    </>
+  ),
+  globe: (
+    <>
+      <Circle cx="12" cy="12" r="10" />
+      <Path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+      <Path d="M2 12h20" />
+    </>
+  ),
+  pencil: (
+    <>
+      <Path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z" />
+      <Path d="m15 5 4 4" />
+    </>
+  ),
+  phone: (
+    <>
+      <Rect width="14" height="20" x="5" y="2" rx="2" />
+      <Path d="M12 18h.01" />
+    </>
+  ),
+  droplet: (
+    <Path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" />
+  ),
+  cup: (
+    <>
+      <Path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+      <Path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+      <Path d="M6 2v2" />
+      <Path d="M10 2v2" />
+      <Path d="M14 2v2" />
+    </>
+  ),
+  glass: (
+    <>
+      <Path d="M5 2h14l-2 18a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2Z" />
+      <Path d="M5.5 8h13" />
+    </>
+  ),
+  bottle: (
+    <>
+      <Path d="M10 2h4" />
+      <Path d="M10 2v3a4 4 0 0 0-3 4v11a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a4 4 0 0 0-3-4V2" />
+      <Path d="M7 12h10" />
+    </>
+  ),
+  sliders: (
+    <>
+      <Path d="M20 7h-9" />
+      <Path d="M14 17H5" />
+      <Circle cx="17" cy="17" r="3" />
+      <Circle cx="7" cy="7" r="3" />
+    </>
+  ),
+  scale: (
+    <>
+      <Rect width="18" height="18" x="3" y="3" rx="4" />
+      <Path d="M8 9a5 5 0 0 1 8 0" />
+      <Path d="m12 11 1.5-2" />
+    </>
+  ),
+  cake: (
+    <>
+      <Path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8" />
+      <Path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1" />
+      <Path d="M2 21h20" />
+      <Path d="M7 8v3" />
+      <Path d="M12 8v3" />
+      <Path d="M17 8v3" />
+    </>
+  ),
+  activity: (
+    <Path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
+  ),
+  run: (
+    <>
+      <Circle cx="14" cy="4" r="1" />
+      <Path d="m4 17 5 1 .75-1.5" />
+      <Path d="m15 21 0-4-4-3 1-6" />
+      <Path d="M7 12V9l5-1 3 3 3 1" />
+    </>
+  ),
+  bike: (
+    <>
+      <Circle cx="5.5" cy="17.5" r="3.5" />
+      <Circle cx="18.5" cy="17.5" r="3.5" />
+      <Circle cx="16" cy="5" r="1" />
+      <Path d="M12 17.5V14l-3-3 4-3 2 3h2" />
+    </>
+  ),
+  ball: (
+    <>
+      <Circle cx="12" cy="12" r="10" />
+      <Path d="m12 7 4 3-1.5 5h-5L8 10z" />
+      <Path d="M12 7V2" />
+      <Path d="m16 10 5-1.5" />
+      <Path d="m14.5 15 3 4.5" />
+      <Path d="m9.5 15-3 4.5" />
+      <Path d="M8 10 3 8.5" />
+    </>
+  ),
+  racket: (
+    <>
+      <Path d="M15 4a6 6 0 0 1 0 12l-3 1-3 4-2-2 4-3 1-3a6 6 0 0 1 3-9Z" />
+      <Path d="M19 19h.01" />
+    </>
+  ),
+  swim: (
+    <>
+      <Path d="M2 18c.6.5 1.2 1 2.5 1C7 19 7 17 9.5 17s2.5 2 5 2 2.5-2 5-2c1.3 0 1.9.5 2.5 1" />
+      <Path d="M2 13c.6.5 1.2 1 2.5 1C7 14 7 12 9.5 12s2.5 2 5 2 2.5-2 5-2c1.3 0 1.9.5 2.5 1" />
+      <Circle cx="18" cy="6" r="1" />
+      <Path d="m7 9 4-3 3 3" />
+    </>
+  ),
+  yoga: (
+    <>
+      <Circle cx="12" cy="4" r="2" />
+      <Path d="m4 20 4-1 4-6 4 6 4 1" />
+      <Path d="m6 10 6 1 6-1" />
+    </>
+  ),
+  dumbbell: (
+    <>
+      <Path d="M6.5 6.5h11" />
+      <Path d="M6.5 17.5h11" />
+      <Path d="M6 20V4" />
+      <Path d="M18 20V4" />
+      <Path d="M3 8v8" />
+      <Path d="M21 8v8" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof icons;
 
 /** Icons that point "forward" and must mirror in right-to-left layouts. */
-const directional: ReadonlySet<IconName> = new Set(['chevron', 'back', 'menu', 'logout', 'send']);
+const directional: ReadonlySet<IconName> = new Set([
+  'chevron',
+  'back',
+  'menu',
+  'logout',
+  'send',
+  'arrowRight',
+]);
 
 interface IconProps {
   name: IconName;

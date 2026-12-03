@@ -13,7 +13,8 @@
     "saving": "Saving…",
     "back": "Back",
     "close": "Close",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "done": "Done"
   },
   "settings": {
     "title": "Settings",
@@ -1110,5 +1111,245 @@
         "goal": "Receive {{target}} kudos"
       }
     }
+  },
+  "auth": {
+    "switchLanguage": "Change language",
+    "stepOf": "Step {{step}} of {{total}}",
+    "hero": {
+      "gold": "Gold"
+    },
+    "fields": {
+      "employeeId": "Employee ID",
+      "password": "Password",
+      "newPassword": "New password",
+      "confirm": "Confirm password",
+      "workEmail": "Work email",
+      "useWorkEmail": "Use your @cgb.qa email",
+      "show": "Show password",
+      "hide": "Hide password"
+    },
+    "signIn": {
+      "title": "Welcome back",
+      "cta": "Sign in",
+      "forgot": "Forgot password?",
+      "newHere": "New here?",
+      "create": "Create account",
+      "locked": "Too many attempts. Try again in {{time}}"
+    },
+    "signUp": {
+      "title": "Create account",
+      "codeTitle": "Check your email",
+      "passwordTitle": "Set a password",
+      "cta": "Create account",
+      "welcome": "Welcome, {{name}}",
+      "start": "Let's go"
+    },
+    "reset": {
+      "title": "Reset password",
+      "codeTitle": "Check your email",
+      "passwordTitle": "New password",
+      "cta": "Update password",
+      "done": "Password updated"
+    },
+    "code": {
+      "label": "6-digit code",
+      "send": "Send code",
+      "editEmail": "Change email",
+      "checking": "Checking…",
+      "wrong_one": "Wrong code · {{count}} try left",
+      "wrong_other": "Wrong code · {{count}} tries left",
+      "noTries": "Too many tries. Send a new code.",
+      "expiresIn": "Expires in {{time}}",
+      "expired": "Code expired. Send a new one.",
+      "resend": "Resend",
+      "resendIn_one": "Resend in {{count}} second",
+      "resendIn_other": "Resend in {{count}} seconds",
+      "startAgain": "That took too long. Please start again."
+    },
+    "password": {
+      "strength": {
+        "weak": "Weak",
+        "fair": "Fair",
+        "good": "Good",
+        "strong": "Strong"
+      },
+      "rules": {
+        "length_one": "{{count}}+ character",
+        "length_other": "{{count}}+ characters",
+        "common": "Not common",
+        "match": "Match"
+      },
+      "tooCommon": "Too common",
+      "noMatch": "No match",
+      "done": "done",
+      "notYet": "not yet"
+    },
+    "errors": {
+      "invalid": "Employee ID or password is incorrect",
+      "network": "Couldn't connect. Try again."
+    }
+  },
+  "onboarding": {
+    "tagline": "Walk together",
+    "skip": "Skip",
+    "start": "Get started",
+    "slideOf": "Screen {{n}} of {{total}}",
+    "kudosSample": "Thanks for leading the morning walk!",
+    "slides": {
+      "steps": {
+        "kicker": "Walk",
+        "title": "Every step counts",
+        "body": "Steps sync from your phone. Reach your daily goal."
+      },
+      "badges": {
+        "kicker": "Earn",
+        "title": "Unlock badges",
+        "body": "Collect medals and coins as you go."
+      },
+      "kudos": {
+        "kicker": "Kudos",
+        "title": "Cheer your colleagues",
+        "body": "Send thanks, stickers and coins."
+      },
+      "compete": {
+        "kicker": "Compete",
+        "title": "Walk as a department",
+        "body": "Join challenges and climb the rankings together."
+      }
+    }
+  },
+  "profile": {
+    "edit": "Edit profile",
+    "week": "This week",
+    "goal": "Daily goal",
+    "goalLess": "Lower goal",
+    "goalMore": "Raise goal",
+    "health": "Health",
+    "onlyYou": "Only you",
+    "interests": "Interests",
+    "addInterests": "Add interests",
+    "hideSteps": "Hide my steps",
+    "hiddenOn": "Your steps are hidden from colleagues",
+    "hiddenOff": "Your steps are visible again",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "updatePassword": "Update password",
+    "passwordChanged": "Password updated",
+    "wrongPassword": "Current password is incorrect",
+    "devices": "Devices",
+    "thisDevice": "This phone · Active now",
+    "removeDevice": "Sign out {{name}}",
+    "deviceRemoved": "Device signed out",
+    "signOut": "Sign out",
+    "signOutQuestion": "Sign out?",
+    "complete": "complete",
+    "about": "About you",
+    "body": "Body",
+    "select": "Select",
+    "save": "Save",
+    "less": "Less",
+    "more": "More",
+    "yearsOld_one": "{{count}} yr",
+    "yearsOld_other": "{{count}} yrs",
+    "stats": {
+      "steps": "Total steps",
+      "streak": "Best streak",
+      "rank": "Rank"
+    },
+    "units": {
+      "years": "yrs",
+      "cm": "cm",
+      "kg": "kg"
+    },
+    "fields": {
+      "name": "Name",
+      "nationality": "Nationality",
+      "dateOfBirth": "Date of birth",
+      "gender": "Gender",
+      "age": "Age",
+      "height": "Height",
+      "weight": "Weight",
+      "activity": "Activity level"
+    },
+    "date": {
+      "day": "Day",
+      "month": "Month",
+      "year": "Year"
+    },
+    "gender": {
+      "male": "Male",
+      "female": "Female"
+    },
+    "activity": {
+      "low": "Mostly sitting",
+      "light": "Lightly active",
+      "active": "Active",
+      "very": "Very active"
+    },
+    "bmi": {
+      "label": "BMI",
+      "empty": "BMI: add height and weight",
+      "bands": {
+        "under": "Under",
+        "healthy": "Healthy",
+        "over": "Over",
+        "high": "High"
+      }
+    },
+    "nations": {
+      "QA": "Qatari",
+      "PK": "Pakistani",
+      "IN": "Indian",
+      "EG": "Egyptian",
+      "JO": "Jordanian",
+      "PH": "Filipino",
+      "GB": "British",
+      "OT": "Other"
+    },
+    "interestNames": {
+      "walk": "Walking",
+      "run": "Running",
+      "cycle": "Cycling",
+      "football": "Football",
+      "padel": "Padel",
+      "swim": "Swimming",
+      "yoga": "Yoga",
+      "gym": "Gym",
+      "hike": "Hiking"
+    }
+  },
+  "water": {
+    "title": "Water",
+    "ml": "ml",
+    "ofGoal": "of {{goal}} ml",
+    "toGo": "To go",
+    "glasses_one": "≈ {{count}} glass",
+    "glasses_other": "≈ {{count}} glasses",
+    "goalReached": "Goal reached",
+    "streak_one": "{{count}}-day streak",
+    "streak_other": "{{count}}-day streak",
+    "other": "Other",
+    "addAmount": "Add {{ml}} millilitres",
+    "addOther": "Add another amount",
+    "added": "+{{ml}} ml",
+    "removed": "Removed {{ml}} ml",
+    "remove": "Remove {{ml}} ml",
+    "undo": "Undo",
+    "today": "Today",
+    "empty": "Nothing yet",
+    "week": "This week",
+    "weekA11y_one": "Goal reached on {{count}} day this week",
+    "weekA11y_other": "Goal reached on {{count}} days this week",
+    "reminders": "Reminders",
+    "remindersOn": "Every 2 hours · 9:00–21:00",
+    "remindersOff": "Off",
+    "goal": "Daily goal",
+    "goalSaved": "Goal saved",
+    "saveGoal": "Save goal",
+    "addWater": "Add water",
+    "add": "Add",
+    "suggested": "Suggested {{ml}} ml",
+    "suggestedFor": "Suggested {{ml}} ml · {{kg}} kg",
+    "a11y": "{{ml}} of {{goal}} millilitres, {{percent}} percent"
   }
 }

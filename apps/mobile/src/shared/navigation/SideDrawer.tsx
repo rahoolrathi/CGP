@@ -118,9 +118,10 @@ export function SideDrawer() {
       key: 'profile',
       icon: featureIcons.profile,
       label: t('features.profile'),
-      href: soon('profile'),
+      href: '/profile',
     },
     { key: 'badges', icon: featureIcons.badges, label: t('features.badges'), href: '/badges' },
+    { key: 'water', icon: 'droplet', label: t('water.title'), href: '/water' },
     {
       key: 'challenges',
       icon: featureIcons.challenges,

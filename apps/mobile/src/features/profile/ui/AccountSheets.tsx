@@ -1,0 +1,296 @@
+import { radius, spacing, typography } from '@cgb/ui-tokens';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, Text, View } from 'react-native';
+import { useTheme } from '../../../shared/theme/ThemeProvider';
+import { BottomSheet } from '../../../shared/ui/BottomSheet';
+import { Icon } from '../../../shared/ui/Icon';
+import { PressableScale } from '../../../shared/ui/PressableScale';
+import { AuthError, authRepository } from '../../auth/data';
+import { checkPassword } from '../../auth/data/password';
+import { sessionActions } from '../../auth/data/session';
+import { AuthField, RevealButton } from '../../auth/ui/AuthField';
+import { PasswordChecklist } from '../../auth/ui/PasswordChecklist';
+import { ErrorBanner } from '../../auth/ui/parts';
+import { PrimaryButton } from '../../auth/ui/PrimaryButton';
+import type { Device } from '../data';
+import { profileActions } from '../data/profileStore';
+
+export type AccountSheet = 'password' | 'devices' | 'signOut';
+
+interface AccountSheetsProps {
+  sheet: AccountSheet | null;
+  devices: Device[];
+  onClose: () => void;
+  onToast: (message: string) => void;
+}
+
+export function AccountSheets({ sheet, devices, onClose, onToast }: AccountSheetsProps) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <BottomSheet
+        visible={sheet === 'password'}
+        onClose={onClose}
+        title={t('profile.changePassword')}
+      >
+        <PasswordForm
+          onDone={() => {
+            onClose();
+            onToast(t('profile.passwordChanged'));
+          }}
+        />
+      </BottomSheet>
+      <BottomSheet visible={sheet === 'devices'} onClose={onClose} title={t('profile.devices')}>
+        <DeviceList devices={devices} onToast={onToast} />
+      </BottomSheet>
+      <BottomSheet visible={sheet === 'signOut'} onClose={onClose}>
+        <SignOutConfirm onCancel={onClose} />
+      </BottomSheet>
+    </>
+  );
+}
+
+function PasswordForm({ onDone }: { onDone: () => void }) {
+  const { t } = useTranslation();
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [shown, setShown] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [shakeKey, setShakeKey] = useState(0);
+  const check = checkPassword(next, confirm);
+  const ready = current.length > 0 && check.valid;
+
+  const save = async () => {
+    if (!ready || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await authRepository.changePassword(current, next);
+      onDone();
+    } catch (caught) {
+      setShakeKey((k) => k + 1);
+      setError(
+        t(
+          caught instanceof AuthError && caught.code === 'invalid'
+            ? 'profile.wrongPassword'
+            : 'auth.errors.network',
+        ),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View style={styles.form}>
+      {error ? <ErrorBanner message={error} shakeKey={shakeKey} /> : null}
+      <AuthField
+        icon="lock"
+        label={t('profile.currentPassword')}
+        value={current}
+        onChangeText={setCurrent}
+        secureTextEntry={!shown}
+        autoCapitalize="none"
+        autoComplete="current-password"
+        trailing={
+          <RevealButton
+            shown={shown}
+            onToggle={() => setShown((v) => !v)}
+            label={t(shown ? 'auth.fields.hide' : 'auth.fields.show')}
+          />
+        }
+      />
+      <AuthField
+        icon="key"
+        label={t('auth.fields.newPassword')}
+        value={next}
+        onChangeText={setNext}
+        secureTextEntry={!shown}
+        autoCapitalize="none"
+        autoComplete="new-password"
+      />
+      <AuthField
+        icon="copy"
+        label={t('auth.fields.confirm')}
+        value={confirm}
+        onChangeText={setConfirm}
+        secureTextEntry={!shown}
+        autoCapitalize="none"
+        autoComplete="new-password"
+        invalid={check.mismatch}
+        valid={check.matches}
+      />
+      <PasswordChecklist check={check} length={next.length} />
+      <PrimaryButton
+        label={t('profile.updatePassword')}
+        onPress={() => void save()}
+        disabled={!ready}
+        busy={busy}
+      />
+    </View>
+  );
+}
+
+function DeviceList({ devices, onToast }: { devices: Device[]; onToast: (m: string) => void }) {
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
+  const [removing, setRemoving] = useState<string | null>(null);
+
+  const remove = async (device: Device) => {
+    setRemoving(device.id);
+    const ok = await profileActions.removeDevice(device.id);
+    setRemoving(null);
+    onToast(t(ok ? 'profile.deviceRemoved' : 'auth.errors.network'));
+  };
+
+  return (
+    <View style={styles.form}>
+      {devices.map((device) => (
+        <View key={device.id} style={[styles.device, { backgroundColor: colors.background }]}>
+          <View
+            style={[
+              styles.deviceIcon,
+              { backgroundColor: device.current ? colors.primaryMuted : colors.surfaceMuted },
+            ]}
+          >
+            <Icon
+              name="phone"
+              color={device.current ? colors.primary : colors.textSecondary}
+              size={20}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.deviceName, { color: colors.textPrimary }]}>{device.name}</Text>
+            <Text
+              style={[
+                styles.deviceSub,
+                { color: device.current ? colors.success : colors.textSecondary },
+              ]}
+            >
+              {device.current
+                ? t('profile.thisDevice')
+                : new Date(device.lastActiveAt).toLocaleDateString(i18n.language, {
+                    day: 'numeric',
+                    month: 'short',
+                  })}
+            </Text>
+          </View>
+          {!device.current ? (
+            <PressableScale
+              onPress={() => void remove(device)}
+              disabled={removing === device.id}
+              accessibilityRole="button"
+              accessibilityLabel={t('profile.removeDevice', { name: device.name })}
+              style={[
+                styles.removeButton,
+                { borderColor: colors.danger, opacity: removing === device.id ? 0.4 : 1 },
+              ]}
+            >
+              <Icon name="logout" color={colors.danger} size={18} />
+            </PressableScale>
+          ) : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function SignOutConfirm({ onCancel }: { onCancel: () => void }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const [busy, setBusy] = useState(false);
+
+  const signOut = async () => {
+    setBusy(true);
+    try {
+      await authRepository.signOut();
+    } catch {
+      // Signing out on this phone must always work, even offline.
+    }
+    profileActions.clear();
+    sessionActions.signOut();
+  };
+
+  return (
+    <View style={[styles.form, styles.center]}>
+      <View style={[styles.signOutIcon, { backgroundColor: 'rgba(198,40,40,0.12)' }]}>
+        <Icon name="logout" color={colors.danger} size={28} />
+      </View>
+      <Text style={[styles.confirmTitle, { color: colors.textPrimary }]} accessibilityRole="header">
+        {t('profile.signOutQuestion')}
+      </Text>
+      <View style={styles.confirmRow}>
+        <PressableScale
+          onPress={onCancel}
+          accessibilityRole="button"
+          style={[styles.confirmButton, { borderWidth: 1.5, borderColor: colors.border }]}
+        >
+          <Text style={[styles.confirmText, { color: colors.textPrimary }]}>
+            {t('common.cancel')}
+          </Text>
+        </PressableScale>
+        <PressableScale
+          onPress={() => void signOut()}
+          disabled={busy}
+          accessibilityRole="button"
+          style={[
+            styles.confirmButton,
+            { backgroundColor: colors.danger, opacity: busy ? 0.6 : 1 },
+          ]}
+        >
+          <Text style={[styles.confirmText, { color: '#FFFFFF' }]}>{t('profile.signOut')}</Text>
+        </PressableScale>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  form: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, gap: spacing.md },
+  center: { alignItems: 'center' },
+  device: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 12,
+    borderRadius: radius.md + 4,
+  },
+  deviceIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deviceName: { fontSize: 15, fontWeight: typography.weight.heavy, textAlign: 'left' },
+  deviceSub: { fontSize: 13, fontWeight: typography.weight.semibold, textAlign: 'left' },
+  removeButton: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  signOutIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.sm,
+  },
+  confirmTitle: { fontSize: 20, fontWeight: typography.weight.heavy },
+  confirmRow: { flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: spacing.sm },
+  confirmButton: {
+    flex: 1,
+    height: 56,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  confirmText: { fontSize: 16, fontWeight: typography.weight.heavy },
+});
