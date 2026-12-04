@@ -1,6 +1,6 @@
 import { minTouchTarget, palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import Constants from 'expo-constants';
-import { router, type Href } from 'expo-router';
+import { router, usePathname, type Href } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,18 +11,22 @@ import {
   I18nManager,
   PanResponder,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { historyActions, useHistoryState } from '../../features/history/data/historyStore';
 import { useCurrentEmployee } from '../../features/identity/currentEmployee';
+import { useUnreadCount } from '../../features/notifications/data/notificationsStore';
+import { completion } from '../../features/profile/data';
+import { profileActions, useProfileState } from '../../features/profile/data/profileStore';
+import { SignOutConfirm } from '../../features/profile/ui/AccountSheets';
+import { BottomSheet } from '../ui/BottomSheet';
 import { useTheme } from '../theme/ThemeProvider';
 import { Icon, type IconName } from '../ui/Icon';
-import { PressableScale } from '../ui/PressableScale';
 import { useReduceMotion } from '../useReduceMotion';
 import { useDrawer } from './DrawerContext';
 import { featureIcons } from './features';
@@ -31,7 +35,8 @@ interface MenuItem {
   key: string;
   icon: IconName;
   label: string;
-  href: Href;
+  href: Href & string;
+  count?: number;
 }
 
 export function initialsOf(fullName: string): string {
@@ -45,17 +50,36 @@ export function initialsOf(fullName: string): string {
 
 /** Slide-in side menu. Opens from the start edge (left in English, right in Arabic). */
 export function SideDrawer() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isOpen, close } = useDrawer();
+  const pathname = usePathname();
+  const unread = useUnreadCount();
+  const { profile } = useProfileState();
+  const history = useHistoryState();
+  const [signOutOpen, setSignOutOpen] = useState(false);
   const employee = useCurrentEmployee();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
-  const { scheme } = useTheme();
-  const { width: screenWidth } = useWindowDimensions();
+  const { colors, scheme } = useTheme();
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const compact = screenHeight < 740;
   const width = Math.min(screenWidth * 0.84, 360);
   const direction = I18nManager.isRTL ? 1 : -1;
 
   const [progress] = useState(() => new Animated.Value(0));
+
+  // Fresh numbers each time the menu opens; both stores cache, so this is cheap.
+  useEffect(() => {
+    if (!isOpen) return;
+    void profileActions.load();
+    void historyActions.load();
+  }, [isOpen]);
+
+  const percent = profile ? Math.round(completion(profile.details).share * 100) : 0;
+  const summary = history.summary;
+  const todaySteps = summary ? (history.days.get(summary.today)?.steps ?? 0) : null;
+  const streak = summary ? summary.streak.current : null;
+  const coins = summary ? summary.coinBalance : null;
   const [mounted, setMounted] = useState(false);
   // Mount as soon as it opens; unmount only after the closing slide has finished.
   if (isOpen && !mounted) setMounted(true);
@@ -82,7 +106,7 @@ export function SideDrawer() {
     return () => subscription.remove();
   }, [isOpen, close]);
 
-  // The menu is dark maroon, so the status bar icons turn light while it is open.
+  // The menu header is dark maroon, so the status bar icons turn light while it is open.
   useEffect(() => {
     setStatusBarStyle(isOpen || scheme === 'dark' ? 'light' : 'dark', true);
   }, [isOpen, scheme]);
@@ -112,12 +136,6 @@ export function SideDrawer() {
   if (!mounted) return null;
 
   const items: MenuItem[] = [
-    {
-      key: 'profile',
-      icon: featureIcons.profile,
-      label: t('features.profile'),
-      href: '/profile',
-    },
     { key: 'badges', icon: featureIcons.badges, label: t('features.badges'), href: '/badges' },
     { key: 'water', icon: 'droplet', label: t('water.title'), href: '/water' },
     {
@@ -132,7 +150,10 @@ export function SideDrawer() {
       icon: featureIcons.notifications,
       label: t('features.notifications'),
       href: '/notifications',
+      count: unread,
     },
+  ];
+  const more: MenuItem[] = [
     { key: 'settings', icon: 'settings', label: t('settings.title'), href: '/settings' },
     { key: 'help', icon: featureIcons.help, label: t('features.help'), href: '/help' },
     { key: 'about', icon: featureIcons.about, label: t('features.about'), href: '/about' },
@@ -148,6 +169,86 @@ export function SideDrawer() {
     outputRange: [direction * width, 0],
   });
   const backdropOpacity = progress.interpolate({ inputRange: [0, 1], outputRange: [0, 1] });
+  const format = (n: number) => n.toLocaleString(i18n.language);
+  const dark = scheme === 'dark';
+
+  const renderItem = (item: MenuItem, tone: Tone | null) => {
+    const active = pathname === item.href;
+    const tile = active
+      ? { bg: colors.primary, ink: colors.onPrimary }
+      : tone
+        ? dark
+          ? { bg: colors.surfaceMuted, ink: tone.darkInk }
+          : { bg: tone.bg, ink: tone.ink }
+        : null;
+    return (
+      <Pressable
+        key={item.key}
+        onPress={() => go(item.href)}
+        accessibilityRole="button"
+        accessibilityState={{ selected: active }}
+        accessibilityLabel={
+          item.count
+            ? `${item.label}, ${t('notifications.unreadCount', { count: item.count })}`
+            : item.label
+        }
+        style={({ pressed }) => [
+          styles.item,
+          { minHeight: compact ? 46 : 52 },
+          active && { backgroundColor: dark ? colors.surfaceMuted : '#FBF5F7' },
+          pressed && { backgroundColor: colors.surfaceMuted },
+        ]}
+      >
+        {tile ? (
+          <View style={[styles.itemTile, { backgroundColor: tile.bg }]}>
+            <Icon name={item.icon} color={tile.ink} size={19} strokeWidth={2.1} />
+          </View>
+        ) : (
+          <View style={styles.itemPlain}>
+            <Icon name={item.icon} color={colors.textSecondary} size={21} strokeWidth={1.9} />
+          </View>
+        )}
+        <Text
+          style={[
+            styles.itemLabel,
+            { color: active ? colors.primary : colors.textPrimary },
+            active && styles.itemLabelActive,
+          ]}
+          numberOfLines={1}
+        >
+          {item.label}
+        </Text>
+        {item.count ? (
+          <View style={[styles.count, { backgroundColor: colors.primary }]}>
+            <Text style={[styles.countText, { color: colors.onPrimary }]}>
+              {format(item.count)}
+            </Text>
+          </View>
+        ) : null}
+      </Pressable>
+    );
+  };
+
+  const stats: { icon: IconName; ink: string; value: string; label: string }[] = [
+    {
+      icon: 'footprints',
+      ink: palette.neutral0,
+      value: todaySteps === null ? '—' : format(todaySteps),
+      label: t('drawer.steps'),
+    },
+    {
+      icon: 'flame',
+      ink: '#FDBA74',
+      value: streak === null ? '—' : format(streak),
+      label: t('drawer.streak'),
+    },
+    {
+      icon: 'coins',
+      ink: palette.gold300,
+      value: coins === null ? '—' : format(coins),
+      label: t('drawer.coins'),
+    },
+  ];
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents={isOpen ? 'auto' : 'none'}>
@@ -164,99 +265,152 @@ export function SideDrawer() {
 
       <Animated.View
         {...panResponder.panHandlers}
-        style={[styles.panel, { width, transform: [{ translateX }] }]}
+        style={[
+          styles.panel,
+          { width, backgroundColor: colors.surface, transform: [{ translateX }] },
+        ]}
         accessibilityViewIsModal
       >
-        <Svg
-          style={StyleSheet.absoluteFill}
-          viewBox="0 0 360 800"
-          preserveAspectRatio="xMidYMid slice"
+        <View
+          style={[styles.header, { paddingTop: insets.top + (compact ? spacing.md : spacing.lg) }]}
         >
-          <Defs>
-            <LinearGradient id="drawer" x1="0" y1="0" x2="0.4" y2="1">
-              <Stop offset="0" stopColor={palette.maroon400} />
-              <Stop offset="1" stopColor={palette.maroon700} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="360" height="800" fill="url(#drawer)" />
-          <Path
-            d="M-40 120 C 120 40, 220 260, 420 140"
-            stroke={palette.neutral0}
-            strokeOpacity={0.06}
-            strokeWidth={60}
-            fill="none"
-          />
-          <Path
-            d="M-40 620 C 100 520, 260 760, 420 600"
-            stroke={palette.neutral0}
-            strokeOpacity={0.05}
-            strokeWidth={90}
-            fill="none"
-          />
-          <Circle cx="330" cy="40" r="90" fill={palette.gold300} opacity={0.08} />
-        </Svg>
+          <Svg
+            style={StyleSheet.absoluteFill}
+            preserveAspectRatio="xMidYMid slice"
+            viewBox="0 0 320 240"
+          >
+            <Defs>
+              <RadialGradient id="drawerHead" cx="0" cy="0" r="1.3">
+                <Stop offset="0" stopColor="#B3294F" />
+                <Stop offset="0.5" stopColor={palette.maroon500} />
+                <Stop offset="1" stopColor="#4A0A1D" />
+              </RadialGradient>
+            </Defs>
+            <Rect width="320" height="240" fill="url(#drawerHead)" />
+            <Circle cx="295" cy="20" r="90" fill={palette.gold300} opacity={0.07} />
+          </Svg>
 
-        <ScrollView
-          contentContainerStyle={{
-            paddingTop: insets.top + spacing.lg,
-            paddingBottom: insets.bottom + spacing.xl,
-          }}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.closeRow}>
-            <PressableScale
-              onPress={close}
-              accessibilityRole="button"
-              accessibilityLabel={t('drawer.close')}
-              style={styles.closeButton}
-            >
-              <Icon name="close" color={palette.neutral0} size={22} />
-            </PressableScale>
-          </View>
-
-          <View style={styles.profile}>
-            <View style={styles.avatarRing}>
+          <Pressable
+            onPress={() => go('/profile')}
+            accessibilityRole="button"
+            accessibilityLabel={`${employee.fullName}, ${t('drawer.profileA11y', { percent })}`}
+            style={({ pressed }) => [styles.profile, pressed && { opacity: 0.85 }]}
+          >
+            <View style={styles.avatarWrap}>
+              <Svg width={AVATAR} height={AVATAR} style={StyleSheet.absoluteFill}>
+                <Circle
+                  cx={AVATAR / 2}
+                  cy={AVATAR / 2}
+                  r={AVATAR_R}
+                  stroke="rgba(255,255,255,0.2)"
+                  strokeWidth={3}
+                  fill="none"
+                />
+                <Circle
+                  cx={AVATAR / 2}
+                  cy={AVATAR / 2}
+                  r={AVATAR_R}
+                  stroke={palette.gold300}
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  fill="none"
+                  strokeDasharray={`${(AVATAR_LENGTH * percent) / 100} ${AVATAR_LENGTH}`}
+                  transform={`rotate(-90 ${AVATAR / 2} ${AVATAR / 2})`}
+                />
+              </Svg>
               <View style={styles.avatar}>
                 <Text style={styles.initials}>{initialsOf(employee.fullName)}</Text>
               </View>
             </View>
-            <Text style={styles.name} numberOfLines={1}>
-              {employee.fullName}
-            </Text>
-            <Text style={styles.meta} numberOfLines={1}>
-              {`${employee.employeeId} · ${employee.departmentName}`}
-            </Text>
+            <View style={styles.profileText}>
+              <View style={styles.nameBar}>
+                <View style={[styles.nameFill, { width: `${percent}%` }]} />
+                <Text style={styles.name} numberOfLines={1}>
+                  {employee.fullName}
+                </Text>
+                <Text style={styles.namePercent}>{`${format(percent)}%`}</Text>
+              </View>
+              <Text style={styles.meta} numberOfLines={1}>
+                {`${employee.departmentName} · ${employee.employeeId}`}
+              </Text>
+            </View>
+          </Pressable>
+
+          <View style={[styles.stats, compact && styles.statsCompact]}>
+            {stats.map((s) => (
+              <View
+                key={s.label}
+                style={[styles.stat, compact && styles.statCompact]}
+                accessible
+                accessibilityLabel={`${s.label}: ${s.value}`}
+              >
+                <View style={styles.statValueRow}>
+                  <Icon name={s.icon} color={s.ink} size={14} strokeWidth={2.4} />
+                  <Text style={styles.statValue}>{s.value}</Text>
+                </View>
+                <Text style={styles.statLabel}>{s.label}</Text>
+              </View>
+            ))}
           </View>
+        </View>
 
-          <Text style={styles.section}>{t('drawer.menu')}</Text>
+        <View style={[styles.list, compact && styles.listCompact]}>
+          {items.map((item) => renderItem(item, TONES[item.key] ?? null))}
+        </View>
+        <View style={[styles.divider, { backgroundColor: colors.border }]} />
+        <View style={styles.list}>{more.map((item) => renderItem(item, null))}</View>
 
-          {items.map((item) => (
-            <Pressable
-              key={item.key}
-              onPress={() => go(item.href)}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
-            >
-              <Icon name={item.icon} color={palette.neutral0} size={24} strokeWidth={1.8} />
-              <Text style={styles.itemLabel}>{item.label}</Text>
-            </Pressable>
-          ))}
+        <View style={styles.spacer} />
 
-          <View style={styles.divider} />
-
-          <Text style={styles.version}>
-            {t('drawer.version', { version: Constants.expoConfig?.version ?? '' })}
+        <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
+          <Pressable
+            onPress={() => setSignOutOpen(true)}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.item,
+              { minHeight: compact ? 46 : 52 },
+              pressed && { backgroundColor: colors.surfaceMuted },
+            ]}
+          >
+            <View style={styles.itemPlain}>
+              <Icon name="logout" color={colors.danger} size={21} strokeWidth={1.9} />
+            </View>
+            <Text style={[styles.itemLabel, { color: colors.danger }]}>{t('profile.signOut')}</Text>
+          </Pressable>
+          <Text style={[styles.version, { color: colors.textSecondary }]}>
+            {`${t('app.name')} · ${t('drawer.version', { version: Constants.expoConfig?.version ?? '' })}`}
           </Text>
-        </ScrollView>
+        </View>
       </Animated.View>
+
+      <BottomSheet visible={signOutOpen} onClose={() => setSignOutOpen(false)}>
+        <SignOutConfirm onCancel={() => setSignOutOpen(false)} />
+      </BottomSheet>
     </View>
   );
 }
 
-const glass = 'rgba(255,255,255,0.14)';
+interface Tone {
+  bg: string;
+  ink: string;
+  darkInk: string;
+}
+
+/** Each main item keeps its own colour, matching its screen. */
+const TONES: Record<string, Tone> = {
+  badges: { bg: palette.gold100, ink: palette.gold700, darkInk: palette.gold300 },
+  water: { bg: palette.water100, ink: palette.water500, darkInk: palette.water300 },
+  challenges: { bg: palette.maroon100, ink: palette.maroon500, darkInk: palette.maroon300 },
+  kudos: { bg: '#FDEBEF', ink: '#C2416A', darkInk: '#F3A6BC' },
+  notifications: { bg: palette.neutral100, ink: palette.neutral700, darkInk: palette.neutral300 },
+};
+
+const AVATAR = 62;
+const AVATAR_R = (AVATAR - 3) / 2 - 0.5;
+const AVATAR_LENGTH = 2 * Math.PI * AVATAR_R;
 
 const styles = StyleSheet.create({
-  backdrop: { backgroundColor: 'rgba(20, 6, 11, 0.55)' },
+  backdrop: { backgroundColor: 'rgba(20, 6, 11, 0.5)' },
   panel: {
     position: 'absolute',
     top: 0,
@@ -265,70 +419,128 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderTopEndRadius: radius.xl,
     borderBottomEndRadius: radius.xl,
+    boxShadow: '12px 0 40px rgba(0,0,0,0.18)',
   },
-  closeRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: spacing.lg },
-  closeButton: {
-    width: minTouchTarget,
-    height: minTouchTarget,
-    borderRadius: radius.pill,
-    backgroundColor: glass,
-    alignItems: 'center',
-    justifyContent: 'center',
+  header: {
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.lg,
+    borderBottomEndRadius: 26,
+    overflow: 'hidden',
   },
-  profile: { alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.xl },
-  avatarRing: {
-    padding: 4,
-    borderRadius: radius.pill,
-    borderWidth: 3,
-    borderColor: palette.gold300,
-    marginBottom: spacing.sm,
-  },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: minTouchTarget },
+  avatarWrap: { width: AVATAR, height: AVATAR, alignItems: 'center', justifyContent: 'center' },
   avatar: {
-    width: 84,
-    height: 84,
+    width: AVATAR - 12,
+    height: AVATAR - 12,
     borderRadius: radius.pill,
-    backgroundColor: glass,
+    backgroundColor: 'rgba(255,255,255,0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  initials: { color: palette.neutral0, fontSize: 30, fontWeight: typography.weight.bold },
-  name: { color: palette.neutral0, fontSize: 20, fontWeight: typography.weight.bold },
-  meta: { color: palette.neutral0, opacity: 0.75, fontSize: 14 },
-  section: {
-    color: palette.gold300,
-    fontSize: 18,
-    fontWeight: typography.weight.bold,
-    marginTop: spacing.xl,
-    marginBottom: spacing.sm,
-    paddingHorizontal: spacing.xl,
+  initials: { color: palette.neutral0, fontSize: 18, fontWeight: typography.weight.heavy },
+  profileText: { flex: 1, minWidth: 0, gap: 5 },
+  nameBar: {
+    height: 32,
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+  },
+  nameFill: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    start: 0,
+    backgroundColor: 'rgba(241,213,138,0.34)',
+  },
+  name: {
+    flex: 1,
+    color: palette.neutral0,
+    fontSize: 16,
+    fontWeight: typography.weight.heavy,
     textAlign: 'left',
   },
+  namePercent: { color: palette.gold300, fontSize: 12, fontWeight: typography.weight.heavy },
+  meta: {
+    color: palette.neutral0,
+    opacity: 0.78,
+    fontSize: 12,
+    fontWeight: typography.weight.semibold,
+    paddingHorizontal: 2,
+    textAlign: 'left',
+  },
+  stats: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
+  statsCompact: { marginTop: spacing.md },
+  stat: {
+    flex: 1,
+    height: 50,
+    borderRadius: 14,
+    backgroundColor: 'rgba(0,0,0,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  statCompact: { height: 44 },
+  statValueRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  statValue: {
+    color: palette.neutral0,
+    fontSize: 15,
+    fontWeight: typography.weight.heavy,
+    fontVariant: ['tabular-nums'],
+  },
+  statLabel: {
+    color: palette.neutral0,
+    opacity: 0.7,
+    fontSize: 11,
+    fontWeight: typography.weight.semibold,
+  },
+  list: { paddingHorizontal: spacing.md, gap: 2 },
+  listCompact: { paddingTop: spacing.sm },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.lg,
-    minHeight: 52,
-    paddingHorizontal: spacing.xl,
+    gap: 14,
+    paddingHorizontal: spacing.md,
+    borderRadius: 16,
   },
-  itemPressed: { backgroundColor: glass },
+  itemTile: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  itemPlain: { width: 36, alignItems: 'center' },
   itemLabel: {
-    color: palette.neutral0,
-    fontSize: 17,
+    flex: 1,
+    fontSize: 15,
     fontWeight: typography.weight.semibold,
     textAlign: 'left',
   },
+  itemLabelActive: { fontWeight: typography.weight.heavy },
+  count: {
+    minWidth: 22,
+    height: 22,
+    paddingHorizontal: 7,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countText: { fontSize: 12, fontWeight: typography.weight.heavy },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: 'rgba(255,255,255,0.25)',
     marginHorizontal: spacing.xl,
-    marginVertical: spacing.md,
+    marginVertical: spacing.sm,
   },
+  spacer: { flex: 1 },
+  footer: { paddingHorizontal: spacing.md, gap: 2 },
   version: {
-    color: palette.neutral0,
-    opacity: 0.5,
     fontSize: 12,
-    marginTop: spacing.lg,
-    paddingHorizontal: spacing.xl,
+    fontWeight: typography.weight.semibold,
+    paddingHorizontal: spacing.md,
     textAlign: 'left',
   },
 });

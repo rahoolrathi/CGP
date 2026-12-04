@@ -198,7 +198,7 @@ function DeviceList({ devices, onToast }: { devices: Device[]; onToast: (m: stri
   );
 }
 
-function SignOutConfirm({ onCancel }: { onCancel: () => void }) {
+export function SignOutConfirm({ onCancel }: { onCancel: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [busy, setBusy] = useState(false);

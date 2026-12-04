@@ -225,8 +225,11 @@
   "drawer": {
     "open": "Open menu",
     "close": "Close menu",
-    "menu": "Menu",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "steps": "Steps",
+    "streak": "Streak",
+    "coins": "Coins",
+    "profileA11y": "profile {{percent}}% complete"
   },
   "kudos": {
     "title": "Kudos",

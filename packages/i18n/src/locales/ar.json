@@ -225,8 +225,11 @@
   "drawer": {
     "open": "فتح القائمة",
     "close": "إغلاق القائمة",
-    "menu": "القائمة",
-    "version": "الإصدار {{version}}"
+    "version": "الإصدار {{version}}",
+    "steps": "الخطوات",
+    "streak": "السلسلة",
+    "coins": "العملات",
+    "profileA11y": "الملف الشخصي مكتمل بنسبة {{percent}}%"
   },
   "kudos": {
     "title": "الشكر والتقدير",
