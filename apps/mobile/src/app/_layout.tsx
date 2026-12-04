@@ -8,6 +8,7 @@ import '../shared/i18n';
 import { useSession } from '../features/auth/data/session';
 import { LaunchSplash } from '../features/onboarding/LaunchSplash';
 import { ThemeProvider, useTheme } from '../shared/theme/ThemeProvider';
+import { LanguageSwitchOverlay } from '../shared/ui/LanguageSwitchOverlay';
 
 // Optional so a dev build made before this module was added keeps running.
 const navigationBar = requireOptionalNativeModule<{
@@ -56,6 +57,7 @@ function ThemedStack() {
       </Stack>
       {/* Onboarding opens with this splash itself, so only cover the other launches. */}
       {signedIn || onboarded ? <LaunchSplash /> : null}
+      <LanguageSwitchOverlay />
     </>
   );
 }
