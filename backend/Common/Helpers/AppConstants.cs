@@ -54,5 +54,6 @@ public static class AppConstants
         public const string AlreadyCollected = "alreadyCollected";
         public const string NotFoundCamel = "notFound";
         public const string Closed = "closed";
+        public const string TooMany = "tooMany";
     }
 }

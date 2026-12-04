@@ -327,7 +327,7 @@ public sealed class KudosService(
                 PostId = postId,
                 CommentId = request.CommentId,
                 ReporterId = me,
-                Reason = KudosText.Clean(request.Reason ?? string.Empty),
+                Reason = TextHelper.Clean(request.Reason ?? string.Empty),
                 CreatedAt = clock.GetUtcNow(),
             });
             await db.SaveChangesAsync(cancellationToken);
@@ -352,7 +352,7 @@ public sealed class KudosService(
 
     private string CheckText(string value, int maxLength)
     {
-        var text = KudosText.Clean(value);
+        var text = TextHelper.Clean(value);
         var blocked = configuration.GetSection("Kudos:BlockedWords").Get<string[]>() ?? [];
         if (text.Length == 0 || text.Length > maxLength || blocked.Any(w => text.Contains(w, StringComparison.OrdinalIgnoreCase)))
         {

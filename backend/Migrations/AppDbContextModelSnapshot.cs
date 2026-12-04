@@ -1611,6 +1611,125 @@ namespace CgbSteps.Api.Migrations
                     b.ToTable("person_rankings", (string)null);
                 });
 
+            modelBuilder.Entity("CgbSteps.Api.Features.Support.Entities.SupportReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("category");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DeviceApp")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("device_app");
+
+                    b.Property<string>("DeviceBuild")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("device_build");
+
+                    b.Property<string>("DeviceOs")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("device_os");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("employee_id");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("message");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<long>("Seq")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("seq");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Seq"));
+                    NpgsqlPropertyBuilderExtensions.HasIdentityOptions(b.Property<long>("Seq"), 1000L, null, null, null, null, null);
+
+                    b.HasKey("Id")
+                        .HasName("pk_support_reports");
+
+                    b.HasIndex("Seq")
+                        .IsUnique()
+                        .HasDatabaseName("ix_support_reports_seq");
+
+                    b.HasIndex("EmployeeId", "CreatedAt")
+                        .HasDatabaseName("ix_support_reports_employee_id_created_at");
+
+                    b.ToTable("support_reports", (string)null);
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Water.Entities.WaterEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("employee_id");
+
+                    b.Property<int>("Ml")
+                        .HasColumnType("integer")
+                        .HasColumnName("ml");
+
+                    b.HasKey("Id")
+                        .HasName("pk_water_entries");
+
+                    b.HasIndex("EmployeeId", "Date")
+                        .HasDatabaseName("ix_water_entries_employee_id_date");
+
+                    b.ToTable("water_entries", (string)null);
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Water.Entities.WaterSettings", b =>
+                {
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("employee_id");
+
+                    b.Property<int>("GoalMl")
+                        .HasColumnType("integer")
+                        .HasColumnName("goal_ml");
+
+                    b.Property<bool>("Reminders")
+                        .HasColumnType("boolean")
+                        .HasColumnName("reminders");
+
+                    b.HasKey("EmployeeId")
+                        .HasName("pk_water_settings");
+
+                    b.ToTable("water_settings", (string)null);
+                });
+
             modelBuilder.Entity("CgbSteps.Api.Common.Audit.AuditEntry", b =>
                 {
                     b.HasOne("CgbSteps.Api.Features.Employees.Entities.Employee", null)
@@ -1919,6 +2038,36 @@ namespace CgbSteps.Api.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_employee_profiles_employees_employee_id");
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Support.Entities.SupportReport", b =>
+                {
+                    b.HasOne("CgbSteps.Api.Features.Employees.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_support_reports_employees_employee_id");
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Water.Entities.WaterEntry", b =>
+                {
+                    b.HasOne("CgbSteps.Api.Features.Employees.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_water_entries_employees_employee_id");
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Water.Entities.WaterSettings", b =>
+                {
+                    b.HasOne("CgbSteps.Api.Features.Employees.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_water_settings_employees_employee_id");
                 });
 
             modelBuilder.Entity("CgbSteps.Api.Features.Departments.Entities.Department", b =>
