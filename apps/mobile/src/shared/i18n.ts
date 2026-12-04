@@ -6,7 +6,9 @@ import {
   resources,
   type Language,
 } from '@cgb/i18n';
+import { palette } from '@cgb/ui-tokens';
 import { reloadAppAsync } from 'expo';
+import * as SystemUI from 'expo-system-ui';
 import { getLocales } from 'expo-localization';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
@@ -35,6 +37,8 @@ export async function changeLanguage(language: Language) {
   const rtl = isRtl(language);
   if (I18nManager.isRTL !== rtl) {
     I18nManager.forceRTL(rtl);
+    // The window shows through while the app restarts; brand it so it runs straight into the splash.
+    await SystemUI.setBackgroundColorAsync(palette.maroon500).catch(() => undefined);
     await reloadAppAsync('Layout direction changed');
   }
 }
