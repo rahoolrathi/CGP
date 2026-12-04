@@ -1,6 +1,7 @@
 using CgbSteps.Api.Common.Idempotency;
 using CgbSteps.Api.Features.Auth.Helpers;
 using CgbSteps.Api.Features.Kudos.Dtos;
+using CgbSteps.Api.Features.Kudos.Helpers;
 using CgbSteps.Api.Features.Kudos.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -9,6 +10,7 @@ namespace CgbSteps.Api.Features.Kudos.Controllers;
 
 [ApiController]
 [Route("api/v1/kudos")]
+[InvalidInput]
 public sealed class KudosController(KudosService kudos) : ControllerBase
 {
     [HttpGet("wallet")]
