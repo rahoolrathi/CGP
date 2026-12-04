@@ -1,6 +1,16 @@
 import { useSyncExternalStore } from 'react';
 
-export const routes = ['dashboard', 'employees', 'departments'] as const;
+export const routes = [
+  'dashboard',
+  'employees',
+  'departments',
+  'challenges',
+  'badges',
+  'kudos',
+  'coins',
+  'support',
+  'audit',
+] as const;
 export type Route = (typeof routes)[number];
 
 function subscribe(onChange: () => void) {

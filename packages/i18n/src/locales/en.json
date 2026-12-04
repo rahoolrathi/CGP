@@ -142,7 +142,16 @@
   "admin": {
     "dashboard": {
       "title": "Dashboard",
-      "subtitle": "Manage employees, departments and challenges."
+      "subtitle": "Manage employees, departments and challenges.",
+      "employees": "Employees on roster",
+      "accounts": "Signed up",
+      "syncedToday": "Synced today",
+      "stepsToday": "Steps today",
+      "flaggedDays": "Flagged days (30 days)",
+      "activeChallenges": "Active challenges",
+      "kudosThisWeek": "Kudos this week",
+      "openKudosReports": "Open kudos reports",
+      "openSupportReports": "Open support reports"
     },
     "apiStatus": {
       "label": "API status",
@@ -153,7 +162,13 @@
       "label": "Main menu",
       "dashboard": "Dashboard",
       "employees": "Employees",
-      "departments": "Departments"
+      "departments": "Departments",
+      "challenges": "Challenges",
+      "badges": "Badges",
+      "kudos": "Kudos",
+      "coins": "Coin settings",
+      "support": "Support",
+      "audit": "Audit log"
     },
     "departments": {
       "title": "Departments",
@@ -196,6 +211,127 @@
       "submit": "Sign in",
       "submitting": "Signing in…",
       "signOut": "Sign out"
+    },
+    "challenges": {
+      "title": "Challenges",
+      "subtitle": "Create department races, team goals and personal goals.",
+      "new": "New challenge",
+      "edit": "Edit challenge",
+      "empty": "No challenges yet.",
+      "kind": "Type",
+      "kinds": {
+        "departmentRace": "Department race",
+        "teamGoal": "Team goal",
+        "personalGoal": "Personal goal"
+      },
+      "statuses": {
+        "active": "Active",
+        "upcoming": "Upcoming",
+        "finished": "Finished"
+      },
+      "titleEn": "Title (English)",
+      "titleAr": "Title (Arabic)",
+      "startsOn": "Starts",
+      "endsOn": "Ends",
+      "theme": "Colour",
+      "icon": "Icon",
+      "emblemText": "Emblem text (optional)",
+      "targetSteps": "Target steps",
+      "targetKm": "Target km",
+      "entryCoins": "Entry coins (0 = free)",
+      "unlock": "Unlock for finishers (optional)",
+      "route": "Route stops, one per line: name, km",
+      "rewards": "Coins at the end",
+      "place": "Place {{place}}",
+      "goalReward": "Everyone who reaches the goal",
+      "rules": "Rules shown",
+      "participants": "Joined",
+      "status": "Status",
+      "save": "Save",
+      "end": "End now",
+      "confirmEnd": "End “{{name}}” today? Places and coins are settled within a few minutes.",
+      "confirmDelete": "Delete “{{name}}”?",
+      "settled": "Settled",
+      "coinsNote": "Coins are recognition only and never come from other people's entry coins."
+    },
+    "badges": {
+      "title": "Badges",
+      "subtitle": "Turn badges on or off. Earned badges stay earned.",
+      "badge": "Badge",
+      "category": "Category",
+      "tier": "Tier",
+      "target": "Target",
+      "coins": "Coins",
+      "earned": "Earned by",
+      "enabled": "Enabled"
+    },
+    "kudos": {
+      "title": "Kudos moderation",
+      "subtitle": "Review reports and take posts down.",
+      "filters": {
+        "all": "All",
+        "reported": "Reported",
+        "hidden": "Hidden"
+      },
+      "author": "From",
+      "recipients": "To",
+      "message": "Message",
+      "reports": "Reports",
+      "posted": "Posted",
+      "hide": "Take down",
+      "restore": "Restore",
+      "hideReason": "Why is this post being taken down?",
+      "hidden": "Hidden: {{reason}}",
+      "empty": "Nothing here.",
+      "loadMore": "Load more",
+      "reportsTitle": "Open reports",
+      "reporter": "Reported by",
+      "reason": "Reason",
+      "resolve": "Dismiss",
+      "hideComment": "Hide comment",
+      "comment": "Comment"
+    },
+    "coins": {
+      "title": "Coin settings",
+      "subtitle": "Coins are recognition and personalisation only. They have no cash value.",
+      "dailyGoalReward": "Coins for reaching the daily goal",
+      "dailyGiftCap": "Most coins one person can give per day",
+      "maxGiftRecipients": "Most people who can get coins in one kudos",
+      "streak7Reward": "7-day streak reward",
+      "streak15Reward": "15-day streak reward",
+      "streak30Reward": "30-day streak reward",
+      "save": "Save",
+      "saved": "Saved."
+    },
+    "support": {
+      "title": "Support reports",
+      "subtitle": "Problems employees reported from the app.",
+      "openOnly": "Open only",
+      "ticket": "Ticket",
+      "employee": "Employee",
+      "category": "Category",
+      "categories": {
+        "steps": "Steps",
+        "signIn": "Sign in",
+        "kudos": "Kudos",
+        "coins": "Coins",
+        "other": "Other"
+      },
+      "message": "Message",
+      "device": "Device",
+      "received": "Received",
+      "resolve": "Mark resolved",
+      "resolved": "Resolved",
+      "empty": "No reports."
+    },
+    "audit": {
+      "title": "Audit log",
+      "subtitle": "Every admin change, newest first.",
+      "when": "When",
+      "who": "Who",
+      "action": "Action",
+      "target": "Target",
+      "empty": "No entries yet."
     }
   },
   "errors": {
@@ -221,7 +357,12 @@
       "duplicate_in_file": "Repeated in the file",
       "rate_limited": "Too many requests. Wait a minute and try again.",
       "invalid_credentials": "Wrong employee ID or password, or this account is not an admin.",
-      "account_locked": "Too many wrong tries. Try again in 15 minutes."
+      "account_locked": "Too many wrong tries. Try again in 15 minutes.",
+      "notFound": "Not found.",
+      "closed": "This challenge has already finished.",
+      "alreadyStarted": "The start date and entry coins can't change after the challenge starts.",
+      "hasParticipants": "People have joined, so it can't be deleted. End it instead.",
+      "invalidChallenge": "Check the dates, targets, rewards and rules."
     }
   },
   "identity": {

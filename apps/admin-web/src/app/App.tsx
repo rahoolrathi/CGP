@@ -2,9 +2,15 @@ import { useEffect, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SignInPage } from '../features/auth/SignInPage';
 import { useSession, useSignedOutHandler } from '../features/auth/authApi';
+import { AuditPage } from '../features/audit/AuditPage';
+import { BadgesPage } from '../features/badges/BadgesPage';
+import { ChallengesPage } from '../features/challenges/ChallengesPage';
+import { CoinSettingsPage } from '../features/coins/CoinSettingsPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { DepartmentsPage } from '../features/departments/DepartmentsPage';
 import { EmployeesPage } from '../features/employees/EmployeesPage';
+import { KudosPage } from '../features/kudos/KudosPage';
+import { SupportPage } from '../features/support/SupportPage';
 import { setSignedOutHandler } from '../lib/apiClient';
 import { AppProviders } from './AppProviders';
 import { AppShell } from './AppShell';
@@ -14,6 +20,12 @@ const pages: Record<Route, ComponentType> = {
   dashboard: DashboardPage,
   employees: EmployeesPage,
   departments: DepartmentsPage,
+  challenges: ChallengesPage,
+  badges: BadgesPage,
+  kudos: KudosPage,
+  coins: CoinSettingsPage,
+  support: SupportPage,
+  audit: AuditPage,
 };
 
 export function App() {

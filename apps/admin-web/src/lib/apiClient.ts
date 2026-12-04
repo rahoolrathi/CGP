@@ -10,7 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 let onSignedOut = () => {};
 let refreshing: Promise<boolean> | null = null;
@@ -79,8 +79,12 @@ export async function apiDelete(path: string) {
 }
 
 /** For endpoints that answer 204 No Content. */
-export async function apiPost(path: string) {
-  await request('POST', path);
+export async function apiPost(path: string, body?: unknown) {
+  await request('POST', path, body === undefined ? undefined : JSON.stringify(body));
+}
+
+export async function apiPut(path: string, body: unknown) {
+  await request('PUT', path, JSON.stringify(body));
 }
 
 export async function apiUpload<T>(path: string, schema: z.ZodType<T>, file: File) {
