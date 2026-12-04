@@ -12,6 +12,7 @@ public sealed partial class AuthService(
     IAuthRepository auth,
     ITokenService tokens,
     IEmailSender email,
+    IBreachedPasswordChecker breached,
     TimeProvider clock,
     ILogger<AuthService> logger) : IAuthService
 {
@@ -124,7 +125,7 @@ public sealed partial class AuthService(
         CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
-        RequireStrongPassword(request.Password);
+        await RequireStrongPasswordAsync(request.Password, cancellationToken);
         var ticket = await UseTicketAsync(request.Ticket, CodePurpose.SignUp, now, cancellationToken);
         if (await auth.AccountExistsAsync(ticket.EmployeeId, cancellationToken))
         {
@@ -141,7 +142,7 @@ public sealed partial class AuthService(
     public async Task ResetPasswordAsync(TicketPasswordRequest request, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
-        RequireStrongPassword(request.Password);
+        await RequireStrongPasswordAsync(request.Password, cancellationToken);
         var ticket = await UseTicketAsync(request.Ticket, CodePurpose.Reset, now, cancellationToken);
         var account = await auth.FindAccountAsync(ticket.EmployeeId, cancellationToken) ?? throw Expired;
 
@@ -163,7 +164,7 @@ public sealed partial class AuthService(
             throw Invalid;
         }
 
-        RequireStrongPassword(request.Next);
+        await RequireStrongPasswordAsync(request.Next, cancellationToken);
         account.ChangePassword(PasswordHasher.Hash(request.Next), now);
         await auth.SaveChangesAsync(cancellationToken);
         await auth.RevokeDevicesAsync(account.Id, deviceId, now, cancellationToken);
@@ -269,11 +270,16 @@ public sealed partial class AuthService(
         }
     }
 
-    private static void RequireStrongPassword(string password)
+    private async Task RequireStrongPasswordAsync(string password, CancellationToken cancellationToken)
     {
         if (!PasswordRules.IsAcceptable(password))
         {
             throw AppException.BadRequest(AppConstants.ErrorCodes.WeakPassword);
+        }
+
+        if (await breached.IsBreachedAsync(password, cancellationToken))
+        {
+            throw AppException.BadRequest(AppConstants.ErrorCodes.BreachedPassword);
         }
     }
 

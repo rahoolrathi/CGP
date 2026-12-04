@@ -362,7 +362,8 @@
       "closed": "This challenge has already finished.",
       "alreadyStarted": "The start date and entry coins can't change after the challenge starts.",
       "hasParticipants": "People have joined, so it can't be deleted. End it instead.",
-      "invalidChallenge": "Check the dates, targets, rewards and rules."
+      "invalidChallenge": "Check the dates, targets, rewards and rules.",
+      "breached_password": "This password has appeared in a data breach. Choose a different one."
     }
   },
   "identity": {

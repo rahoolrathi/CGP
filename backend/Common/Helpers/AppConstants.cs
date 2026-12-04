@@ -46,6 +46,7 @@ public static class AppConstants
         public const string WrongCode = "wrongCode";
         public const string CodeExpired = "code_expired";
         public const string WeakPassword = "weak_password";
+        public const string BreachedPassword = "breached_password";
         public const string DeviceNotFound = "device_not_found";
 
         // Codes the mobile app reads, so they keep its camelCase spelling.

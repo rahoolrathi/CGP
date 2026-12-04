@@ -25,6 +25,12 @@ internal static class AuthExtensions
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<MakeAdminCommand>();
         services.AddSingleton<IEmailSender, LogEmailSender>();
+        services.AddHttpClient<IBreachedPasswordChecker, PwnedPasswordsChecker>(http =>
+        {
+            http.BaseAddress = new Uri(configuration["PwnedPasswords:BaseUrl"] ?? "https://api.pwnedpasswords.com/");
+            http.Timeout = TimeSpan.FromSeconds(3);
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("CgbSteps-Api");
+        }).RemoveAllLoggers();
 
         services.AddAuthentication().AddJwtBearer(options =>
         {
