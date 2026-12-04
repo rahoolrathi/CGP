@@ -27,7 +27,8 @@
       "system": "System",
       "light": "Light",
       "dark": "Dark"
-    }
+    },
+    "general": "General"
   },
   "tabs": {
     "home": "Home",

@@ -1,179 +1,376 @@
+import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { supportedLanguages } from '@cgb/i18n';
-import { radius, spacing, typography } from '@cgb/ui-tokens';
-import { useEffect, useState } from 'react';
+import { router } from 'expo-router';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Animated,
-  I18nManager,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type LayoutChangeEvent,
-} from 'react-native';
+import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ScreenHeader } from '../../shared/navigation/ScreenHeader';
+import { appInfo } from '../../shared/appInfo';
 import { changeLanguage, currentLanguage } from '../../shared/i18n';
+import { ScreenHeader } from '../../shared/navigation/ScreenHeader';
 import { themePreferences, useTheme } from '../../shared/theme/ThemeProvider';
-import { Icon, type IconName } from '../../shared/ui/Icon';
+import { Icon } from '../../shared/ui/Icon';
+import { PressableScale } from '../../shared/ui/PressableScale';
+import { Toast, useToast } from '../../shared/ui/Toast';
 import { useReduceMotion } from '../../shared/useReduceMotion';
-import { Section } from '../profile/ui/controls';
+import { profileActions, useProfileState } from '../profile/data/profileStore';
+import { Row, Toggle } from '../profile/ui/controls';
 
-const THEME_ICON: Record<(typeof themePreferences)[number], IconName> = {
-  system: 'settings',
-  light: 'sun',
-  dark: 'moon',
-};
+type ThemePref = (typeof themePreferences)[number];
+
+/** Colours of the little app drawn inside each theme tile. */
+const PREVIEW = {
+  light: { bg: palette.neutral50, tile: palette.neutral0, line: palette.neutral300 },
+  dark: { bg: '#1F1B1A', tile: palette.neutral800, line: palette.neutral700 },
+} as const;
+
+const LANGUAGE_GLYPH: Record<string, string> = { en: 'Aa', ar: 'ع' };
 
 export function SettingsScreen() {
   const { t } = useTranslation();
-  const { preference, setPreference } = useTheme();
+  const { colors, preference, setPreference } = useTheme();
   const insets = useSafeAreaInsets();
-  const { colors } = useTheme();
+  const toast = useToast();
+  const { profile } = useProfileState();
+  const language = currentLanguage();
+
+  useEffect(() => {
+    if (!profile) void profileActions.load();
+  }, [profile]);
+
+  const hidden = profile?.settings.hideSteps ?? false;
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScreenHeader title={t('settings.title')} />
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
         overScrollMode="never"
         bounces={false}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
       >
-        <Section title={t('common.language')}>
-          <Segmented
-            label={t('common.language')}
-            selected={currentLanguage()}
-            onSelect={(language) => void changeLanguage(language)}
-            options={supportedLanguages.map((value) => ({
-              value,
-              label: t(`settings.languages.${value}`),
-              icon: 'globe' as const,
-            }))}
-          />
-        </Section>
-        <Section title={t('common.theme')}>
-          <Segmented
-            label={t('common.theme')}
-            selected={preference}
-            onSelect={setPreference}
-            options={themePreferences.map((value) => ({
-              value,
-              label: t(`settings.themes.${value}`),
-              icon: THEME_ICON[value],
-            }))}
-          />
-        </Section>
+        <Group title={t('common.theme')}>
+          <View
+            style={[styles.card, styles.themeRow]}
+            accessibilityRole="radiogroup"
+            accessibilityLabel={t('common.theme')}
+          >
+            {themePreferences.map((value) => (
+              <ThemeTile
+                key={value}
+                value={value}
+                label={t(`settings.themes.${value}`)}
+                selected={preference === value}
+                onPress={() => setPreference(value)}
+              />
+            ))}
+          </View>
+        </Group>
+
+        <Group title={t('common.language')}>
+          <View
+            style={styles.card}
+            accessibilityRole="radiogroup"
+            accessibilityLabel={t('common.language')}
+          >
+            {supportedLanguages.map((value, i) => {
+              const on = value === language;
+              return (
+                <PressableScale
+                  key={value}
+                  onPress={() => void changeLanguage(value)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: on }}
+                  accessibilityLabel={t(`settings.languages.${value}`)}
+                  style={[
+                    styles.langRow,
+                    i > 0 && {
+                      borderTopWidth: StyleSheet.hairlineWidth,
+                      borderColor: colors.border,
+                    },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.glyph,
+                      { backgroundColor: on ? colors.primary : colors.primaryMuted },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.glyphText,
+                        value === 'ar' && styles.glyphArabic,
+                        { color: on ? colors.onPrimary : colors.primary },
+                      ]}
+                    >
+                      {LANGUAGE_GLYPH[value] ?? value.toUpperCase()}
+                    </Text>
+                  </View>
+                  <Text style={[styles.langLabel, { color: colors.textPrimary }]}>
+                    {t(`settings.languages.${value}`)}
+                  </Text>
+                  <Radio on={on} />
+                </PressableScale>
+              );
+            })}
+          </View>
+        </Group>
+
+        <Group title={t('settings.general')}>
+          <View style={[styles.card, styles.generalCard]}>
+            <Row
+              icon={hidden ? 'eyeOff' : 'eye'}
+              label={t('profile.hideSteps')}
+              end={
+                <Toggle
+                  value={hidden}
+                  label={t('profile.hideSteps')}
+                  onChange={(value) => {
+                    void profileActions.setSetting('hideSteps', value);
+                    toast.show(t(value ? 'profile.hiddenOn' : 'profile.hiddenOff'));
+                  }}
+                />
+              }
+            />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
+            <Row
+              icon="bell"
+              label={t('notifications.settings')}
+              onPress={() => router.push('/notifications?prefs=1')}
+            />
+          </View>
+        </Group>
+
+        <Text style={[styles.version, { color: colors.textSecondary }]}>
+          {`CGB Steps · v${appInfo.version} (${appInfo.build})`}
+        </Text>
       </ScrollView>
+      <Toast
+        message={toast.message}
+        id={toast.id}
+        bottom={insets.bottom + 24}
+        onHide={toast.hide}
+      />
     </View>
   );
 }
 
-/** Segmented control with a thumb that slides to the chosen option. */
-function Segmented<T extends string>({
-  label,
-  options,
-  selected,
-  onSelect,
-}: {
-  label: string;
-  options: { value: T; label: string; icon: IconName }[];
-  selected: T;
-  onSelect: (value: T) => void;
-}) {
-  const { colors, scheme } = useTheme();
-  const reduceMotion = useReduceMotion();
-  const [width, setWidth] = useState(0);
-  const index = Math.max(
-    options.findIndex((o) => o.value === selected),
-    0,
+/** Small heading above a card, like grouped settings on iOS. */
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.group}>
+      <Text style={[styles.groupTitle, { color: colors.textSecondary }]} accessibilityRole="header">
+        {title}
+      </Text>
+      <GroupCard>{children}</GroupCard>
+    </View>
   );
-  const [slide] = useState(() => new Animated.Value(index));
+}
+
+function GroupCard({ children }: { children: ReactNode }) {
+  const { colors, scheme } = useTheme();
+  return (
+    <View
+      style={[
+        styles.cardFrame,
+        {
+          backgroundColor: colors.surface,
+          boxShadow: scheme === 'dark' ? undefined : '0 4px 14px rgba(94, 14, 38, 0.05)',
+          borderWidth: scheme === 'dark' ? StyleSheet.hairlineWidth : 0,
+          borderColor: colors.border,
+        },
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
+/** Round check that pops in when chosen. */
+function Radio({ on, size = 24 }: { on: boolean; size?: number }) {
+  const { colors } = useTheme();
+  const reduceMotion = useReduceMotion();
+  const [pop] = useState(() => new Animated.Value(on ? 1 : 0));
 
   useEffect(() => {
-    if (reduceMotion) slide.setValue(index);
-    else Animated.spring(slide, { toValue: index, useNativeDriver: true, speed: 18 }).start();
-  }, [index, slide, reduceMotion]);
-
-  const segment = width > 0 ? (width - PAD * 2) / options.length : 0;
-  const dir = I18nManager.isRTL ? -1 : 1;
-  const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
+    if (reduceMotion) pop.setValue(on ? 1 : 0);
+    else
+      Animated.spring(pop, {
+        toValue: on ? 1 : 0,
+        useNativeDriver: true,
+        speed: 22,
+        bounciness: 12,
+      }).start();
+  }, [on, pop, reduceMotion]);
 
   return (
     <View
-      onLayout={onLayout}
-      style={[styles.track, { backgroundColor: colors.surfaceMuted }]}
-      accessibilityRole="radiogroup"
-      accessibilityLabel={label}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        borderWidth: 2,
+        borderColor: on ? colors.primary : colors.border,
+        backgroundColor: on ? colors.primary : 'transparent',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
     >
-      {segment > 0 ? (
-        <Animated.View
-          style={[
-            styles.thumb,
-            {
-              width: segment,
-              backgroundColor: scheme === 'dark' ? colors.primary : colors.surface,
-              transform: [
-                {
-                  translateX: slide.interpolate({
-                    inputRange: [0, Math.max(options.length - 1, 1)],
-                    outputRange: [0, dir * segment * Math.max(options.length - 1, 1)],
-                  }),
-                },
-              ],
-            },
-          ]}
-        />
-      ) : null}
-      {options.map((option) => {
-        const on = option.value === selected;
-        const ink = on
-          ? scheme === 'dark'
-            ? colors.onPrimary
-            : colors.primary
-          : colors.textSecondary;
-        return (
-          <Pressable
-            key={option.value}
-            onPress={() => onSelect(option.value)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: on }}
-            accessibilityLabel={option.label}
-            style={styles.option}
-          >
-            <Icon name={option.icon} color={ink} size={17} strokeWidth={2.3} />
-            <Text style={[styles.optionText, { color: ink }]} numberOfLines={1}>
-              {option.label}
-            </Text>
-          </Pressable>
-        );
-      })}
+      <Animated.View style={{ transform: [{ scale: pop }] }}>
+        <Icon name="tick" color={colors.onPrimary} size={size * 0.6} strokeWidth={3.4} />
+      </Animated.View>
     </View>
   );
 }
 
-const PAD = 4;
+/** A theme choice drawn as a tiny copy of the app, split in two for System. */
+function ThemeTile({
+  value,
+  label,
+  selected,
+  onPress,
+}: {
+  value: ThemePref;
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  const { colors } = useTheme();
+  const left = value === 'dark' ? PREVIEW.dark : PREVIEW.light;
+  const right = value === 'light' ? PREVIEW.light : PREVIEW.dark;
+
+  return (
+    <PressableScale
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      accessibilityLabel={label}
+      style={[styles.tile, { borderColor: selected ? colors.primary : colors.surfaceMuted }]}
+    >
+      <View style={[styles.preview, { backgroundColor: left.bg }]}>
+        <View style={[styles.previewHalf, { backgroundColor: right.bg }]} />
+        <View style={styles.previewHero} />
+        <View style={[styles.previewRing, { borderColor: left.line }]}>
+          <View style={styles.previewArc} />
+        </View>
+        <View style={styles.previewTiles}>
+          <View style={[styles.previewTile, { backgroundColor: left.tile }]} />
+          <View style={[styles.previewTile, { backgroundColor: right.tile }]} />
+        </View>
+        <View style={[styles.previewLine, { width: '46%', backgroundColor: left.line }]} />
+        <View
+          style={[
+            styles.previewLine,
+            styles.previewLine2,
+            { width: '30%', backgroundColor: left.line },
+          ]}
+        />
+      </View>
+      <View style={styles.tileFoot}>
+        <Radio on={selected} size={18} />
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          style={[
+            styles.tileLabel,
+            { color: selected ? colors.textPrimary : colors.textSecondary },
+          ]}
+        >
+          {label}
+        </Text>
+      </View>
+    </PressableScale>
+  );
+}
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: spacing.lg, gap: spacing.md },
-  track: { flexDirection: 'row', borderRadius: radius.pill, padding: PAD },
-  thumb: {
-    position: 'absolute',
-    top: PAD,
-    bottom: PAD,
-    start: PAD,
-    borderRadius: radius.pill,
-    boxShadow: '0 2px 8px rgba(0,0,0,0.10)',
+  content: { padding: spacing.lg, gap: spacing.xl },
+  group: { gap: 10 },
+  groupTitle: {
+    marginHorizontal: 4,
+    fontSize: 13,
+    fontWeight: typography.weight.bold,
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
   },
-  option: {
+  cardFrame: { borderRadius: radius.xl, overflow: 'hidden' },
+  card: {},
+  themeRow: { flexDirection: 'row', gap: 10, padding: 14 },
+  tile: {
     flex: 1,
-    height: 48,
+    borderWidth: 2,
+    borderRadius: 18,
+    padding: 7,
+    gap: 9,
+    alignItems: 'center',
+  },
+  // The preview is a picture, so it keeps its layout in Arabic too.
+  preview: {
+    width: '100%',
+    height: 104,
+    borderRadius: 12,
+    overflow: 'hidden',
+    direction: 'ltr',
+  },
+  previewHalf: { position: 'absolute', top: 0, bottom: 0, left: '50%', right: 0 },
+  previewHero: {
+    position: 'absolute',
+    left: 8,
+    right: 8,
+    top: 8,
+    height: 30,
+    borderRadius: 8,
+    backgroundColor: palette.maroon500,
+  },
+  previewRing: {
+    position: 'absolute',
+    top: 26,
+    left: '50%',
+    marginLeft: -13,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 4,
+  },
+  previewArc: {
+    position: 'absolute',
+    top: -4,
+    left: -4,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 4,
+    borderColor: 'transparent',
+    borderTopColor: palette.gold500,
+    borderRightColor: palette.gold500,
+  },
+  previewTiles: { position: 'absolute', left: 8, right: 8, top: 60, flexDirection: 'row', gap: 5 },
+  previewTile: { flex: 1, height: 16, borderRadius: 5 },
+  previewLine: { position: 'absolute', left: 8, top: 84, height: 6, borderRadius: 3 },
+  previewLine2: { top: 94, height: 5, opacity: 0.6 },
+  tileFoot: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' },
+  tileLabel: { flexShrink: 1, fontSize: 13, fontWeight: typography.weight.bold },
+  langRow: {
+    minHeight: 64,
+    paddingHorizontal: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
+    gap: 14,
   },
-  optionText: { fontSize: 14, fontWeight: typography.weight.bold },
+  glyph: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  glyphText: { fontSize: 15, fontWeight: typography.weight.bold },
+  glyphArabic: { fontSize: 20, lineHeight: 28 },
+  langLabel: { flex: 1, fontSize: 16, fontWeight: typography.weight.bold },
+  generalCard: { paddingHorizontal: spacing.lg, paddingVertical: 4 },
+  divider: { height: StyleSheet.hairlineWidth },
+  version: { alignSelf: 'center', fontSize: 12, fontWeight: typography.weight.semibold },
 });

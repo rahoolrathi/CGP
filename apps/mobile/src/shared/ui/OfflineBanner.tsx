@@ -1,7 +1,9 @@
 import { palette, radius, typography } from '@cgb/ui-tokens';
+import { usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Animated, StyleSheet, Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabBarClearance } from '../navigation/TabBar';
 import { useOnline } from '../network/connectivity';
 import { useTheme } from '../theme/ThemeProvider';
@@ -10,16 +12,22 @@ import { Icon } from './Icon';
 
 const BACK_ONLINE_MS = 2200;
 
+/** Screens that show the tab bar; elsewhere the pill sits near the bottom edge. */
+const TAB_PATHS = new Set(['/', '/rankings', '/kudos', '/challenges', '/history']);
+
 type Shown = 'offline' | 'back' | null;
 
 /**
- * App-wide connection pill floating just above the tab bar, clear of screen titles. Slides in when the connection drops, stays
+ * App-wide connection pill near the bottom (above the tab bar where there is one), clear of
+ * screen titles. Slides in when the connection drops, stays
  * while offline, turns green with "Back online" when it returns, then slides away.
  */
 export function OfflineBanner() {
   const { t } = useTranslation();
   const { colors, scheme } = useTheme();
   const clearance = useTabBarClearance();
+  const insets = useSafeAreaInsets();
+  const onTab = TAB_PATHS.has(usePathname());
   const reduceMotion = useReduceMotion();
   const online = useOnline();
   const [shown, setShown] = useState<Shown>(online ? null : 'offline');
@@ -64,7 +72,8 @@ export function OfflineBanner() {
       style={[
         styles.pill,
         {
-          bottom: clearance,
+          // Off the tab screens, stay above the toasts that sit near the bottom edge.
+          bottom: onTab ? clearance : insets.bottom + 84,
           backgroundColor: bg,
           borderColor: offline && scheme === 'dark' ? colors.border : 'transparent',
           opacity: slide,

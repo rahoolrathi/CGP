@@ -1,6 +1,14 @@
 import { minTouchTarget, radius, spacing, typography } from '@cgb/ui-tokens';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import {
+  Animated,
+  I18nManager,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type ViewStyle,
+} from 'react-native';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { Icon, type IconName } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
@@ -89,7 +97,12 @@ export function Toggle({
           styles.knob,
           {
             transform: [
-              { translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, 20] }) },
+              {
+                translateX: x.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0, I18nManager.isRTL ? -20 : 20],
+                }),
+              },
             ],
           },
         ]}

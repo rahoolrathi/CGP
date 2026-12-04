@@ -1,5 +1,5 @@
 import { minTouchTarget, palette, radius, spacing, typography } from '@cgb/ui-tokens';
-import { router, type Href } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -92,7 +92,9 @@ export function NotificationsScreen() {
   const dark = scheme === 'dark';
   const insets = useSafeAreaInsets();
   const { items, status, filter, prefs } = useNotificationsState();
-  const [prefsOpen, setPrefsOpen] = useState(false);
+  // Settings opens this screen with ?prefs=1 to go straight to notification settings.
+  const params = useLocalSearchParams<{ prefs?: string }>();
+  const [prefsOpen, setPrefsOpen] = useState(params.prefs === '1');
   const [notice, setNotice] = useState<UndoNotice | null>(null);
   const show = useCallback((text: string, undo?: () => void) => {
     setNotice({ text, undo, key: Date.now() });
@@ -190,6 +192,10 @@ export function NotificationsScreen() {
       setNotice(null);
     });
   };
+
+  useEffect(() => {
+    if (prefsOpen && !prefs) void notificationsActions.loadPrefs();
+  }, [prefsOpen, prefs]);
 
   const openPrefs = () => {
     setPrefsOpen(true);
