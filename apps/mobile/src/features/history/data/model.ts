@@ -38,25 +38,6 @@ export interface StreakSummary {
   milestones: StreakMilestone[];
 }
 
-export const badgeIcons = ['footprints', 'star', 'flame', 'route', 'trophy'] as const;
-export type BadgeIcon = (typeof badgeIcons)[number];
-
-export const badgeTiers = ['bronze', 'gold', 'maroon'] as const;
-export type BadgeTier = (typeof badgeTiers)[number];
-
-export interface Badge {
-  /** Stable key; the name and description come from i18n `history.badges.items.<id>`. */
-  id: string;
-  icon: BadgeIcon;
-  tier: BadgeTier;
-  /** Set once unlocked (Qatar date). */
-  earnedOn: string | null;
-  progress: number;
-  target: number;
-  /** i18n key under `history.units` for the progress numbers. */
-  unit: 'days' | 'steps' | 'km';
-}
-
 export interface HistorySummary {
   /** Today in Qatar, `yyyy-MM-dd`. */
   today: string;
@@ -65,7 +46,6 @@ export interface HistorySummary {
   goals: MetricGoals;
   coinBalance: number;
   streak: StreakSummary;
-  badges: Badge[];
 }
 
 export interface CollectResult {

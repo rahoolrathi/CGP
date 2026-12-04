@@ -5,7 +5,7 @@ import type { CollectResult, HistoryDay, HistorySummary } from './model';
  * `FakeHistoryRepository` implements it in memory today; `HttpHistoryRepository` calls the API.
  */
 export interface HistoryRepository {
-  /** Streak, milestones, badges, goals and coin balance. */
+  /** Streak, milestones, goals and coin balance. */
   getSummary(): Promise<HistorySummary>;
   /** Every day with data from `from` to `to` (inclusive, `yyyy-MM-dd`), oldest first. */
   listDays(from: string, to: string): Promise<HistoryDay[]>;

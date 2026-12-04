@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ApiError, apiRequest } from '../../../shared/api';
 import type { HistoryRepository } from './HistoryRepository';
-import { badgeIcons, badgeTiers, HistoryError, historyErrorCodes } from './model';
+import { HistoryError, historyErrorCodes } from './model';
 
 /*
  * Planned API contract (all under /api/v1, JSON, RFC 7807 errors with a `code`).
@@ -37,16 +37,6 @@ const streakSchema = z.object({
   ),
 });
 
-const badgeSchema = z.object({
-  id: z.string().regex(/^[A-Za-z0-9]{1,40}$/),
-  icon: z.enum(badgeIcons),
-  tier: z.enum(badgeTiers),
-  earnedOn: isoDay.nullable(),
-  progress: z.number().nonnegative(),
-  target: z.number().positive(),
-  unit: z.enum(['days', 'steps', 'km']),
-});
-
 const summarySchema = z.object({
   today: isoDay,
   firstDay: isoDay,
@@ -58,7 +48,6 @@ const summarySchema = z.object({
   }),
   coinBalance: z.number().int().nonnegative(),
   streak: streakSchema,
-  badges: z.array(badgeSchema),
 });
 
 const collectSchema = z.object({

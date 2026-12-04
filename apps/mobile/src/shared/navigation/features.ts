@@ -1,8 +1,7 @@
 import type { IconName } from '../ui/Icon';
 
 /**
- * Every feature the app shell links to. Features not built yet open a "coming soon" screen,
- * so the navigation is complete today and each increment only swaps in the real screen.
+ * Every feature the app shell links to, with its menu icon.
  */
 export const features = [
   'profile',
@@ -29,7 +28,3 @@ export const featureIcons: Record<FeatureId, IconName> = {
   help: 'help',
   about: 'info',
 };
-
-export function isFeatureId(value: unknown): value is FeatureId {
-  return typeof value === 'string' && (features as readonly string[]).includes(value);
-}

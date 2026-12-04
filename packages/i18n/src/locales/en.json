@@ -14,7 +14,8 @@
     "back": "Back",
     "close": "Close",
     "cancel": "Cancel",
-    "done": "Done"
+    "done": "Done",
+    "undo": "Undo"
   },
   "settings": {
     "title": "Settings",
@@ -219,8 +220,7 @@
     "about": "About CGB Steps"
   },
   "comingSoon": {
-    "badge": "Coming soon",
-    "body": "We're building this feature. It will arrive in a future update."
+    "badge": "Coming soon"
   },
   "drawer": {
     "open": "Open menu",
@@ -577,48 +577,9 @@
     },
     "badges": {
       "title": "Badges",
-      "count": "{{count}} of {{total}} unlocked",
-      "next": "Next badge",
-      "nextA11y": "Next badge: {{name}}, {{percent}}% done",
-      "toGo": "{{amount}} {{unit}} to go",
-      "done": "done",
-      "unlocked": "unlocked",
-      "locked": "locked",
-      "unlockedOn": "Unlocked {{date}}",
-      "progress": "{{progress}} of {{target}} {{unit}}",
-      "items": {
-        "firstSteps": {
-          "name": "First steps",
-          "description": "Synced your first day of steps."
-        },
-        "tenK": {
-          "name": "10K Club",
-          "description": "Walked 10,000 steps in a single day."
-        },
-        "weekWarrior": {
-          "name": "Week warrior",
-          "description": "Reached your daily goal 7 days in a row."
-        },
-        "marathonWeek": {
-          "name": "Marathon week",
-          "description": "Covered 42 km in one week."
-        },
-        "monthMaster": {
-          "name": "Month master",
-          "description": "Reach your daily goal 30 days in a row."
-        },
-        "million": {
-          "name": "Million steps",
-          "description": "Walk 1,000,000 steps in total."
-        }
-      }
-    },
-    "units": {
-      "days": "days",
-      "days_one": "day",
-      "steps": "steps",
-      "steps_one": "step",
-      "km": "km"
+      "count": "{{countText}} of {{totalText}} unlocked",
+      "next": "Next up",
+      "seeAll": "See all"
     },
     "day": {
       "ofGoal": "of {{goal}} steps",
@@ -630,9 +591,7 @@
     },
     "sheet": {
       "done": "Done",
-      "gotIt": "Got it",
-      "nice": "Nice!",
-      "keepGoing": "Keep going"
+      "gotIt": "Got it"
     },
     "errors": {
       "notReady": "This reward isn't unlocked yet.",
@@ -1334,7 +1293,6 @@
     "added": "+{{ml}} ml",
     "removed": "Removed {{ml}} ml",
     "remove": "Remove {{ml}} ml",
-    "undo": "Undo",
     "today": "Today",
     "empty": "Nothing yet",
     "week": "This week",
@@ -1351,5 +1309,230 @@
     "suggested": "Suggested {{ml}} ml",
     "suggestedFor": "Suggested {{ml}} ml · {{kg}} kg",
     "a11y": "{{ml}} of {{goal}} millilitres, {{percent}} percent"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Mark all as read",
+    "allRead": "All marked as read",
+    "settings": "Notification settings",
+    "unread": "Unread",
+    "unreadCount_one": "{{count}} unread",
+    "unreadCount_other": "{{count}} unread",
+    "remove": "Remove",
+    "removed": "Removed",
+    "thankBack": "Thank back",
+    "empty": "All caught up",
+    "loadError": "Couldn't load notifications.",
+    "saveError": "Couldn't save. Try again.",
+    "filters": {
+      "all": "All",
+      "kudos": "Kudos",
+      "badges": "Badges",
+      "challenges": "Challenges",
+      "reminders": "Reminders"
+    },
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "earlier": "Earlier"
+    },
+    "prefsTitle": "Notify me about",
+    "prefs": {
+      "kudos": "Kudos and reactions",
+      "badges": "Badges unlocked",
+      "challenges": "Challenges and rankings",
+      "goal": "Daily goal nudge",
+      "water": "Water reminders",
+      "news": "Announcements",
+      "quietHours": "Quiet hours"
+    },
+    "prefHints": {
+      "goal": "18:00 if under 70%",
+      "water": "Every 2 hours",
+      "quietHours": "22:00–07:00"
+    },
+    "types": {
+      "kudos": {
+        "title": "{{name}} sent you kudos"
+      },
+      "kudosReaction": {
+        "title": "{{name}} reacted to your kudos"
+      },
+      "badge": {
+        "title": "Badge unlocked: {{badge}}"
+      },
+      "challengeRank": {
+        "title": "{{department}} moved to #{{rank}}"
+      },
+      "challengeNew": {
+        "title": "New challenge: {{challenge}}"
+      },
+      "rankUp": {
+        "title": "You climbed to #{{rank}}",
+        "body": "Up {{places}} places this week"
+      },
+      "water": {
+        "title": "Time for water",
+        "body": "{{ml}} of {{goal}} ml"
+      },
+      "streak": {
+        "title": "{{days}}-day streak",
+        "body": "{{steps}} steps to keep it"
+      }
+    }
+  },
+  "help": {
+    "title": "Help",
+    "search": "Search help",
+    "clear": "Clear search",
+    "healthConnect": "Health Connect",
+    "sync": "Sync",
+    "syncNow": "Sync now",
+    "fix": "Fix",
+    "status": {
+      "checking": "Checking…",
+      "connected": "Connected",
+      "syncing": "Syncing…",
+      "offline": "Offline",
+      "notConnected": "Not connected",
+      "notInstalled": "Not installed"
+    },
+    "topics": {
+      "sync": "Steps not syncing",
+      "healthConnect": "Health Connect",
+      "coins": "Coins",
+      "badges": "Badges",
+      "privacy": "Privacy",
+      "account": "Account"
+    },
+    "common": "Common questions",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "showAll": "Show all",
+    "noResults": "No answers found",
+    "helpful": "Helpful",
+    "notHelpful": "Not helpful",
+    "links": {
+      "healthConnect": "Open Health Connect",
+      "badges": "View badges",
+      "privacy": "Privacy settings"
+    },
+    "faq": {
+      "notUpdating": {
+        "q": "My steps are not updating",
+        "a": "Check that CGB Steps can read Steps in Health Connect, then tap Sync. Steps sync when you open the app."
+      },
+      "fewerThanWatch": {
+        "q": "Today shows fewer steps than my watch",
+        "a": "We count what your watch app writes to Health Connect. Some watches sync only every few hours."
+      },
+      "whatWeRead": {
+        "q": "Which data does CGB Steps read?",
+        "a": "Daily totals of steps, distance, active minutes and calories. Never location, heart rate or sleep."
+      },
+      "flagged": {
+        "q": "Why was a day flagged for review?",
+        "a": "Manual entries and unusual totals are checked by an admin before they count in rankings."
+      },
+      "coinsFor": {
+        "q": "What are coins for?",
+        "a": "Coins unlock ring styles, profile frames, sticker packs and themes."
+      },
+      "coinsCap": {
+        "q": "Is there a daily limit?",
+        "a": "Yes. Steps earn up to a daily cap set by the admin. Badges and kudos add on top."
+      },
+      "unlockBadge": {
+        "q": "How do I unlock a badge?",
+        "a": "Each badge shows its target and your progress. It unlocks on your next sync after you reach it."
+      },
+      "whoSees": {
+        "q": "Who can see my steps?",
+        "a": "Colleagues see your daily total in rankings. Turn on Hide my steps in Profile to keep it private."
+      },
+      "forgotPassword": {
+        "q": "I forgot my password",
+        "a": "On the sign-in screen, tap Forgot password. We send a code to your work email."
+      },
+      "department": {
+        "q": "I moved to another department",
+        "a": "HR updates the roster. The app follows within a day."
+      }
+    },
+    "stuck": "Still stuck?",
+    "email": "Email us",
+    "report": "Report a problem",
+    "categories": {
+      "steps": "Steps",
+      "signIn": "Sign in",
+      "kudos": "Kudos",
+      "coins": "Coins",
+      "other": "Other"
+    },
+    "whatHappened": "What happened?",
+    "attachDevice": "Attach app and device version",
+    "send": "Send",
+    "sent": "Report sent",
+    "ticket": "Ticket {{ticket}}",
+    "tooMany": "Too many reports today. Try tomorrow."
+  },
+  "about": {
+    "versionA11y": "Version {{version}}, build {{build}}",
+    "rows": {
+      "whatsNew": "What's new",
+      "privacy": "Privacy notice",
+      "terms": "Terms of use",
+      "licences": "Open-source licences",
+      "feedback": "Help and feedback"
+    },
+    "madeIn": "Made in Doha for CGB colleagues",
+    "rights": "© {{year}} CGB · Internal use only",
+    "updated": "Updated {{date}}",
+    "releases": {
+      "water": "Water tracking with reminders",
+      "profile": "New profile and health details",
+      "badges": "Badges with four medal families",
+      "help": "Notifications, Help and About",
+      "kudos": "Kudos wall with reactions",
+      "challenges": "Department challenges",
+      "arabic": "Arabic with right-to-left layout",
+      "dark": "Dark theme"
+    },
+    "privacy": {
+      "collect": {
+        "title": "What we collect",
+        "body": "Your roster details (name, Employee ID, department, work email) and daily activity totals from Health Connect."
+      },
+      "why": {
+        "title": "Why",
+        "body": "To show your progress, run rankings and challenges, and award badges and coins."
+      },
+      "choices": {
+        "title": "Your choices",
+        "body": "Hide my steps removes you from public rankings. You can ask HR to delete your account and data."
+      },
+      "law": {
+        "title": "Law",
+        "body": "We follow Qatar Law No. 13 of 2016 on personal data privacy."
+      }
+    },
+    "terms": {
+      "who": {
+        "title": "Who can use it",
+        "body": "Current CGB employees on the HR roster."
+      },
+      "fairPlay": {
+        "title": "Fair play",
+        "body": "Only data from Health Connect counts. Unusual totals are reviewed by an admin."
+      },
+      "kudos": {
+        "title": "Kudos",
+        "body": "Be kind. Posts that break the code of conduct are removed."
+      },
+      "coins": {
+        "title": "Coins",
+        "body": "Coins unlock looks and extras in the app."
+      }
+    }
   }
 }

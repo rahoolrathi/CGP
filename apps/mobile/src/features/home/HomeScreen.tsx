@@ -19,7 +19,7 @@ import { StatPill } from './StatPill';
 import { useCountUp } from './useCountUp';
 import { WeekBars, type WeekDay } from './WeekBars';
 import { profileActions, useProfileState } from '../profile/data/profileStore';
-import { WaterCard } from '../water/WaterCard';
+import { WaterTile } from '../water/WaterTile';
 
 const DEFAULT_DAILY_GOAL = 10_000;
 
@@ -224,16 +224,8 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
             label={t('home.metrics.calories')}
             style={cardStyle}
           />
-          <Tile
-            icon="flag"
-            value={format(goal)}
-            unit=""
-            label={t('home.metrics.goal')}
-            style={cardStyle}
-          />
+          <WaterTile style={cardStyle} />
         </View>
-
-        <WaterCard style={cardStyle} />
 
         <View style={[styles.card, cardStyle]}>
           <WeekBars days={week} goal={goal} />

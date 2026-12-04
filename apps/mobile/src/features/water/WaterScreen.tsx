@@ -1,7 +1,7 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenHeader } from '../../shared/navigation/ScreenHeader';
 import { useTheme } from '../../shared/theme/ThemeProvider';
@@ -9,6 +9,7 @@ import { BottomSheet } from '../../shared/ui/BottomSheet';
 import { Confetti } from '../../shared/ui/Confetti';
 import { Icon, type IconName } from '../../shared/ui/Icon';
 import { PressableScale } from '../../shared/ui/PressableScale';
+import { UndoBar, type UndoNotice } from '../../shared/ui/UndoBar';
 import { PrimaryButton } from '../auth/ui/PrimaryButton';
 import { suggestedWaterMl } from '../profile/data';
 import { profileActions, useProfileState } from '../profile/data/profileStore';
@@ -18,12 +19,6 @@ import { waterActions, useWaterState } from './data/waterStore';
 import { Bottle } from './ui/Bottle';
 
 const iconFor = (ml: number): IconName => (ml <= 150 ? 'cup' : ml <= 300 ? 'glass' : 'bottle');
-
-interface Notice {
-  text: string;
-  undo?: () => void;
-  key: number;
-}
 
 export function WaterScreen() {
   const { t, i18n } = useTranslation();
@@ -35,7 +30,7 @@ export function WaterScreen() {
   const [burst, setBurst] = useState(0);
   const [sheet, setSheet] = useState<'amount' | 'goal' | null>(null);
   const [sheetValue, setSheetValue] = useState(0);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [notice, setNotice] = useState<UndoNotice | null>(null);
 
   useEffect(() => {
     void waterActions.load();
@@ -427,7 +422,13 @@ export function WaterScreen() {
         </View>
       </BottomSheet>
 
-      <UndoBar notice={notice} bottom={insets.bottom + 20} onHide={() => setNotice(null)} />
+      <UndoBar
+        notice={notice}
+        bottom={insets.bottom + 20}
+        onHide={() => setNotice(null)}
+        icon="droplet"
+        iconColor={palette.water400}
+      />
     </View>
   );
 }
@@ -477,59 +478,6 @@ function QuickButton({
         {label}
       </Text>
     </PressableScale>
-  );
-}
-
-/** Dark bar at the bottom with an optional Undo, hidden after 3 seconds. */
-function UndoBar({
-  notice,
-  bottom,
-  onHide,
-}: {
-  notice: Notice | null;
-  bottom: number;
-  onHide: () => void;
-}) {
-  const { t } = useTranslation();
-  const [opacity] = useState(() => new Animated.Value(0));
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    if (!notice) return;
-    Animated.timing(opacity, { toValue: 1, duration: 160, useNativeDriver: true }).start();
-    timer.current = setTimeout(() => {
-      Animated.timing(opacity, { toValue: 0, duration: 200, useNativeDriver: true }).start(
-        ({ finished }) => finished && onHide(),
-      );
-    }, 3000);
-    return () => {
-      if (timer.current) clearTimeout(timer.current);
-    };
-  }, [notice, opacity, onHide]);
-
-  if (!notice) return null;
-  return (
-    <Animated.View
-      accessibilityLiveRegion="polite"
-      style={[
-        styles.undoBar,
-        {
-          bottom,
-          opacity,
-          transform: [
-            { translateY: opacity.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) },
-          ],
-        },
-      ]}
-    >
-      <Icon name="droplet" color={palette.water400} size={18} />
-      <Text style={styles.undoText}>{notice.text}</Text>
-      {notice.undo ? (
-        <PressableScale onPress={notice.undo} accessibilityRole="button" style={styles.undoButton}>
-          <Text style={styles.undoButtonText}>{t('water.undo')}</Text>
-        </PressableScale>
-      ) : null}
-    </Animated.View>
   );
 }
 
@@ -641,32 +589,4 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   suggestText: { fontSize: 13, fontWeight: typography.weight.heavy },
-  undoBar: {
-    position: 'absolute',
-    left: spacing.lg,
-    right: spacing.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingStart: spacing.lg,
-    paddingEnd: spacing.sm,
-    minHeight: 52,
-    borderRadius: radius.md + 4,
-    backgroundColor: palette.neutral900,
-    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.25)',
-  },
-  undoText: {
-    flex: 1,
-    color: palette.neutral0,
-    fontSize: 14,
-    fontWeight: typography.weight.semibold,
-  },
-  undoButton: {
-    height: 40,
-    paddingHorizontal: 14,
-    borderRadius: radius.md,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    justifyContent: 'center',
-  },
-  undoButtonText: { color: palette.gold300, fontSize: 14, fontWeight: typography.weight.heavy },
 });

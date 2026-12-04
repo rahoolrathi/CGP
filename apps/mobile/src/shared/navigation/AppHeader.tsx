@@ -1,6 +1,6 @@
 import { minTouchTarget, radius, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,10 @@ import { BrandMark } from '../ui/BrandMark';
 import { Icon } from '../ui/Icon';
 import { PressableScale } from '../ui/PressableScale';
 import { useDrawer } from './DrawerContext';
+import {
+  notificationsActions,
+  useUnreadCount,
+} from '../../features/notifications/data/notificationsStore';
 
 interface AppHeaderProps {
   /** Screen title. Without one the CGB Steps logo is shown. */
@@ -36,6 +40,11 @@ export function AppHeader({
   const { t } = useTranslation();
   const { colors, scheme } = useTheme();
   const { open } = useDrawer();
+  const unread = useUnreadCount();
+
+  useEffect(() => {
+    void notificationsActions.load();
+  }, []);
   const insets = useSafeAreaInsets();
 
   const buttonBackground = overlay
@@ -83,20 +92,39 @@ export function AppHeader({
 
       {end}
       <PressableScale
-        onPress={() =>
-          router.push({ pathname: '/soon/[feature]', params: { feature: 'notifications' } })
-        }
+        onPress={() => router.push('/notifications')}
         accessibilityRole="button"
-        accessibilityLabel={t('features.notifications')}
+        accessibilityLabel={
+          unread
+            ? `${t('features.notifications')}, ${t('notifications.unreadCount', { count: unread })}`
+            : t('features.notifications')
+        }
         style={[styles.button, { backgroundColor: buttonBackground }]}
       >
         <Icon name="bell" color={iconColor} size={24} />
+        {unread > 0 && (
+          <View
+            style={[
+              styles.unread,
+              { backgroundColor: colors.primary, borderColor: buttonBackground },
+            ]}
+          />
+        )}
       </PressableScale>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  unread: {
+    position: 'absolute',
+    top: 11,
+    end: 12,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    borderWidth: 2,
+  },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -26,7 +26,9 @@ function ThemedStack() {
           <Stack.Screen name="challenges/[id]" />
           <Stack.Screen name="kudos/[id]" />
           <Stack.Screen name="kudos/new" />
-          <Stack.Screen name="soon/[feature]" />
+          <Stack.Screen name="notifications" />
+          <Stack.Screen name="help" />
+          <Stack.Screen name="about" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn && !onboarded}>
           <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />

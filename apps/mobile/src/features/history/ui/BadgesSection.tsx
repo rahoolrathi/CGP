@@ -1,298 +1,375 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
+import { Animated, Easing, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { formatDay } from '../../../shared/dates';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { Icon } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
-import { formatDay } from '../../../shared/dates';
-import type { Badge, BadgeTier } from '../data/model';
-import { ProgressRing } from '../../../shared/ui/ProgressRing';
+import { useReduceMotion } from '../../../shared/useReduceMotion';
+import { badgeShare, badgeTiers, type Badge, type BadgeTier } from '../../badges/data';
+import { badgesActions, useBadgesState } from '../../badges/data/badgesStore';
+import { BadgeReveal } from '../../badges/ui/BadgeReveal';
+import { BadgeSheet } from '../../badges/ui/BadgeSheet';
+import { MedalArt } from '../../badges/ui/MedalArt';
 
-export const medal: Record<BadgeTier, { from: string; to: string; ink: string }> = {
-  bronze: { from: '#E9B98F', to: '#B9784A', ink: '#5A3317' },
-  gold: { from: '#F6E2A6', to: palette.gold500, ink: '#5E4A0C' },
-  maroon: { from: palette.maroon300, to: palette.maroon500, ink: palette.neutral0 },
+/** How many medals the History row shows before "See all". */
+const ROW_LIMIT = 8;
+
+const TIER_DOT: Record<BadgeTier, [string, string]> = {
+  gold: ['#E7C766', '#B08A1A'],
+  silver: ['#D4D7DB', '#8D939A'],
+  bronze: ['#C98A58', '#7E4A24'],
+  special: ['#C2416A', '#5E0E26'],
 };
 
-export const badgeShare = (badge: Badge) => Math.min(badge.progress / badge.target, 1);
-
-/** Earned badges are glossy medals; locked ones show a progress ring and a lock. */
-export function Medal({ badge, size }: { badge: Badge; size: number }) {
-  const { colors, scheme } = useTheme();
-  const tier = medal[badge.tier];
-  const id = `medal-${badge.id}-${size}`;
-  if (badge.earnedOn) {
-    return (
-      <View style={{ width: size, height: size }}>
-        <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-          <Defs>
-            <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor={tier.from} />
-              <Stop offset="1" stopColor={tier.to} />
-            </LinearGradient>
-          </Defs>
-          <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#${id})`} />
-          <Circle
-            cx={size / 2}
-            cy={size / 2}
-            r={size / 2 - 2}
-            fill="none"
-            stroke="rgba(255,255,255,0.45)"
-            strokeWidth={3}
-          />
-        </Svg>
-        <View style={styles.medalCenter}>
-          <Icon name={badge.icon} color={tier.ink} size={size * 0.44} />
-        </View>
-        <View
-          style={[styles.corner, { backgroundColor: colors.success, borderColor: colors.surface }]}
-        >
-          <Icon name="check" color={palette.neutral0} size={11} strokeWidth={3.4} />
-        </View>
-      </View>
-    );
-  }
-  return (
-    <View>
-      <ProgressRing
-        size={size}
-        stroke={4}
-        progress={badgeShare(badge)}
-        track={scheme === 'dark' ? colors.surfaceMuted : palette.neutral100}
-        color={palette.gold500}
-      >
-        <View
-          style={[
-            styles.lockedCore,
-            {
-              width: size - 16,
-              height: size - 16,
-              backgroundColor: scheme === 'dark' ? colors.surfaceMuted : palette.neutral50,
-            },
-          ]}
-        >
-          <Icon name={badge.icon} color={palette.neutral500} size={size * 0.34} />
-        </View>
-      </ProgressRing>
-      <View
-        style={[
-          styles.corner,
-          { backgroundColor: colors.surface, boxShadow: '0 1px 4px rgba(0,0,0,0.15)' },
-        ]}
-      >
-        <Icon name="lock" color={colors.textSecondary} size={11} strokeWidth={2.6} />
-      </View>
-    </View>
-  );
-}
-
-interface BadgesSectionProps {
-  badges: Badge[];
-  onPick: (badge: Badge) => void;
-}
-
-export function BadgesSection({ badges, onPick }: BadgesSectionProps) {
+/**
+ * History's badges card: tier tally, the latest medals (new ones glow and play the
+ * unlock reveal), and the closest locked badge. Reads the same store as the Badges screen.
+ */
+export function BadgesSection({ onMessage }: { onMessage: (text: string) => void }) {
   const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const { colors, scheme } = useTheme();
   const dark = scheme === 'dark';
-  const earned = badges.filter((b) => b.earnedOn).length;
-  const next = badges.filter((b) => !b.earnedOn).sort((a, b) => badgeShare(b) - badgeShare(a))[0];
+  const { badges, status } = useBadgesState();
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [revealId, setRevealId] = useState<string | null>(null);
+
+  useEffect(() => {
+    void badgesActions.load();
+  }, []);
+
+  if (status !== 'ready' || badges.length === 0) return null;
+
+  const earned = badges.filter((b) => b.status !== 'locked');
+  const recent = [...earned]
+    .sort(
+      (a, b) =>
+        Number(b.status === 'new') - Number(a.status === 'new') ||
+        (b.earnedOn ?? '').localeCompare(a.earnedOn ?? ''),
+    )
+    .slice(0, ROW_LIMIT);
+  const next =
+    badges.filter((b) => b.status === 'locked').sort((a, b) => badgeShare(b) - badgeShare(a))[0] ??
+    null;
+
+  const open = (badge: Badge) => {
+    if (badge.status === 'new') {
+      setRevealId(badge.id);
+      void badgesActions.markSeen(badge.id);
+    } else {
+      setOpenId(badge.id);
+    }
+  };
+
+  const share = async (badge: Badge) => {
+    setOpenId(null);
+    setRevealId(null);
+    const ok = await badgesActions.share(badge.id);
+    onMessage(t(ok ? 'badges.shared' : 'badges.shareError'));
+  };
+
+  const name = (b: Badge) => t(`badges.items.${b.id}.name`);
+  const nextPercent = next ? Math.round(badgeShare(next) * 100) : 0;
 
   return (
-    <View style={styles.section}>
-      <View style={styles.headRow}>
-        <Text style={[styles.heading, { color: colors.textPrimary }]} accessibilityRole="header">
-          {t('history.badges.title')}
-        </Text>
-        <View style={[styles.count, { backgroundColor: colors.coinMuted }]}>
-          <Icon
-            name="award"
-            color={dark ? colors.coin : palette.gold700}
-            size={14}
-            strokeWidth={2.4}
-          />
-          <Text style={[styles.countText, { color: dark ? colors.coin : palette.gold700 }]}>
-            {t('history.badges.count', { count: earned, total: badges.length })}
+    <View style={[styles.card, { backgroundColor: colors.surface }, !dark && styles.shadow]}>
+      <View style={styles.head}>
+        <View style={[styles.headIcon, { backgroundColor: colors.coinMuted }]}>
+          <Icon name="award" color={dark ? colors.coin : palette.gold700} size={20} />
+        </View>
+        <View style={styles.headText}>
+          <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
+            {t('history.badges.title')}
+          </Text>
+          <Text style={[styles.count, { color: colors.textSecondary }]}>
+            {t('history.badges.count', {
+              count: earned.length,
+              total: badges.length,
+              countText: earned.length.toLocaleString(lang),
+              totalText: badges.length.toLocaleString(lang),
+            })}
           </Text>
         </View>
+        <PressableScale
+          onPress={() => router.push('/badges')}
+          accessibilityRole="button"
+          accessibilityLabel={t('history.badges.seeAll')}
+          style={[styles.seeAll, { backgroundColor: colors.primaryMuted }]}
+        >
+          <Text style={[styles.seeAllText, { color: colors.primary }]}>
+            {t('history.badges.seeAll')}
+          </Text>
+          <Icon name="chevron" color={colors.primary} size={18} strokeWidth={2.5} />
+        </PressableScale>
       </View>
+
+      <View style={styles.tally}>
+        {badgeTiers.map((tier) => {
+          const n = earned.filter((b) => b.tier === tier).length;
+          return (
+            <View
+              key={tier}
+              style={[styles.tallyItem, { backgroundColor: colors.background }]}
+              accessible
+              accessibilityLabel={`${t(`badges.tiers.${tier}`)}: ${n.toLocaleString(lang)}`}
+            >
+              <View style={[styles.dot, { backgroundColor: TIER_DOT[tier][1] }]}>
+                <View style={[styles.dotShine, { backgroundColor: TIER_DOT[tier][0] }]} />
+              </View>
+              <Text style={[styles.tallyText, { color: colors.textPrimary }]}>
+                {n.toLocaleString(lang)}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+
+      {recent.length > 0 && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.row}
+        >
+          {recent.map((b) => (
+            <PressableScale
+              key={b.id}
+              onPress={() => open(b)}
+              accessibilityRole="button"
+              accessibilityLabel={
+                b.status === 'new'
+                  ? t('badges.newA11y', { name: name(b) })
+                  : `${name(b)}, ${t(`badges.tiers.${b.tier}`)}`
+              }
+              style={styles.medal}
+            >
+              <View style={styles.medalArt}>
+                {b.status === 'new' && <Glow />}
+                <MedalArt
+                  category={b.category}
+                  tier={b.tier}
+                  icon={b.icon}
+                  locked={false}
+                  size={68}
+                />
+                {b.status === 'new' && (
+                  <View
+                    style={[
+                      styles.newChip,
+                      { backgroundColor: colors.primary, borderColor: colors.surface },
+                    ]}
+                  >
+                    <Text style={[styles.newText, { color: colors.onPrimary }]}>
+                      {t('badges.new')}
+                    </Text>
+                  </View>
+                )}
+              </View>
+              <Text style={[styles.medalName, { color: colors.textPrimary }]} numberOfLines={2}>
+                {name(b)}
+              </Text>
+              {b.earnedOn && (
+                <Text style={[styles.medalDate, { color: colors.textSecondary }]}>
+                  {formatDay(b.earnedOn, lang, { day: 'numeric', month: 'short' })}
+                </Text>
+              )}
+            </PressableScale>
+          ))}
+        </ScrollView>
+      )}
 
       {next && (
         <PressableScale
-          onPress={() => onPick(next)}
+          onPress={() => open(next)}
           accessibilityRole="button"
-          accessibilityLabel={t('history.badges.nextA11y', {
-            name: t(`history.badges.items.${next.id}.name`),
-            percent: Math.round(badgeShare(next) * 100),
-          })}
-          style={[
-            styles.next,
-            {
-              backgroundColor: dark ? colors.surface : '#FDF7E7',
-              borderColor: dark ? colors.border : '#F1E3B4',
-            },
-          ]}
+          accessibilityLabel={t('badges.nextA11y', { name: name(next), percent: nextPercent })}
+          pressedScale={0.98}
+          style={[styles.next, { backgroundColor: dark ? colors.surfaceMuted : '#FBF5F7' }]}
         >
-          <Medal badge={next} size={60} />
+          <MedalArt category={next.category} tier={next.tier} icon={next.icon} locked size={52} />
           <View style={styles.nextText}>
-            <Text style={[styles.nextLabel, { color: dark ? colors.coin : palette.gold700 }]}>
+            <Text style={[styles.nextLabel, { color: colors.primary }]}>
               {t('history.badges.next')}
             </Text>
-            <Text style={[styles.nextName, { color: colors.textPrimary }]}>
-              {t(`history.badges.items.${next.id}.name`)}
+            <Text style={[styles.nextName, { color: colors.textPrimary }]} numberOfLines={1}>
+              {name(next)}
             </Text>
-            <Text style={[styles.nextSub, { color: colors.textSecondary }]}>
-              {t('history.badges.toGo', {
-                amount: (next.target - next.progress).toLocaleString(i18n.language),
-                unit: t(`history.units.${next.unit}`, { count: next.target - next.progress }),
-              })}
-            </Text>
-          </View>
-          <View style={styles.nextPercent}>
-            <Text style={[styles.percent, { color: colors.primary }]}>
-              {`${Math.round(badgeShare(next) * 100).toLocaleString(i18n.language)}%`}
-            </Text>
-            <Text style={[styles.nextSub, { color: colors.textSecondary }]}>
-              {t('history.badges.done')}
-            </Text>
+            <View
+              style={[styles.track, { backgroundColor: dark ? colors.border : palette.neutral100 }]}
+            >
+              <View
+                style={[styles.fill, { width: `${nextPercent}%`, backgroundColor: colors.primary }]}
+              >
+                <View style={[styles.fillTip, { backgroundColor: colors.coin }]} />
+              </View>
+            </View>
+            <View style={styles.nextFoot}>
+              <Text style={[styles.nextSub, { color: colors.textSecondary }]} numberOfLines={1}>
+                {t('badges.toGo', {
+                  amount: (next.target - next.progress).toLocaleString(lang),
+                  unit: t(`badges.units.${next.unit}`, { count: next.target - next.progress }),
+                })}
+              </Text>
+              <Text style={[styles.nextSub, { color: colors.textSecondary }]}>
+                {`${nextPercent.toLocaleString(lang)}%`}
+              </Text>
+            </View>
           </View>
         </PressableScale>
       )}
 
-      <View style={styles.grid}>
-        {badges.map((badge) => {
-          const name = t(`history.badges.items.${badge.id}.name`);
-          return (
-            <PressableScale
-              key={badge.id}
-              onPress={() => onPick(badge)}
-              accessibilityRole="button"
-              accessibilityLabel={`${name}, ${t(badge.earnedOn ? 'history.badges.unlocked' : 'history.badges.locked')}`}
-              style={[
-                styles.tile,
-                {
-                  backgroundColor: badge.earnedOn
-                    ? colors.surface
-                    : dark
-                      ? colors.surface
-                      : '#FBFAF9',
-                },
-              ]}
-            >
-              <Medal badge={badge} size={64} />
-              <Text
-                style={[
-                  styles.name,
-                  { color: badge.earnedOn ? colors.textPrimary : colors.textSecondary },
-                ]}
-                numberOfLines={2}
-              >
-                {name}
-              </Text>
-              <Text
-                style={[
-                  styles.sub,
-                  {
-                    color: badge.earnedOn
-                      ? colors.textSecondary
-                      : dark
-                        ? colors.coin
-                        : palette.gold700,
-                  },
-                ]}
-              >
-                {badge.earnedOn
-                  ? formatDay(badge.earnedOn, i18n.language, { month: 'short', year: 'numeric' })
-                  : `${Math.round(badgeShare(badge) * 100).toLocaleString(i18n.language)}%`}
-              </Text>
-            </PressableScale>
-          );
-        })}
-      </View>
+      <BadgeSheet
+        badge={badges.find((b) => b.id === openId) ?? null}
+        onShare={(b) => void share(b)}
+        onClose={() => setOpenId(null)}
+      />
+      <BadgeReveal
+        badge={badges.find((b) => b.id === revealId) ?? null}
+        onShare={(b) => void share(b)}
+        onClose={() => setRevealId(null)}
+      />
     </View>
   );
 }
 
+/** Soft gold pulse behind a badge that has not been opened yet. */
+function Glow() {
+  const reduceMotion = useReduceMotion();
+  const [pulse] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, {
+          toValue: 1,
+          duration: 1100,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulse, {
+          toValue: 0,
+          duration: 1100,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulse, reduceMotion]);
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.glow,
+        {
+          opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0.95] }),
+          transform: [
+            { scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1.08] }) },
+          ],
+        },
+      ]}
+    />
+  );
+}
+
 const styles = StyleSheet.create({
-  section: { gap: spacing.md },
-  headRow: {
+  card: { borderRadius: 26, paddingVertical: spacing.lg, gap: spacing.md },
+  shadow: { boxShadow: '0 6px 20px rgba(94,14,38,0.07)' },
+  head: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 4,
+    gap: 10,
+    paddingHorizontal: spacing.lg,
   },
-  heading: { fontSize: 17, fontWeight: typography.weight.heavy },
-  count: {
-    flexDirection: 'row',
+  headIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    justifyContent: 'center',
+  },
+  headText: { flex: 1, gap: 1 },
+  title: { fontSize: 17, fontWeight: typography.weight.heavy, textAlign: 'left' },
+  count: { fontSize: 13, fontWeight: typography.weight.semibold, textAlign: 'left' },
+  seeAll: {
+    minHeight: 40,
+    paddingStart: 12,
+    paddingEnd: 6,
     borderRadius: radius.pill,
-  },
-  countText: { fontSize: 12, fontWeight: typography.weight.bold },
-  next: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    padding: 14,
-    borderRadius: 22,
-    borderWidth: 1,
-    boxShadow: '0 6px 20px rgba(201,162,39,0.12)',
+    gap: 2,
   },
-  nextText: { flex: 1, gap: 2 },
+  seeAllText: { fontSize: 14, fontWeight: typography.weight.heavy },
+  tally: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg },
+  tallyItem: {
+    flex: 1,
+    height: 34,
+    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  dot: { width: 12, height: 12, borderRadius: 6, overflow: 'hidden' },
+  dotShine: { width: 7, height: 7, borderRadius: 4, marginStart: 1, marginTop: 1 },
+  tallyText: { fontSize: 13, fontWeight: typography.weight.heavy, fontVariant: ['tabular-nums'] },
+  row: { paddingHorizontal: spacing.md, gap: spacing.xs },
+  medal: { width: 92, alignItems: 'center', gap: 4, paddingVertical: 6 },
+  medalArt: { width: 68, height: 82, alignItems: 'center' },
+  glow: {
+    position: 'absolute',
+    top: -8,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    backgroundColor: 'rgba(241,213,138,0.55)',
+  },
+  newChip: {
+    position: 'absolute',
+    top: -2,
+    end: -12,
+    height: 20,
+    paddingHorizontal: 7,
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    justifyContent: 'center',
+  },
+  newText: { fontSize: 10, fontWeight: typography.weight.heavy, letterSpacing: 0.4 },
+  medalName: {
+    fontSize: 12,
+    fontWeight: typography.weight.heavy,
+    textAlign: 'center',
+    lineHeight: 15,
+  },
+  medalDate: { fontSize: 11, fontWeight: typography.weight.semibold },
+  next: {
+    marginHorizontal: spacing.lg,
+    borderRadius: 20,
+    paddingVertical: 12,
+    paddingStart: 8,
+    paddingEnd: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  nextText: { flex: 1, gap: 5 },
   nextLabel: {
     fontSize: 11,
-    fontWeight: typography.weight.bold,
+    fontWeight: typography.weight.heavy,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
     textAlign: 'left',
   },
-  nextName: { fontSize: 16, fontWeight: typography.weight.heavy, textAlign: 'left' },
-  nextSub: { fontSize: 12, fontWeight: typography.weight.semibold, textAlign: 'left' },
-  nextPercent: { alignItems: 'flex-end', gap: 2 },
-  percent: { fontSize: 20, fontWeight: typography.weight.heavy },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  tile: {
-    flexBasis: '30%',
-    flexGrow: 1,
-    alignItems: 'center',
-    gap: 6,
-    paddingTop: 14,
-    paddingBottom: 12,
-    paddingHorizontal: 6,
-    borderRadius: radius.lg,
-    boxShadow: '0 4px 16px rgba(94,14,38,0.05)',
-  },
-  name: {
-    fontSize: 12,
-    fontWeight: typography.weight.bold,
-    textAlign: 'center',
-    minHeight: 30,
-    textAlignVertical: 'center',
-  },
-  sub: { fontSize: 11, fontWeight: typography.weight.semibold },
-  medalCenter: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    start: 0,
-    end: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  lockedCore: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  corner: {
-    position: 'absolute',
-    end: -2,
-    bottom: -2,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  nextName: { fontSize: 15, fontWeight: typography.weight.heavy, textAlign: 'left' },
+  track: { height: 8, borderRadius: 4, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: 4, alignItems: 'flex-end' },
+  fillTip: { width: 8, height: '100%', borderRadius: 4 },
+  nextFoot: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
+  nextSub: { fontSize: 12, fontWeight: typography.weight.bold },
 });

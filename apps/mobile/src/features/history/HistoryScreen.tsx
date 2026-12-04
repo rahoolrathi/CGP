@@ -16,10 +16,10 @@ import {
   type MonthRef,
 } from '../../shared/dates';
 import { historyActions, useHistoryState } from './data/historyStore';
-import type { Badge, StreakMilestone } from './data/model';
+import type { StreakMilestone } from './data/model';
 import { ActivityChart } from './ui/ActivityChart';
 import { BadgesSection } from './ui/BadgesSection';
-import { BadgeSheet, DaySheet, StreakSheet } from './ui/HistorySheets';
+import { DaySheet, StreakSheet } from './ui/HistorySheets';
 import { MonthCalendar } from './ui/MonthCalendar';
 import { StreakCard } from './ui/StreakCard';
 
@@ -39,7 +39,6 @@ export function HistoryScreen() {
   const [month, setMonth] = useState<MonthRef | null>(null);
   const [weekStart, setWeekStart] = useState<string | null>(null);
   const [openDay, setOpenDay] = useState<string | null>(null);
-  const [openBadge, setOpenBadge] = useState<Badge | null>(null);
   const [streakOpen, setStreakOpen] = useState(false);
   const [celebrate, setCelebrate] = useState(0);
 
@@ -147,7 +146,7 @@ export function HistoryScreen() {
           onOpenDay={setOpenDay}
         />
 
-        <BadgesSection badges={summary.badges} onPick={setOpenBadge} />
+        <BadgesSection onMessage={toast.show} />
       </ScrollView>
 
       <DaySheet
@@ -161,7 +160,6 @@ export function HistoryScreen() {
         streak={summary.streak}
         onClose={() => setStreakOpen(false)}
       />
-      <BadgeSheet badge={openBadge} onClose={() => setOpenBadge(null)} />
       <Toast message={toast.message} id={toast.id} bottom={clearance} onHide={toast.hide} />
     </View>
   );

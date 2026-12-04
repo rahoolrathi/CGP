@@ -1,9 +1,8 @@
 import { addDays, daysBetween, qatarToday } from '../../../shared/dates';
 import type { HistoryRepository } from './HistoryRepository';
-import { bestStreak, currentStreak, milestoneStatuses, reachedGoal, streakRewards } from './logic';
+import { bestStreak, currentStreak, milestoneStatuses, reachedGoal } from './logic';
 import {
   HistoryError,
-  type Badge,
   type CollectResult,
   type HistoryDay,
   type HistorySummary,
@@ -79,7 +78,6 @@ export class FakeHistoryRepository implements HistoryRepository {
       goals,
       coinBalance: this.coinBalance,
       streak: this.streak(),
-      badges: this.badges(),
     });
   }
 
@@ -114,68 +112,5 @@ export class FakeHistoryRepository implements HistoryRepository {
       }),
       milestones: milestoneStatuses(current, this.collected),
     };
-  }
-
-  private badges(): Badge[] {
-    const totalSteps = this.days.reduce((sum, day) => sum + day.steps, 0);
-    const current = currentStreak(this.byDate, this.today, goals);
-    const on = (ago: number) => addDays(this.today, -ago);
-    const top = streakRewards.at(-1)?.days ?? 30;
-    return [
-      {
-        id: 'firstSteps',
-        icon: 'footprints',
-        tier: 'bronze',
-        earnedOn: on(HISTORY_DAYS - 1),
-        progress: 1,
-        target: 1,
-        unit: 'days',
-      },
-      {
-        id: 'tenK',
-        icon: 'star',
-        tier: 'gold',
-        earnedOn: on(HISTORY_DAYS - 4),
-        progress: 1,
-        target: 1,
-        unit: 'days',
-      },
-      {
-        id: 'weekWarrior',
-        icon: 'flame',
-        tier: 'maroon',
-        earnedOn: on(54),
-        progress: 7,
-        target: 7,
-        unit: 'days',
-      },
-      {
-        id: 'marathonWeek',
-        icon: 'route',
-        tier: 'gold',
-        earnedOn: on(45),
-        progress: 42,
-        target: 42,
-        unit: 'km',
-      },
-      {
-        id: 'monthMaster',
-        icon: 'flame',
-        tier: 'maroon',
-        earnedOn: null,
-        progress: current,
-        target: top,
-        unit: 'days',
-      },
-      {
-        id: 'million',
-        icon: 'trophy',
-        tier: 'gold',
-        earnedOn: null,
-        progress: Math.min(totalSteps, 999_999),
-        target: 1_000_000,
-        unit: 'steps',
-      },
-    ];
   }
 }

@@ -25,7 +25,7 @@ import { Icon, type IconName } from '../ui/Icon';
 import { PressableScale } from '../ui/PressableScale';
 import { useReduceMotion } from '../useReduceMotion';
 import { useDrawer } from './DrawerContext';
-import { featureIcons, type FeatureId } from './features';
+import { featureIcons } from './features';
 
 interface MenuItem {
   key: string;
@@ -33,8 +33,6 @@ interface MenuItem {
   label: string;
   href: Href;
 }
-
-const soon = (feature: FeatureId): Href => ({ pathname: '/soon/[feature]', params: { feature } });
 
 export function initialsOf(fullName: string): string {
   return fullName
@@ -133,11 +131,11 @@ export function SideDrawer() {
       key: 'notifications',
       icon: featureIcons.notifications,
       label: t('features.notifications'),
-      href: soon('notifications'),
+      href: '/notifications',
     },
     { key: 'settings', icon: 'settings', label: t('settings.title'), href: '/settings' },
-    { key: 'help', icon: featureIcons.help, label: t('features.help'), href: soon('help') },
-    { key: 'about', icon: featureIcons.about, label: t('features.about'), href: soon('about') },
+    { key: 'help', icon: featureIcons.help, label: t('features.help'), href: '/help' },
+    { key: 'about', icon: featureIcons.about, label: t('features.about'), href: '/about' },
   ];
 
   const go = (href: Href) => {

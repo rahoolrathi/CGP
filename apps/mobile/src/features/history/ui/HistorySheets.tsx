@@ -8,8 +8,7 @@ import { Icon, type IconName } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
 import { formatDay } from '../../../shared/dates';
 import { formatMetric, goalShare, metricValue, reachedGoal } from '../data/logic';
-import type { Badge, HistoryDay, MetricGoals, StreakSummary } from '../data/model';
-import { badgeShare, Medal } from './BadgesSection';
+import type { HistoryDay, MetricGoals, StreakSummary } from '../data/model';
 import { ProgressRing } from '../../../shared/ui/ProgressRing';
 
 function SheetButton({ label, onPress }: { label: string; onPress: () => void }) {
@@ -218,72 +217,6 @@ export function StreakSheet({ visible, streak, onClose }: StreakSheetProps) {
         </View>
         <SheetButton label={t('history.sheet.gotIt')} onPress={onClose} />
       </ScrollView>
-    </BottomSheet>
-  );
-}
-
-interface BadgeSheetProps {
-  badge: Badge | null;
-  onClose: () => void;
-}
-
-export function BadgeSheet({ badge, onClose }: BadgeSheetProps) {
-  const { t, i18n } = useTranslation();
-  const lang = i18n.language;
-  const { colors, scheme } = useTheme();
-  return (
-    <BottomSheet visible={badge !== null} onClose={onClose}>
-      {badge && (
-        <ScrollView contentContainerStyle={[styles.body, styles.center]} bounces={false}>
-          <Medal badge={badge} size={112} />
-          <Text
-            style={[styles.badgeName, { color: colors.textPrimary }]}
-            accessibilityRole="header"
-          >
-            {t(`history.badges.items.${badge.id}.name`)}
-          </Text>
-          <Text style={[styles.paragraph, styles.centerText, { color: colors.textSecondary }]}>
-            {t(`history.badges.items.${badge.id}.description`)}
-          </Text>
-          {badge.earnedOn ? (
-            <View style={[styles.status, { backgroundColor: colors.coinMuted }]}>
-              <Text
-                style={[
-                  styles.statusText,
-                  { color: scheme === 'dark' ? colors.coin : palette.gold700 },
-                ]}
-              >
-                {t('history.badges.unlockedOn', {
-                  date: formatDay(badge.earnedOn, lang, {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  }),
-                })}
-              </Text>
-            </View>
-          ) : (
-            <View style={styles.progress}>
-              <View style={[styles.track, { backgroundColor: colors.surfaceMuted }]}>
-                <View style={[styles.fill, { width: `${Math.round(badgeShare(badge) * 100)}%` }]} />
-              </View>
-              <Text style={[styles.rowSub, styles.centerText, { color: colors.textSecondary }]}>
-                {t('history.badges.progress', {
-                  progress: badge.progress.toLocaleString(lang),
-                  target: badge.target.toLocaleString(lang),
-                  unit: t(`history.units.${badge.unit}`, { count: badge.target }),
-                })}
-              </Text>
-            </View>
-          )}
-          <View style={styles.full}>
-            <SheetButton
-              label={t(badge.earnedOn ? 'history.sheet.nice' : 'history.sheet.keepGoing')}
-              onPress={onClose}
-            />
-          </View>
-        </ScrollView>
-      )}
     </BottomSheet>
   );
 }
