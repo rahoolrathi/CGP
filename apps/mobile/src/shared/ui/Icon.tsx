@@ -226,6 +226,15 @@ const icons = {
     </>
   ),
   moon: <Path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />,
+  trash: (
+    <>
+      <Path d="M3 6h18" />
+      <Path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+      <Path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+      <Path d="M10 11v6" />
+      <Path d="M14 11v6" />
+    </>
+  ),
   checkAll: (
     <>
       <Path d="M18 6 7 17l-5-5" />

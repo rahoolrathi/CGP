@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next';
 import {
   Animated,
   Dimensions,
+  Easing,
   I18nManager,
   PanResponder,
+  type LayoutChangeEvent,
   Pressable,
   StyleSheet,
   Text,
@@ -61,19 +63,37 @@ export function NotificationRow({
   const { colors, scheme } = useTheme();
   const reduceMotion = useReduceMotion();
   const [x] = useState(() => new Animated.Value(0));
+  const [collapse] = useState(() => new Animated.Value(1));
+  // Row height when removal starts, so the gap can close smoothly; null while resting.
+  const [closingFrom, setClosingFrom] = useState<number | null>(null);
+  const [size] = useState(() => new Map<'height', number>());
   // "Start" is left in LTR and right in RTL; a removing drag goes that way.
   const dir = I18nManager.isRTL ? 1 : -1;
+  const width = Dimensions.get('window').width;
+
+  const onLayout = (e: LayoutChangeEvent) => {
+    size.set('height', e.nativeEvent.layout.height);
+  };
 
   const slideOut = () => {
     if (reduceMotion) {
       onRemove();
       return;
     }
+    setClosingFrom(size.get('height') ?? 0);
     Animated.timing(x, {
-      toValue: dir * Dimensions.get('window').width,
-      duration: 200,
+      toValue: dir * width,
+      duration: 220,
+      easing: Easing.in(Easing.cubic),
       useNativeDriver: true,
-    }).start(() => onRemove());
+    }).start(() => {
+      Animated.timing(collapse, {
+        toValue: 0,
+        duration: 200,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: false,
+      }).start(() => onRemove());
+    });
   };
 
   const [pan] = useState(() =>
@@ -81,12 +101,18 @@ export function NotificationRow({
       onMoveShouldSetPanResponder: (_, g) =>
         Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
       onPanResponderMove: (_, g) => {
-        // Only follow drags toward the start edge.
+        // Follow drags toward the start edge; resist the other way.
         x.setValue(g.dx * dir > 0 ? g.dx : g.dx / 6);
       },
       onPanResponderRelease: (_, g) => {
-        if (g.dx * dir > SWIPE_REMOVE) slideOut();
-        else Animated.spring(x, { toValue: 0, useNativeDriver: true, bounciness: 6 }).start();
+        if (g.dx * dir > SWIPE_REMOVE || g.vx * dir > 0.8) slideOut();
+        else
+          Animated.spring(x, {
+            toValue: 0,
+            useNativeDriver: true,
+            speed: 18,
+            bounciness: 8,
+          }).start();
       },
       onPanResponderTerminate: () => {
         Animated.spring(x, { toValue: 0, useNativeDriver: true }).start();
@@ -94,18 +120,43 @@ export function NotificationRow({
     }),
   );
 
+  // Distance dragged toward the start edge, always positive.
+  const pulled = Animated.multiply(x, dir);
+  const actionOpacity = pulled.interpolate({
+    inputRange: [0, 24, 60],
+    outputRange: [0, 0.6, 1],
+    extrapolate: 'clamp',
+  });
+  const iconScale = pulled.interpolate({
+    inputRange: [0, SWIPE_REMOVE - 10, SWIPE_REMOVE, SWIPE_REMOVE + 20],
+    outputRange: [0.5, 0.9, 1.2, 1],
+    extrapolate: 'clamp',
+  });
+
   const unreadBg = scheme === 'dark' ? 'rgba(232,120,150,0.08)' : '#FBF5F7';
 
   return (
-    <View
+    <Animated.View
+      onLayout={onLayout}
       style={[
         !first && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
-        { backgroundColor: colors.danger },
+        { backgroundColor: colors.surface },
+        closingFrom !== null && {
+          height: collapse.interpolate({ inputRange: [0, 1], outputRange: [0, closingFrom] }),
+          opacity: collapse,
+          overflow: 'hidden',
+        },
       ]}
     >
-      <View style={[styles.behind, I18nManager.isRTL ? styles.behindRtl : null]}>
-        <Icon name="close" color={palette.neutral0} size={22} strokeWidth={2.4} />
-      </View>
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.behind, { backgroundColor: colors.danger, opacity: actionOpacity }]}
+      >
+        <Animated.View style={[styles.swipeAction, { transform: [{ scale: iconScale }] }]}>
+          <Icon name="trash" color={palette.neutral0} size={22} strokeWidth={2.2} />
+          <Text style={styles.actionLabel}>{t('notifications.remove')}</Text>
+        </Animated.View>
+      </Animated.View>
       <Animated.View
         {...pan.panHandlers}
         style={{ transform: [{ translateX: x }], backgroundColor: colors.surface }}
@@ -200,19 +251,14 @@ export function NotificationRow({
           )}
         </Pressable>
       </Animated.View>
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  behind: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    right: spacing.xl,
-    justifyContent: 'center',
-  },
-  behindRtl: { right: undefined, left: spacing.xl },
+  behind: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, justifyContent: 'center' },
+  swipeAction: { position: 'absolute', end: spacing.xl, alignItems: 'center', gap: 2 },
+  actionLabel: { color: palette.neutral0, fontSize: 11, fontWeight: typography.weight.heavy },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
