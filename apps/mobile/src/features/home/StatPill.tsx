@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../shared/theme/ThemeProvider';
 import { Icon, type IconName } from '../../shared/ui/Icon';
 import { PressableScale } from '../../shared/ui/PressableScale';
+import { tourRef, type TourNode } from '../tour/tourStore';
 import { DISPLAY_FONT_MULTIPLIER, useResponsive } from '../../shared/useResponsive';
 import { GoalRing } from './GoalRing';
 
@@ -54,10 +55,12 @@ export function StatPill(props: StatPillProps) {
           value={props.rank}
           label={props.rankLabel}
           onPress={props.onRankPress}
+          targetRef={tourRef('rank')}
         />
       </View>
 
       <PressableScale
+        ref={tourRef('ring')}
         onPress={props.onRingPress}
         accessibilityRole="button"
         accessibilityLabel={props.ringLabel}
@@ -99,11 +102,13 @@ function Stat({
   value,
   label,
   onPress,
+  targetRef,
 }: {
   icon: IconName;
   value: string;
   label: string;
   onPress?: () => void;
+  targetRef?: (node: TourNode | null) => void;
 }) {
   const { colors, scheme } = useTheme();
   const content = (
@@ -137,6 +142,7 @@ function Stat({
 
   return onPress ? (
     <PressableScale
+      ref={targetRef}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${label}: ${value}`}

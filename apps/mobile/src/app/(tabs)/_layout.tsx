@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { DrawerProvider } from '../../shared/navigation/DrawerContext';
 import { SideDrawer } from '../../shared/navigation/SideDrawer';
+import { TourOverlay } from '../../features/tour/TourOverlay';
 import { TabBar } from '../../shared/navigation/TabBar';
 
 export default function TabsLayout() {
@@ -19,6 +20,7 @@ export default function TabsLayout() {
           <Tabs.Screen name="history" options={{ title: t('tabs.history') }} />
         </Tabs>
         <SideDrawer />
+        <TourOverlay />
       </View>
     </DrawerProvider>
   );

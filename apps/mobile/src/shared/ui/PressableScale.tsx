@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import {
   Animated,
   Pressable,
   type PressableProps,
   type StyleProp,
+  type View,
   type ViewStyle,
 } from 'react-native';
 import { useReduceMotion } from '../useReduceMotion';
@@ -15,6 +16,7 @@ interface PressableScaleProps extends Omit<PressableProps, 'style' | 'children'>
   style?: StyleProp<ViewStyle>;
   /** How far the element shrinks while pressed. */
   pressedScale?: number;
+  ref?: Ref<ComponentRef<typeof View>>;
 }
 
 /**

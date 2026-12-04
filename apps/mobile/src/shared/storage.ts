@@ -1,6 +1,6 @@
 import { createMMKV } from 'react-native-mmkv';
 
-type PreferenceKey = 'language' | 'theme' | 'currentEmployee' | 'onboarded';
+type PreferenceKey = 'language' | 'theme' | 'currentEmployee' | 'onboarded' | 'tourSeen';
 
 const store = createMMKV({ id: 'cgb-preferences' });
 

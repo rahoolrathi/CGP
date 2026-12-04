@@ -20,6 +20,7 @@ import { useCountUp } from './useCountUp';
 import { WeekBars, type WeekDay } from './WeekBars';
 import { profileActions, useProfileState } from '../profile/data/profileStore';
 import { WaterTile } from '../water/WaterTile';
+import { tourActions } from '../tour/tourStore';
 import { Bone, Skeleton } from '../../shared/ui/Skeleton';
 
 const DEFAULT_DAILY_GOAL = 10_000;
@@ -68,6 +69,14 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
   useEffect(() => {
     void profileActions.load();
   }, []);
+
+  // First launch: once Home has its real layout, offer the guided tour (shown once).
+  const homeReady = health !== 'checking' || today !== undefined;
+  useEffect(() => {
+    if (!homeReady) return;
+    const timer = setTimeout(tourActions.offerOnce, 900);
+    return () => clearTimeout(timer);
+  }, [homeReady]);
   const goal = profile?.settings.dailyGoal ?? DEFAULT_DAILY_GOAL;
   const steps = today?.steps ?? 0;
   const shownSteps = useCountUp(steps);

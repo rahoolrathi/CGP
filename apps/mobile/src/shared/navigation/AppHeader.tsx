@@ -8,6 +8,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { BrandMark } from '../ui/BrandMark';
 import { Icon } from '../ui/Icon';
 import { PressableScale } from '../ui/PressableScale';
+import { tourRef } from '../../features/tour/tourStore';
 import { useDrawer } from './DrawerContext';
 import {
   notificationsActions,
@@ -27,6 +28,8 @@ interface AppHeaderProps {
   titleOpacity?: Animated.AnimatedInterpolation<number> | Animated.Value;
   /** Small element before the notifications button, e.g. the coin balance. */
   end?: ReactNode;
+  /** The menu button is a stop on the first-launch tour (Home only). */
+  tourTarget?: boolean;
 }
 
 /** Top bar shared by every tab: menu button, logo or title, notifications. */
@@ -36,6 +39,7 @@ export function AppHeader({
   accessory,
   titleOpacity,
   end,
+  tourTarget = false,
 }: AppHeaderProps) {
   const { t } = useTranslation();
   const { colors, scheme } = useTheme();
@@ -63,6 +67,7 @@ export function AppHeader({
       ]}
     >
       <PressableScale
+        ref={tourTarget ? tourRef('menu') : undefined}
         onPress={open}
         accessibilityRole="button"
         accessibilityLabel={t('drawer.open')}

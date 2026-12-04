@@ -58,7 +58,7 @@ export function HomeHero({
         <Circle cx="260" cy="250" r="60" fill={palette.neutral0} opacity={dark ? 0.03 : 0.2} />
       </Svg>
 
-      <AppHeader overlay />
+      <AppHeader overlay tourTarget />
 
       <View style={styles.content}>
         <Text style={[styles.hi, { color: strong, fontSize: s(18) }]} numberOfLines={1}>

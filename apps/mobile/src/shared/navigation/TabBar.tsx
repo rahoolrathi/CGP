@@ -6,6 +6,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
 import { Icon, type IconName } from '../ui/Icon';
 import { PressableScale } from '../ui/PressableScale';
+import { tourRef } from '../../features/tour/tourStore';
 
 const tabIcons: Record<string, IconName> = {
   index: 'home',
@@ -69,6 +70,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
             return (
               <View key={route.key} style={styles.centerSlot}>
                 <PressableScale
+                  ref={tourRef('kudos')}
                   onPress={onPress}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: focused }}

@@ -1551,5 +1551,35 @@
     "back": "Back online",
     "offlineTitle": "You're offline",
     "offlineBody": "Check your Wi-Fi or mobile data. We'll reload as soon as you're back."
+  },
+  "tour": {
+    "welcome": "Welcome to CGB Steps",
+    "start": "Show me around",
+    "later": "Maybe later",
+    "skip": "Skip",
+    "next": "Next",
+    "done": "Let's go",
+    "steps": {
+      "ring": {
+        "title": "Your daily goal",
+        "body": "Fills as you walk. Tap for your history."
+      },
+      "rank": {
+        "title": "Your ranking",
+        "body": "See where you stand among colleagues."
+      },
+      "water": {
+        "title": "Log water",
+        "body": "One tap adds a glass."
+      },
+      "kudos": {
+        "title": "Send kudos",
+        "body": "Cheer a colleague on."
+      },
+      "menu": {
+        "title": "Everything else",
+        "body": "Badges, water, settings and help."
+      }
+    }
   }
 }

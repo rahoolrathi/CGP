@@ -6,6 +6,7 @@ import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useTheme } from '../../shared/theme/ThemeProvider';
 import { Icon } from '../../shared/ui/Icon';
 import { PressableScale } from '../../shared/ui/PressableScale';
+import { tourRef } from '../tour/tourStore';
 import { totalMl } from './data';
 import { waterActions, useWaterState } from './data/waterStore';
 
@@ -40,6 +41,7 @@ export function WaterTile({ style }: { style: ViewStyle }) {
           <Icon name="droplet" color={palette.water500} size={18} />
         </View>
         <PressableScale
+          ref={tourRef('water')}
           onPress={() => void waterActions.add(QUICK_ML)}
           disabled={!data}
           hitSlop={8}
