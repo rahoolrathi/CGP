@@ -37,6 +37,7 @@ internal static class ServiceCollectionExtensions
         services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database", tags: [AppConstants.ReadyHealthTag]);
         services.AddTransient<DatabaseMigrator>();
         services.AddScoped<DevDataSeeder>();
+        services.AddScoped<DevDemoSeeder>();
 
         return services;
     }

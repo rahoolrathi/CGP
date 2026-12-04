@@ -36,6 +36,7 @@ try
     {
         await using var scope = app.Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<DevDataSeeder>().SeedAsync(CancellationToken.None);
+        await scope.ServiceProvider.GetRequiredService<DevDemoSeeder>().SeedAsync(CancellationToken.None);
         return 0;
     }
 
