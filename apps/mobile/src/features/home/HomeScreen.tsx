@@ -184,8 +184,6 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
           />
         )}
 
-        <BannerCarousel banners={banners} />
-
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.primary }]}>
             {t('home.todayTitle')}
@@ -226,6 +224,8 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
           />
           <WaterTile style={cardStyle} />
         </View>
+
+        <BannerCarousel banners={banners} />
 
         <View style={[styles.card, cardStyle]}>
           <WeekBars days={week} goal={goal} />
