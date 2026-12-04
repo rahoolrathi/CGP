@@ -21,7 +21,6 @@ import { BrandBackdrop } from '../auth/ui/BrandBackdrop';
 import { LanguagePill } from '../auth/ui/parts';
 import { PrimaryButton } from '../auth/ui/PrimaryButton';
 import { BadgesArt, CompeteArt, KudosArt, StepsArt } from './slides';
-import { BrandSplash } from './BrandSplash';
 
 interface Slide {
   key: 'steps' | 'badges' | 'kudos' | 'compete';
@@ -57,10 +56,9 @@ const SLIDES: Slide[] = [
   },
 ];
 
-/** First launch only: brand splash, then four swipe screens, then Sign in or Create account. */
+/** First launch only: four swipe screens (after the launch splash), then Sign in or Create account. */
 export function OnboardingScreen() {
-  const [phase, setPhase] = useState<'splash' | 'intro'>('splash');
-  return phase === 'splash' ? <BrandSplash onDone={() => setPhase('intro')} /> : <Intro />;
+  return <Intro />;
 }
 
 function Intro() {

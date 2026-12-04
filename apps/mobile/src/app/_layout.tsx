@@ -55,8 +55,9 @@ function ThemedStack() {
           <Stack.Screen name="forgot-password" />
         </Stack.Protected>
       </Stack>
-      {/* Onboarding opens with this splash itself, so only cover the other launches. */}
-      {signedIn || onboarded ? <LaunchSplash /> : null}
+      {/* Covers every cold start and the restart a language switch needs, so the first
+          route and its redirects never flash through. */}
+      <LaunchSplash />
       <LanguageSwitchOverlay />
     </>
   );
