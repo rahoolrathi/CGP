@@ -102,8 +102,8 @@ public sealed partial class DevDemoSeeder(AppDbContext db, IConfiguration config
             ["averagePerPerson", "lateJoinCounts", "healthConnectOnly"], "National Day trophy banner", 0);
 
         var team = Challenge.Create(ChallengeKind.TeamGoal, now);
-        team.Update("Around Qatar", "حول قطر", today.AddDays(-10), today.AddDays(20), "teal", "mapPin", null, null, 600,
-            [new RouteStop("Doha", 0), new RouteStop("Al Wakrah", 60), new RouteStop("Mesaieed", 150), new RouteStop("Dukhan", 320), new RouteStop("Al Khor", 470), new RouteStop("Al Ruwais", 600)],
+        team.Update("Around Qatar", "حول قطر", today.AddDays(-10), today.AddDays(20), "teal", "mapPin", null, null, 4_000,
+            [new RouteStop("Doha", 0), new RouteStop("Al Wakrah", 500), new RouteStop("Mesaieed", 1_200), new RouteStop("Dukhan", 2_200), new RouteStop("Al Khor", 3_100), new RouteStop("Al Ruwais", 4_000)],
             [new CoinReward(null, 25)], ["stepsPerKm", "postcardAtStops", "healthConnectOnly"], "Around Qatar postcard set", 0);
 
         var personal = Challenge.Create(ChallengeKind.PersonalGoal, now);
