@@ -1478,26 +1478,19 @@
   },
   "about": {
     "versionA11y": "Version {{version}}, build {{build}}",
+    "intro": "CGB Steps is the CGB wellness app. Walk more, build healthy habits and celebrate each other.",
+    "features": {
+      "steps": "Daily steps",
+      "badges": "Badges and coins",
+      "kudos": "Kudos",
+      "challenges": "Department challenges"
+    },
     "rows": {
-      "whatsNew": "What's new",
       "privacy": "Privacy notice",
       "terms": "Terms of use",
-      "licences": "Open-source licences",
       "feedback": "Help and feedback"
     },
-    "madeIn": "Made in Doha for CGB colleagues",
-    "rights": "© {{year}} CGB · Internal use only",
     "updated": "Updated {{date}}",
-    "releases": {
-      "water": "Water tracking with reminders",
-      "profile": "New profile and health details",
-      "badges": "Badges with four medal families",
-      "help": "Notifications, Help and About",
-      "kudos": "Kudos wall with reactions",
-      "challenges": "Department challenges",
-      "arabic": "Arabic with right-to-left layout",
-      "dark": "Dark theme"
-    },
     "privacy": {
       "collect": {
         "title": "What we collect",

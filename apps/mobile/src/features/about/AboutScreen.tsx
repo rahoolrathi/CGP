@@ -13,15 +13,18 @@ import { PressableScale } from '../../shared/ui/PressableScale';
 import { useReduceMotion } from '../../shared/useReduceMotion';
 import { BrandBackdrop } from '../auth/ui/BrandBackdrop';
 import { Section, Row } from '../profile/ui/controls';
-import { docSections, licences, releases, type AboutDoc } from './content';
+import { docSections, type AboutDoc } from './content';
 
-type Sheet = 'whatsNew' | AboutDoc | 'licences';
+const FEATURES: { id: string; icon: IconName }[] = [
+  { id: 'steps', icon: 'footprints' },
+  { id: 'badges', icon: 'award' },
+  { id: 'kudos', icon: 'heart' },
+  { id: 'challenges', icon: 'flag' },
+];
 
-const ROWS: { id: Sheet | 'feedback'; icon: IconName }[] = [
-  { id: 'whatsNew', icon: 'sparkles' },
+const ROWS: { id: AboutDoc | 'feedback'; icon: IconName }[] = [
   { id: 'privacy', icon: 'shield' },
   { id: 'terms', icon: 'file' },
-  { id: 'licences', icon: 'code' },
   { id: 'feedback', icon: 'help' },
 ];
 
@@ -32,9 +35,9 @@ const RING_LENGTH = 2 * Math.PI * RING_R;
 
 export function AboutScreen() {
   const { t, i18n } = useTranslation();
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [sheet, setSheet] = useState<AboutDoc | null>(null);
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -73,6 +76,25 @@ export function AboutScreen() {
         </View>
 
         <View style={styles.body}>
+          <Section>
+            <Text style={[styles.intro, { color: colors.textPrimary }]}>{t('about.intro')}</Text>
+            <View style={styles.features}>
+              {FEATURES.map(({ id, icon }) => (
+                <View key={id} style={[styles.feature, { backgroundColor: colors.background }]}>
+                  <View style={[styles.featureIcon, { backgroundColor: colors.primaryMuted }]}>
+                    <Icon name={icon} color={colors.primary} size={18} />
+                  </View>
+                  <Text
+                    style={[styles.featureText, { color: colors.textPrimary }]}
+                    numberOfLines={2}
+                  >
+                    {t(`about.features.${id}`)}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </Section>
+
           <Section style={styles.rows}>
             {ROWS.map(({ id, icon }) => (
               <Row
@@ -80,32 +102,9 @@ export function AboutScreen() {
                 icon={icon}
                 label={t(`about.rows.${id}`)}
                 onPress={() => (id === 'feedback' ? router.push('/help') : setSheet(id))}
-                end={
-                  id === 'whatsNew' ? (
-                    <View style={styles.rowEnd}>
-                      <View style={[styles.newTag, { backgroundColor: colors.primary }]}>
-                        <Text style={[styles.newText, { color: colors.onPrimary }]}>
-                          {t('badges.new')}
-                        </Text>
-                      </View>
-                      <Icon name="chevron" color={colors.textSecondary} size={18} />
-                    </View>
-                  ) : undefined
-                }
               />
             ))}
           </Section>
-
-          <View style={styles.footer}>
-            <Text style={[styles.footerText, { color: colors.textSecondary }]}>
-              {t('about.madeIn')}
-            </Text>
-            <Text style={[styles.footerSmall, { color: colors.textSecondary }]}>
-              {t('about.rights', {
-                year: (2026).toLocaleString(i18n.language, { useGrouping: false }),
-              })}
-            </Text>
-          </View>
         </View>
       </ScrollView>
 
@@ -113,52 +112,10 @@ export function AboutScreen() {
         visible={sheet !== null}
         onClose={() => setSheet(null)}
         title={sheet ? t(`about.rows.${sheet}`) : undefined}
-        heightRatio={sheet === 'licences' ? undefined : 0.7}
+        heightRatio={0.7}
       >
         <ScrollView contentContainerStyle={styles.sheet} bounces={false}>
-          {sheet === 'whatsNew' &&
-            releases.map((release, index) => (
-              <View key={release.version} style={styles.release}>
-                <View style={styles.rail}>
-                  <View
-                    style={[
-                      styles.railDot,
-                      index === 0
-                        ? { backgroundColor: colors.primary, borderColor: colors.primaryMuted }
-                        : { backgroundColor: colors.surface, borderColor: colors.border },
-                    ]}
-                  />
-                  {index < releases.length - 1 && (
-                    <View style={[styles.railLine, { backgroundColor: colors.border }]} />
-                  )}
-                </View>
-                <View style={styles.releaseText}>
-                  <View style={styles.releaseHead}>
-                    <Text style={[styles.releaseVersion, { color: colors.textPrimary }]}>
-                      {release.version}
-                    </Text>
-                    <Text style={[styles.releaseDate, { color: colors.textSecondary }]}>
-                      {new Intl.DateTimeFormat(i18n.language, {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                        timeZone: 'UTC',
-                      }).format(new Date(`${release.date}T00:00:00Z`))}
-                    </Text>
-                  </View>
-                  {release.items.map((item) => (
-                    <View key={item} style={styles.bullet}>
-                      <View style={[styles.bulletDot, { backgroundColor: colors.coin }]} />
-                      <Text style={[styles.bulletText, { color: colors.textSecondary }]}>
-                        {t(`about.releases.${item}`)}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
-            ))}
-
-          {(sheet === 'privacy' || sheet === 'terms') && (
+          {sheet && (
             <>
               <Text style={[styles.updated, { color: colors.textSecondary }]}>
                 {t('about.updated', {
@@ -181,35 +138,6 @@ export function AboutScreen() {
                 </View>
               ))}
             </>
-          )}
-
-          {sheet === 'licences' && (
-            <View
-              style={[
-                styles.licences,
-                { backgroundColor: scheme === 'dark' ? colors.surfaceMuted : colors.background },
-              ]}
-            >
-              {licences.map(([name, licence], index) => (
-                <View
-                  key={name}
-                  style={[
-                    styles.licence,
-                    index > 0 && {
-                      borderTopColor: colors.border,
-                      borderTopWidth: StyleSheet.hairlineWidth,
-                    },
-                  ]}
-                >
-                  <Text style={[styles.licenceName, { color: colors.textPrimary }]}>{name}</Text>
-                  <View style={[styles.licenceTag, { backgroundColor: colors.surface }]}>
-                    <Text style={[styles.licenceText, { color: colors.textSecondary }]}>
-                      {licence}
-                    </Text>
-                  </View>
-                </View>
-              ))}
-            </View>
           )}
         </ScrollView>
       </BottomSheet>
@@ -321,38 +249,35 @@ const styles = StyleSheet.create({
   },
   versionText: { color: palette.neutral0, fontSize: 13, fontWeight: typography.weight.bold },
   body: { padding: spacing.lg, gap: spacing.lg },
-  rows: { paddingVertical: spacing.xs, gap: 0 },
-  rowEnd: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  newTag: { height: 22, paddingHorizontal: 8, borderRadius: radius.pill, justifyContent: 'center' },
-  newText: { fontSize: 11, fontWeight: typography.weight.heavy },
-  footer: { alignItems: 'center', gap: 4, paddingTop: spacing.sm },
-  footerText: { fontSize: 13, fontWeight: typography.weight.bold },
-  footerSmall: { fontSize: 12, fontWeight: typography.weight.semibold },
-  sheet: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, gap: spacing.md },
-  release: { flexDirection: 'row', gap: 14 },
-  rail: { alignItems: 'center' },
-  railDot: { width: 14, height: 14, borderRadius: 7, borderWidth: 3, marginTop: 3 },
-  railLine: { flex: 1, width: 2, marginTop: 4 },
-  releaseText: { flex: 1, gap: 6, paddingBottom: spacing.sm },
-  releaseHead: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-  releaseVersion: { fontSize: 15, fontWeight: typography.weight.heavy },
-  releaseDate: { fontSize: 12, fontWeight: typography.weight.bold },
-  bullet: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  bulletDot: { width: 6, height: 6, borderRadius: 3, marginTop: 8 },
-  bulletText: { flex: 1, fontSize: 14, lineHeight: 20, textAlign: 'left' },
-  updated: { fontSize: 12, fontWeight: typography.weight.bold, textAlign: 'left' },
-  para: { gap: 4 },
-  paraTitle: { fontSize: 15, fontWeight: typography.weight.heavy, textAlign: 'left' },
-  paraBody: { fontSize: 14, lineHeight: 21, textAlign: 'left' },
-  licences: { borderRadius: radius.lg, overflow: 'hidden' },
-  licence: {
-    minHeight: 48,
-    paddingHorizontal: 14,
+  intro: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: typography.weight.semibold,
+    textAlign: 'left',
+  },
+  features: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  feature: {
+    flexBasis: '45%',
+    flexGrow: 1,
+    minHeight: 52,
+    borderRadius: radius.md,
+    padding: 10,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
-  licenceName: { flex: 1, fontSize: 14, fontWeight: typography.weight.bold, textAlign: 'left' },
-  licenceTag: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  licenceText: { fontSize: 12, fontWeight: typography.weight.heavy },
+  featureIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  featureText: { flex: 1, fontSize: 13, fontWeight: typography.weight.bold, textAlign: 'left' },
+  rows: { paddingVertical: spacing.xs, gap: 0 },
+  sheet: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, gap: spacing.md },
+  updated: { fontSize: 12, fontWeight: typography.weight.bold, textAlign: 'left' },
+  para: { gap: 4 },
+  paraTitle: { fontSize: 15, fontWeight: typography.weight.heavy, textAlign: 'left' },
+  paraBody: { fontSize: 14, lineHeight: 21, textAlign: 'left' },
 });
