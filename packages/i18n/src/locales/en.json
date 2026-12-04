@@ -188,6 +188,14 @@
         "result": "Added {{added}}, skipped {{skipped}}, new departments {{departments}}.",
         "rowError": "Row {{row}}: {{message}}"
       }
+    },
+    "signIn": {
+      "title": "Admin sign in",
+      "employeeId": "Employee ID",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "signOut": "Sign out"
     }
   },
   "errors": {
@@ -211,7 +219,9 @@
       "invalid_work_email": "Invalid email",
       "invalid_department": "Invalid department",
       "duplicate_in_file": "Repeated in the file",
-      "rate_limited": "Too many requests. Wait a minute and try again."
+      "rate_limited": "Too many requests. Wait a minute and try again.",
+      "invalid_credentials": "Wrong employee ID or password, or this account is not an admin.",
+      "account_locked": "Too many wrong tries. Try again in 15 minutes."
     }
   },
   "identity": {

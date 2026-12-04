@@ -283,3 +283,16 @@ input {
     padding: var(--space-lg);
   }
 }
+
+.sign-in {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--space-xl);
+}
+
+.sign-in__card {
+  width: min(100%, 380px);
+  grid-template-columns: 1fr;
+  align-items: stretch;
+}

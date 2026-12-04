@@ -1,6 +1,7 @@
 import { supportedLanguages, type Language } from '@cgb/i18n';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSignOut } from '../features/auth/authApi';
 import { changeLanguage, currentLanguage } from '../lib/i18n';
 import { themePreferences, useTheme, type ThemePreference } from '../theme/ThemeProvider';
 import type { Route } from './routes';
@@ -9,6 +10,7 @@ import { Sidebar } from './Sidebar';
 export function AppShell({ route, children }: { route: Route; children: ReactNode }) {
   const { t, i18n } = useTranslation();
   const { preference, setPreference } = useTheme();
+  const signOut = useSignOut();
   const language = currentLanguage(i18n.language);
 
   return (
@@ -42,6 +44,14 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
               ))}
             </select>
           </label>
+          <button
+            type="button"
+            className="button button--ghost"
+            disabled={signOut.isPending}
+            onClick={() => signOut.mutate()}
+          >
+            {t('admin.signIn.signOut')}
+          </button>
         </div>
       </header>
       <div className="shell__body">

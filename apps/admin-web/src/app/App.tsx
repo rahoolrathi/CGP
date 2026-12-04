@@ -1,7 +1,11 @@
-import type { ComponentType } from 'react';
+import { useEffect, type ComponentType } from 'react';
+import { useTranslation } from 'react-i18next';
+import { SignInPage } from '../features/auth/SignInPage';
+import { useSession, useSignedOutHandler } from '../features/auth/authApi';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { DepartmentsPage } from '../features/departments/DepartmentsPage';
 import { EmployeesPage } from '../features/employees/EmployeesPage';
+import { setSignedOutHandler } from '../lib/apiClient';
 import { AppProviders } from './AppProviders';
 import { AppShell } from './AppShell';
 import { useRoute, type Route } from './routes';
@@ -13,14 +17,28 @@ const pages: Record<Route, ComponentType> = {
 };
 
 export function App() {
-  const route = useRoute();
-  const Page = pages[route];
-
   return (
     <AppProviders>
-      <AppShell route={route}>
-        <Page />
-      </AppShell>
+      <SessionGate />
     </AppProviders>
+  );
+}
+
+function SessionGate() {
+  const { t } = useTranslation();
+  const route = useRoute();
+  const session = useSession();
+  const signedOut = useSignedOutHandler();
+  const Page = pages[route];
+
+  useEffect(() => setSignedOutHandler(signedOut), [signedOut]);
+
+  if (session.isPending) return <p className="muted sign-in">{t('common.loading')}</p>;
+  if (!session.data) return <SignInPage />;
+
+  return (
+    <AppShell route={route}>
+      <Page />
+    </AppShell>
   );
 }
