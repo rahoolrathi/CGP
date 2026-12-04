@@ -27,6 +27,7 @@ import { SignOutConfirm } from '../../features/profile/ui/AccountSheets';
 import { BottomSheet } from '../ui/BottomSheet';
 import { useTheme } from '../theme/ThemeProvider';
 import { Icon, type IconName } from '../ui/Icon';
+import { PressableScale } from '../ui/PressableScale';
 import { useReduceMotion } from '../useReduceMotion';
 import { useDrawer } from './DrawerContext';
 import { featureIcons } from './features';
@@ -363,22 +364,30 @@ export function SideDrawer() {
         <View style={styles.spacer} />
 
         <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
-          <Pressable
+          <PressableScale
             onPress={() => setSignOutOpen(true)}
             accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.item,
-              { minHeight: compact ? 46 : 52 },
-              pressed && { backgroundColor: colors.surfaceMuted },
+            accessibilityLabel={t('profile.signOut')}
+            style={[
+              styles.signOut,
+              { minHeight: compact ? 46 : 52, backgroundColor: colors.primaryMuted },
             ]}
           >
-            <View style={styles.itemPlain}>
-              <Icon name="logout" color={colors.primary} size={21} strokeWidth={1.9} />
-            </View>
-            <Text style={[styles.itemLabel, { color: colors.primary }]}>
+            <Icon
+              name="logout"
+              color={scheme === 'dark' ? colors.textPrimary : colors.primary}
+              size={19}
+              strokeWidth={2.3}
+            />
+            <Text
+              style={[
+                styles.signOutLabel,
+                { color: scheme === 'dark' ? colors.textPrimary : colors.primary },
+              ]}
+            >
               {t('profile.signOut')}
             </Text>
-          </Pressable>
+          </PressableScale>
           <Text style={[styles.version, { color: colors.textSecondary }]}>
             {`${t('app.name')} · ${t('drawer.version', { version: Constants.expoConfig?.version ?? '' })}`}
           </Text>
@@ -538,11 +547,18 @@ const styles = StyleSheet.create({
     marginVertical: spacing.sm,
   },
   spacer: { flex: 1 },
-  footer: { paddingHorizontal: spacing.md, gap: 2 },
+  footer: { paddingHorizontal: spacing.lg, gap: 10 },
+  signOut: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: 999,
+  },
+  signOutLabel: { fontSize: 15, fontWeight: typography.weight.heavy },
   version: {
     fontSize: 12,
     fontWeight: typography.weight.semibold,
-    paddingHorizontal: spacing.md,
-    textAlign: 'left',
+    textAlign: 'center',
   },
 });
