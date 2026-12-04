@@ -2,7 +2,7 @@ import { palette, radius, typography } from '@cgb/ui-tokens';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Animated, StyleSheet, Text } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTabBarClearance } from '../navigation/TabBar';
 import { useOnline } from '../network/connectivity';
 import { useTheme } from '../theme/ThemeProvider';
 import { useReduceMotion } from '../useReduceMotion';
@@ -13,16 +13,16 @@ const BACK_ONLINE_MS = 2200;
 type Shown = 'offline' | 'back' | null;
 
 /**
- * App-wide connection pill under the status bar. Slides in when the connection drops, stays
+ * App-wide connection pill floating just above the tab bar, clear of screen titles. Slides in when the connection drops, stays
  * while offline, turns green with "Back online" when it returns, then slides away.
  */
 export function OfflineBanner() {
   const { t } = useTranslation();
   const { colors, scheme } = useTheme();
-  const insets = useSafeAreaInsets();
+  const clearance = useTabBarClearance();
   const reduceMotion = useReduceMotion();
   const online = useOnline();
-  const [shown, setShown] = useState<Shown>(null);
+  const [shown, setShown] = useState<Shown>(online ? null : 'offline');
   const [wasOnline, setWasOnline] = useState(online);
   const [slide] = useState(() => new Animated.Value(0));
 
@@ -64,12 +64,12 @@ export function OfflineBanner() {
       style={[
         styles.pill,
         {
-          top: insets.top + 6,
+          bottom: clearance,
           backgroundColor: bg,
           borderColor: offline && scheme === 'dark' ? colors.border : 'transparent',
           opacity: slide,
           transform: [
-            { translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [-24, 0] }) },
+            { translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) },
             { scale: slide.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) },
           ],
         },
