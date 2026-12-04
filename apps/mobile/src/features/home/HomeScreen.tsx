@@ -24,12 +24,6 @@ import { Bone, Skeleton } from '../../shared/ui/Skeleton';
 
 const DEFAULT_DAILY_GOAL = 10_000;
 
-const statusIcons: Record<'syncing' | 'synced' | 'offline', IconName> = {
-  syncing: 'sync',
-  synced: 'check',
-  offline: 'cloud',
-};
-
 function moodKey(percent: number) {
   if (percent >= 100) return 'home.mood.done';
   if (percent >= 70) return 'home.mood.almost';
@@ -50,7 +44,7 @@ function useNow() {
 export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
   const { t, i18n } = useTranslation();
   const { colors, scheme } = useTheme();
-  const { health, days, today, sync, refresh, connect } = useActivity(employee.id);
+  const { health, days, today, refresh, connect } = useActivity(employee.id);
   const { profile } = useProfileState();
   const rank =
     profile && !profile.settings.hideSteps && profile.stats.rank !== null
@@ -170,6 +164,8 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
             rank={rank}
             rankLabel={t('home.pill.ranking')}
             onRankPress={() => router.navigate('/rankings')}
+            onStepsPress={() => router.navigate('/history')}
+            onRingPress={() => router.navigate('/history')}
             progress={steps / goal}
             reached={steps >= goal}
             percent={`${format(Math.min(percent, 100))}%`}
@@ -193,23 +189,6 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
           <Text style={[styles.sectionTitle, { color: colors.primary }]}>
             {t('home.todayTitle')}
           </Text>
-          {sync !== 'idle' && (
-            <View
-              style={[styles.status, { backgroundColor: colors.surfaceMuted }]}
-              accessible
-              accessibilityLabel={t(`home.sync.${sync}`)}
-            >
-              <Icon
-                name={statusIcons[sync]}
-                color={colors.textSecondary}
-                size={13}
-                strokeWidth={2.5}
-              />
-              <Text style={[styles.statusText, { color: colors.textSecondary }]}>
-                {t(`home.status.${sync}`)}
-              </Text>
-            </View>
-          )}
         </View>
 
         {health === 'checking' && !today ? (
@@ -318,15 +297,6 @@ const styles = StyleSheet.create({
     marginBottom: -spacing.sm,
   },
   sectionTitle: { fontSize: 24, fontWeight: typography.weight.bold, textAlign: 'left' },
-  status: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    borderRadius: radius.pill,
-  },
-  statusText: { fontSize: 12, fontWeight: typography.weight.semibold },
   tiles: { flexDirection: 'row', gap: spacing.md, paddingHorizontal: spacing.lg },
   tile: {
     flex: 1,

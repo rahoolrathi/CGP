@@ -7,7 +7,6 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../shared/i18n';
 import { useSession } from '../features/auth/data/session';
 import { ThemeProvider, useTheme } from '../shared/theme/ThemeProvider';
-import { OfflineBanner } from '../shared/ui/OfflineBanner';
 
 // Optional so a dev build made before this module was added keeps running.
 const navigationBar = requireOptionalNativeModule<{
@@ -54,7 +53,6 @@ function ThemedStack() {
           <Stack.Screen name="forgot-password" />
         </Stack.Protected>
       </Stack>
-      <OfflineBanner />
     </>
   );
 }

@@ -12,6 +12,8 @@ interface StatPillProps {
   rank: string;
   rankLabel: string;
   onRankPress: () => void;
+  onStepsPress: () => void;
+  onRingPress: () => void;
   progress: number;
   reached: boolean;
   percent: string;
@@ -40,7 +42,12 @@ export function StatPill(props: StatPillProps) {
           },
         ]}
       >
-        <Stat icon="footprints" value={props.steps} label={props.stepsLabel} />
+        <Stat
+          icon="footprints"
+          value={props.steps}
+          label={props.stepsLabel}
+          onPress={props.onStepsPress}
+        />
         <View style={{ width: circle }} />
         <Stat
           icon="trophy"
@@ -50,7 +57,10 @@ export function StatPill(props: StatPillProps) {
         />
       </View>
 
-      <View
+      <PressableScale
+        onPress={props.onRingPress}
+        accessibilityRole="button"
+        accessibilityLabel={props.ringLabel}
         style={[
           styles.circle,
           { width: circle, height: circle, backgroundColor: colors.surface, boxShadow: shadow },
@@ -79,7 +89,7 @@ export function StatPill(props: StatPillProps) {
             {props.percentCaption}
           </Text>
         </GoalRing>
-      </View>
+      </PressableScale>
     </View>
   );
 }
