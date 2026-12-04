@@ -23,8 +23,8 @@ internal static class WebApplicationExtensions
         }
 
         app.UseCors(AppConstants.AdminWebCorsPolicy);
-        app.UseRateLimiter();
         app.UseAuthentication();
+        app.UseRateLimiter();
         app.UseAuthorization();
 
         if (app.Environment.IsDevelopment())

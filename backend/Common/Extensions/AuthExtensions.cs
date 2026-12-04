@@ -60,6 +60,12 @@ internal static class AuthExtensions
             RateLimitPartition.GetFixedWindowLimiter(
                 context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = permitLimit, Window = TimeSpan.FromMinutes(1) }));
+
+        var writes = configuration.GetValue("RateLimiting:WritesPerMinute", 30);
+        options.AddPolicy(AuthPolicies.WriteRateLimit, context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                context.User.FindFirst(AuthClaims.Subject)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = writes, Window = TimeSpan.FromMinutes(1) }));
         return options;
     }
 

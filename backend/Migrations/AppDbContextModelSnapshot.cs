@@ -1076,6 +1076,287 @@ namespace CgbSteps.Api.Migrations
                     b.ToTable("employees", (string)null);
                 });
 
+            modelBuilder.Entity("CgbSteps.Api.Features.Kudos.Entities.KudosCoinEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Coins")
+                        .HasColumnType("integer")
+                        .HasColumnName("coins");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("GiverId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("giver_id");
+
+                    b.Property<bool>("IsGift")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_gift");
+
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("post_id");
+
+                    b.PrimitiveCollection<List<Guid>>("RecipientIds")
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("recipient_ids");
+
+                    b.HasKey("Id")
+                        .HasName("pk_kudos_coin_events");
+
+                    b.HasIndex("GiverId")
+                        .HasDatabaseName("ix_kudos_coin_events_giver_id");
+
+                    b.HasIndex("PostId")
+                        .HasDatabaseName("ix_kudos_coin_events_post_id");
+
+                    b.ToTable("kudos_coin_events", (string)null);
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Kudos.Entities.KudosComment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("HiddenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("hidden_at");
+
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("post_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id")
+                        .HasName("pk_kudos_comments");
+
+                    b.HasIndex("AuthorId")
+                        .HasDatabaseName("ix_kudos_comments_author_id");
+
+                    b.HasIndex("PostId")
+                        .HasDatabaseName("ix_kudos_comments_post_id");
+
+                    b.ToTable("kudos_comments", (string)null);
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Kudos.Entities.KudosPost", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("EqualSplit")
+                        .HasColumnType("boolean")
+                        .HasColumnName("equal_split");
+
+                    b.Property<DateTimeOffset?>("HiddenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("hidden_at");
+
+                    b.Property<string>("HiddenReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("hidden_reason");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(280)
+                        .HasColumnType("character varying(280)")
+                        .HasColumnName("message");
+
+                    b.Property<long>("Seq")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("seq");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Seq"));
+
+                    b.Property<string>("Sticker")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("sticker");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_kudos_posts");
+
+                    b.HasIndex("AuthorId")
+                        .HasDatabaseName("ix_kudos_posts_author_id");
+
+                    b.HasIndex("Seq")
+                        .IsUnique()
+                        .HasDatabaseName("ix_kudos_posts_seq");
+
+                    b.ToTable("kudos_posts", (string)null);
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Kudos.Entities.KudosReaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("CommentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("comment_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Emoji")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("emoji");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("employee_id");
+
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("post_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_kudos_reactions");
+
+                    b.HasIndex("CommentId")
+                        .HasDatabaseName("ix_kudos_reactions_comment_id");
+
+                    b.HasIndex("EmployeeId")
+                        .HasDatabaseName("ix_kudos_reactions_employee_id");
+
+                    b.HasIndex("PostId", "CommentId", "EmployeeId", "Emoji")
+                        .IsUnique()
+                        .HasDatabaseName("ix_kudos_reactions_post_id_comment_id_employee_id_emoji");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("PostId", "CommentId", "EmployeeId", "Emoji"), false);
+
+                    b.ToTable("kudos_reactions", (string)null);
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Kudos.Entities.KudosRecipient", b =>
+                {
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("post_id");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("employee_id");
+
+                    b.Property<int>("FromGifts")
+                        .HasColumnType("integer")
+                        .HasColumnName("from_gifts");
+
+                    b.Property<int>("FromKudos")
+                        .HasColumnType("integer")
+                        .HasColumnName("from_kudos");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.HasKey("PostId", "EmployeeId")
+                        .HasName("pk_kudos_recipients");
+
+                    b.HasIndex("EmployeeId")
+                        .HasDatabaseName("ix_kudos_recipients_employee_id");
+
+                    b.ToTable("kudos_recipients", (string)null);
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Kudos.Entities.KudosReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("CommentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("comment_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("post_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("ReporterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reporter_id");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_kudos_reports");
+
+                    b.HasIndex("CommentId")
+                        .HasDatabaseName("ix_kudos_reports_comment_id");
+
+                    b.HasIndex("ReporterId")
+                        .HasDatabaseName("ix_kudos_reports_reporter_id");
+
+                    b.HasIndex("ResolvedAt")
+                        .HasDatabaseName("ix_kudos_reports_resolved_at");
+
+                    b.HasIndex("PostId", "CommentId", "ReporterId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_kudos_reports_post_id_comment_id_reporter_id");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("PostId", "CommentId", "ReporterId"), false);
+
+                    b.ToTable("kudos_reports", (string)null);
+                });
+
             modelBuilder.Entity("CgbSteps.Api.Features.Notifications.Entities.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1501,6 +1782,113 @@ namespace CgbSteps.Api.Migrations
                         .HasConstraintName("fk_employees_departments_department_id");
 
                     b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Kudos.Entities.KudosCoinEvent", b =>
+                {
+                    b.HasOne("CgbSteps.Api.Features.Employees.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("GiverId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_kudos_coin_events_employees_giver_id");
+
+                    b.HasOne("CgbSteps.Api.Features.Kudos.Entities.KudosPost", null)
+                        .WithMany()
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_kudos_coin_events_kudos_post_post_id");
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Kudos.Entities.KudosComment", b =>
+                {
+                    b.HasOne("CgbSteps.Api.Features.Employees.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_kudos_comments_employees_author_id");
+
+                    b.HasOne("CgbSteps.Api.Features.Kudos.Entities.KudosPost", null)
+                        .WithMany()
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_kudos_comments_kudos_post_post_id");
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Kudos.Entities.KudosPost", b =>
+                {
+                    b.HasOne("CgbSteps.Api.Features.Employees.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_kudos_posts_employees_author_id");
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Kudos.Entities.KudosReaction", b =>
+                {
+                    b.HasOne("CgbSteps.Api.Features.Kudos.Entities.KudosComment", null)
+                        .WithMany()
+                        .HasForeignKey("CommentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_kudos_reactions_kudos_comments_comment_id");
+
+                    b.HasOne("CgbSteps.Api.Features.Employees.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_kudos_reactions_employees_employee_id");
+
+                    b.HasOne("CgbSteps.Api.Features.Kudos.Entities.KudosPost", null)
+                        .WithMany()
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_kudos_reactions_kudos_posts_post_id");
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Kudos.Entities.KudosRecipient", b =>
+                {
+                    b.HasOne("CgbSteps.Api.Features.Employees.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_kudos_recipients_employees_employee_id");
+
+                    b.HasOne("CgbSteps.Api.Features.Kudos.Entities.KudosPost", null)
+                        .WithMany()
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_kudos_recipients_kudos_posts_post_id");
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Kudos.Entities.KudosReport", b =>
+                {
+                    b.HasOne("CgbSteps.Api.Features.Kudos.Entities.KudosComment", null)
+                        .WithMany()
+                        .HasForeignKey("CommentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_kudos_reports_kudos_comments_comment_id");
+
+                    b.HasOne("CgbSteps.Api.Features.Kudos.Entities.KudosPost", null)
+                        .WithMany()
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_kudos_reports_kudos_posts_post_id");
+
+                    b.HasOne("CgbSteps.Api.Features.Employees.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_kudos_reports_employees_reporter_id");
                 });
 
             modelBuilder.Entity("CgbSteps.Api.Features.Notifications.Entities.Notification", b =>
