@@ -23,6 +23,7 @@ import {
 import { notificationsActions, UNDO_MS, useNotificationsState } from './data/notificationsStore';
 import { NotificationRow, type RowTone } from './ui/NotificationRow';
 import { Bone, Skeleton } from '../../shared/ui/Skeleton';
+import { ErrorState } from '../../shared/ui/ErrorState';
 
 const QATAR_OFFSET_MS = 3 * 60 * 60 * 1000;
 const qatarDay = (ms: number) => new Date(ms + QATAR_OFFSET_MS).toISOString().slice(0, 10);
@@ -327,18 +328,10 @@ export function NotificationsScreen() {
           ))}
         </Skeleton>
       ) : status === 'error' ? (
-        <View style={styles.center}>
-          <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
-            {t('notifications.loadError')}
-          </Text>
-          <PressableScale
-            onPress={() => void notificationsActions.load(true)}
-            accessibilityRole="button"
-            style={[styles.retry, { backgroundColor: colors.primary }]}
-          >
-            <Text style={[styles.retryText, { color: colors.onPrimary }]}>{t('common.retry')}</Text>
-          </PressableScale>
-        </View>
+        <ErrorState
+          message={t('notifications.loadError')}
+          onRetry={() => void notificationsActions.load(true)}
+        />
       ) : groups.length === 0 ? (
         <View style={styles.center}>
           <View style={[styles.emptyArt, { backgroundColor: colors.primaryMuted }]}>

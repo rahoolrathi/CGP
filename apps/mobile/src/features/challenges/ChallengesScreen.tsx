@@ -31,6 +31,7 @@ import {
 import { FinishedTile, JoinCard, MyChallengeCard, UpcomingRow } from './ui/ChallengeCards';
 import { Confetti, Hexagon } from './ui/Graphics';
 import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
+import { ErrorState } from '../../shared/ui/ErrorState';
 
 const open = (id: string) => router.push({ pathname: '/challenges/[id]', params: { id } });
 
@@ -181,20 +182,10 @@ export function ChallengesScreen() {
         </ScrollView>
 
         {!state.list && state.status === 'error' ? (
-          <View style={styles.message}>
-            <Text style={[styles.messageTitle, { color: colors.textPrimary }]}>
-              {t('challenges.loadError')}
-            </Text>
-            <PressableScale
-              onPress={() => void challengesActions.retry()}
-              accessibilityRole="button"
-              style={[styles.messageButton, { backgroundColor: colors.primary }]}
-            >
-              <Text style={[styles.messageButtonText, { color: colors.onPrimary }]}>
-                {t('common.retry')}
-              </Text>
-            </PressableScale>
-          </View>
+          <ErrorState
+            message={t('challenges.loadError')}
+            onRetry={() => void challengesActions.retry()}
+          />
         ) : !state.list ? (
           <Skeleton style={styles.skeleton}>
             <Bone w="40%" h={18} />

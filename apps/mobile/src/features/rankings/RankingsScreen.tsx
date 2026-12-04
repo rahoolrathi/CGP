@@ -23,6 +23,7 @@ import { Podium, type PodiumItem } from './ui/Podium';
 import { DepartmentRow, MyDepartmentCard, MyRankCard, PersonRow } from './ui/RankingCards';
 import { DepartmentSheet, PersonSheet } from './ui/RankingSheets';
 import { Bone, BoneCard, BoneRow, Skeleton } from '../../shared/ui/Skeleton';
+import { ErrorState } from '../../shared/ui/ErrorState';
 
 const QATAR_OFFSET_MS = 3 * 60 * 60 * 1000;
 
@@ -237,20 +238,10 @@ export function RankingsScreen() {
         </View>
 
         {!ready && status === 'error' ? (
-          <View style={styles.empty}>
-            <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
-              {t('rankings.loadError')}
-            </Text>
-            <PressableScale
-              onPress={() => void rankingsActions.retry()}
-              accessibilityRole="button"
-              style={[styles.retry, { backgroundColor: colors.primary }]}
-            >
-              <Text style={[styles.retryText, { color: colors.onPrimary }]}>
-                {t('common.retry')}
-              </Text>
-            </PressableScale>
-          </View>
+          <ErrorState
+            message={t('rankings.loadError')}
+            onRetry={() => void rankingsActions.retry()}
+          />
         ) : !ready ? (
           <Skeleton style={styles.skeleton}>
             <View style={[styles.skPodium, { backgroundColor: palette.maroon500 }]}>

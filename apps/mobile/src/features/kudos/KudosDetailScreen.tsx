@@ -44,6 +44,7 @@ import {
 } from './ui/parts';
 import { Toast, useToast } from '../../shared/ui/Toast';
 import { WallSkeleton } from './ui/PostSkeleton';
+import { ErrorState } from '../../shared/ui/ErrorState';
 
 type Sheet = 'people' | 'coins' | null;
 
@@ -73,21 +74,13 @@ export function KudosDetailScreen({ postId }: { postId: string }) {
       {post ? (
         <Detail post={post} />
       ) : failed ? (
-        <View style={styles.center}>
-          <Text style={[styles.centerText, { color: colors.textSecondary }]}>
-            {t(`kudos.errors.${failed}`, { max: kudosRules.maxRecipients })}
-          </Text>
-          <PressableScale
-            onPress={() => {
-              setFailed(null);
-              void kudosActions.loadPost(postId).then(setFailed);
-            }}
-            accessibilityRole="button"
-            style={[styles.retry, { backgroundColor: colors.primary }]}
-          >
-            <Text style={[styles.retryText, { color: colors.onPrimary }]}>{t('common.retry')}</Text>
-          </PressableScale>
-        </View>
+        <ErrorState
+          message={t(`kudos.errors.${failed}`, { max: kudosRules.maxRecipients })}
+          onRetry={() => {
+            setFailed(null);
+            void kudosActions.loadPost(postId).then(setFailed);
+          }}
+        />
       ) : (
         <View style={styles.content}>
           <WallSkeleton count={1} />

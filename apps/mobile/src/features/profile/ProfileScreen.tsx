@@ -24,6 +24,7 @@ import { Row, Section, Stepper, Toggle } from './ui/controls';
 import { activityBars, BmiGauge, interestIcons, LevelBars } from './ui/health';
 import { AccountSheets, type AccountSheet } from './ui/AccountSheets';
 import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
+import { ErrorState } from '../../shared/ui/ErrorState';
 
 export function ProfileScreen() {
   const { t, i18n } = useTranslation();
@@ -74,15 +75,10 @@ export function ProfileScreen() {
         <View style={styles.skeletonWrap}>
           {status === 'error' ? null : <ProfileSkeleton />}
           {status === 'error' ? (
-            <PressableScale
-              onPress={() => void profileActions.load(true)}
-              style={styles.retry}
-              accessibilityRole="button"
-            >
-              <Text style={{ color: colors.primary, fontWeight: typography.weight.bold }}>
-                {t('common.retry')}
-              </Text>
-            </PressableScale>
+            <ErrorState
+              message={t('profile.loadError')}
+              onRetry={() => void profileActions.load(true)}
+            />
           ) : null}
         </View>
       </View>

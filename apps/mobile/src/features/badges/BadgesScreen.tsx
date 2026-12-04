@@ -15,6 +15,7 @@ import { BadgeReveal } from './ui/BadgeReveal';
 import { BadgeSheet } from './ui/BadgeSheet';
 import { MedalArt } from './ui/MedalArt';
 import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
+import { ErrorState } from '../../shared/ui/ErrorState';
 
 const filterIcon: Record<BadgeCategory, IconName> = {
   steps: 'footprints',
@@ -99,18 +100,7 @@ export function BadgesScreen() {
       {state.status === 'loading' ? (
         <BadgesSkeleton />
       ) : state.status === 'error' ? (
-        <View style={styles.error}>
-          <Text style={[styles.errorText, { color: colors.textSecondary }]}>
-            {t('badges.loadError')}
-          </Text>
-          <PressableScale
-            onPress={() => void badgesActions.load(true)}
-            accessibilityRole="button"
-            style={[styles.retry, { backgroundColor: colors.primary }]}
-          >
-            <Text style={[styles.retryText, { color: colors.onPrimary }]}>{t('common.retry')}</Text>
-          </PressableScale>
-        </View>
+        <ErrorState message={t('badges.loadError')} onRetry={() => void badgesActions.load(true)} />
       ) : (
         <ScrollView
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}

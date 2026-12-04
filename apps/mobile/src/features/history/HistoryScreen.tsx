@@ -1,11 +1,10 @@
 import { radius, spacing, typography } from '@cgb/ui-tokens';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { AppHeader } from '../../shared/navigation/AppHeader';
 import { useTabBarClearance } from '../../shared/navigation/TabBar';
 import { useTheme } from '../../shared/theme/ThemeProvider';
-import { PressableScale } from '../../shared/ui/PressableScale';
 import { Toast, useToast } from '../../shared/ui/Toast';
 import {
   addDays,
@@ -23,6 +22,7 @@ import { DaySheet, StreakSheet } from './ui/HistorySheets';
 import { MonthCalendar } from './ui/MonthCalendar';
 import { StreakCard } from './ui/StreakCard';
 import { HistorySkeleton } from './ui/HistorySkeleton';
+import { ErrorState } from '../../shared/ui/ErrorState';
 
 /**
  * History: streak and coin unlocks, a month calendar of day rings, an activity chart
@@ -80,20 +80,7 @@ export function HistoryScreen() {
       <View style={[styles.screen, { backgroundColor: colors.background }]}>
         <AppHeader title={t('history.title')} />
         {state.status === 'error' ? (
-          <View style={styles.empty}>
-            <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
-              {t('history.loadError')}
-            </Text>
-            <PressableScale
-              onPress={() => void historyActions.load()}
-              accessibilityRole="button"
-              style={[styles.retry, { backgroundColor: colors.primary }]}
-            >
-              <Text style={[styles.retryText, { color: colors.onPrimary }]}>
-                {t('common.retry')}
-              </Text>
-            </PressableScale>
-          </View>
+          <ErrorState message={t('history.loadError')} onRetry={() => void historyActions.load()} />
         ) : (
           <HistorySkeleton style={styles.content} />
         )}

@@ -28,6 +28,7 @@ import { goalText, kmOf, looks, progressView, timeLabel } from './ui/look';
 import { RouteLine } from './ui/RouteLine';
 import { Spinner } from '../../shared/ui/Spinner';
 import { Bone, BoneCard, BoneRow, Skeleton } from '../../shared/ui/Skeleton';
+import { ErrorState } from '../../shared/ui/ErrorState';
 
 type Tab = 'board' | 'me' | 'about';
 
@@ -81,16 +82,10 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
         ]}
       >
         <>
-          <Text style={[styles.messageTitle, { color: colors.textPrimary }]}>
-            {t('challenges.errors.detail')}
-          </Text>
-          <PressableScale
-            onPress={() => void challengesActions.retryDetail(challengeId)}
-            accessibilityRole="button"
-            style={[styles.wide, { backgroundColor: colors.primary }]}
-          >
-            <Text style={[styles.wideText, { color: colors.onPrimary }]}>{t('common.retry')}</Text>
-          </PressableScale>
+          <ErrorState
+            message={t('challenges.errors.detail')}
+            onRetry={() => void challengesActions.retryDetail(challengeId)}
+          />
           <PressableScale onPress={goBack} accessibilityRole="button" style={styles.link}>
             <Text style={[styles.linkText, { color: colors.primary }]}>{t('common.close')}</Text>
           </PressableScale>
@@ -277,20 +272,11 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
             <View style={styles.body}>
               {!detail ? (
                 status === 'error' ? (
-                  <View style={styles.center}>
-                    <Text style={[styles.note, { color: colors.textSecondary }]}>
-                      {t('challenges.errors.detail')}
-                    </Text>
-                    <PressableScale
-                      onPress={() => void challengesActions.retryDetail(challenge.id)}
-                      accessibilityRole="button"
-                      style={styles.link}
-                    >
-                      <Text style={[styles.linkText, { color: colors.primary }]}>
-                        {t('common.retry')}
-                      </Text>
-                    </PressableScale>
-                  </View>
+                  <ErrorState
+                    compact
+                    message={t('challenges.errors.detail')}
+                    onRetry={() => void challengesActions.retryDetail(challenge.id)}
+                  />
                 ) : (
                   <Skeleton
                     style={[styles.card, styles.skCard, { backgroundColor: colors.surface }]}

@@ -18,6 +18,7 @@ import { AMOUNT_RANGE, GOAL_RANGE, QUICK_AMOUNTS, totalMl, type WaterEntry } fro
 import { waterActions, useWaterState } from './data/waterStore';
 import { Bottle } from './ui/Bottle';
 import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
+import { ErrorState } from '../../shared/ui/ErrorState';
 
 const iconFor = (ml: number): IconName => (ml <= 150 ? 'cup' : ml <= 300 ? 'glass' : 'bottle');
 
@@ -71,15 +72,10 @@ export function WaterScreen() {
         <View style={styles.skeletonWrap}>
           {status === 'error' ? null : <WaterSkeleton />}
           {status === 'error' ? (
-            <PressableScale
-              onPress={() => void waterActions.load(true)}
-              accessibilityRole="button"
-              style={styles.retry}
-            >
-              <Text style={{ color: colors.primary, fontWeight: typography.weight.bold }}>
-                {t('common.retry')}
-              </Text>
-            </PressableScale>
+            <ErrorState
+              message={t('water.loadError')}
+              onRetry={() => void waterActions.load(true)}
+            />
           ) : null}
         </View>
       </View>

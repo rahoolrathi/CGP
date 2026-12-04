@@ -4,6 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../shared/i18n';
 import { useSession } from '../features/auth/data/session';
 import { ThemeProvider, useTheme } from '../shared/theme/ThemeProvider';
+import { OfflineBanner } from '../shared/ui/OfflineBanner';
 
 function ThemedStack() {
   const { scheme, colors } = useTheme();
@@ -39,6 +40,7 @@ function ThemedStack() {
           <Stack.Screen name="forgot-password" />
         </Stack.Protected>
       </Stack>
+      <OfflineBanner />
     </>
   );
 }

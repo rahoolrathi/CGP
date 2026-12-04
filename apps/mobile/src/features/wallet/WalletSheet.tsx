@@ -29,6 +29,7 @@ import {
 import { useWallet } from './data/useWallet';
 import { BrandLoader } from '../../shared/ui/BrandLoader';
 import { Bone, Skeleton } from '../../shared/ui/Skeleton';
+import { ErrorState } from '../../shared/ui/ErrorState';
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -340,14 +341,7 @@ function WalletBody({ initialSource }: { initialSource: CoinSource | 'all' }) {
             ))}
           </Skeleton>
         ) : wallet.status === 'error' ? (
-          <View style={styles.state}>
-            <Text style={[styles.stateText, { color: colors.textSecondary }]}>
-              {t('wallet.error')}
-            </Text>
-            <PressableScale onPress={wallet.retry} accessibilityRole="button">
-              <Text style={[styles.retry, { color: colors.primary }]}>{t('common.retry')}</Text>
-            </PressableScale>
-          </View>
+          <ErrorState compact message={t('wallet.error')} onRetry={wallet.retry} />
         ) : (
           <View style={styles.state}>
             <CoinIcon size={32} />

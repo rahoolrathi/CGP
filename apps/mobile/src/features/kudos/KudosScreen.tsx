@@ -37,6 +37,7 @@ import { Toast, useToast } from '../../shared/ui/Toast';
 import { WalletSheet } from '../wallet/WalletSheet';
 import { BrandLoader } from '../../shared/ui/BrandLoader';
 import { WallSkeleton } from './ui/PostSkeleton';
+import { ErrorState } from '../../shared/ui/ErrorState';
 
 const FAB_SIZE = 60;
 /** Scroll distance in one direction before the wallet hides or comes back. */
@@ -226,20 +227,7 @@ export function KudosScreen() {
             firstLoad ? (
               <WallSkeleton />
             ) : state.status === 'error' ? (
-              <View style={styles.empty}>
-                <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
-                  {t('kudos.loadError')}
-                </Text>
-                <PressableScale
-                  onPress={() => void kudosActions.load()}
-                  accessibilityRole="button"
-                  style={[styles.retry, { backgroundColor: colors.primary }]}
-                >
-                  <Text style={[styles.retryText, { color: colors.onPrimary }]}>
-                    {t('common.retry')}
-                  </Text>
-                </PressableScale>
-              </View>
+              <ErrorState message={t('kudos.loadError')} onRetry={() => void kudosActions.load()} />
             ) : (
               <EmptyWall filtered={state.filter !== 'all'} />
             )

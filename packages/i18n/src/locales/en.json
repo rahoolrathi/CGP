@@ -1278,7 +1278,8 @@
       "yoga": "Yoga",
       "gym": "Gym",
       "hike": "Hiking"
-    }
+    },
+    "loadError": "Couldn't load your profile."
   },
   "water": {
     "title": "Water",
@@ -1311,7 +1312,8 @@
     "add": "Add",
     "suggested": "Suggested {{ml}} ml",
     "suggestedFor": "Suggested {{ml}} ml · {{kg}} kg",
-    "a11y": "{{ml}} of {{goal}} millilitres, {{percent}} percent"
+    "a11y": "{{ml}} of {{goal}} millilitres, {{percent}} percent",
+    "loadError": "Couldn't load your water log."
   },
   "notifications": {
     "title": "Notifications",
@@ -1530,5 +1532,11 @@
         "body": "Coins unlock looks and extras in the app."
       }
     }
+  },
+  "network": {
+    "offline": "No internet connection",
+    "back": "Back online",
+    "offlineTitle": "You're offline",
+    "offlineBody": "Check your Wi-Fi or mobile data. We'll reload as soon as you're back."
   }
 }
