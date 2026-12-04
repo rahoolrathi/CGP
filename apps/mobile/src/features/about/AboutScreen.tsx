@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, Easing, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { appInfo } from '../../shared/appInfo';
@@ -44,21 +45,14 @@ export function AboutScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + spacing.lg }}
         showsVerticalScrollIndicator={false}
+        overScrollMode="never"
+        bounces={false}
       >
         <View style={[styles.hero, { paddingTop: insets.top + spacing.sm }]}>
           <BrandBackdrop id="about" />
-          <View style={styles.heroBar}>
-            <PressableScale
-              onPress={goBack}
-              accessibilityRole="button"
-              accessibilityLabel={t('common.back')}
-              style={styles.back}
-            >
-              <Icon name="back" color={palette.neutral0} size={22} />
-            </PressableScale>
-          </View>
+          <View style={styles.heroBar} />
           <Logo />
           <Text style={styles.appName} accessibilityRole="header">
             {t('app.name')}
@@ -107,6 +101,16 @@ export function AboutScreen() {
           </Section>
         </View>
       </ScrollView>
+
+      <StatusBar style="light" />
+      <PressableScale
+        onPress={goBack}
+        accessibilityRole="button"
+        accessibilityLabel={t('common.back')}
+        style={[styles.back, { top: insets.top + spacing.sm }]}
+      >
+        <Icon name="back" color={palette.neutral0} size={22} />
+      </PressableScale>
 
       <BottomSheet
         visible={sheet !== null}
@@ -213,12 +217,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: palette.maroon500,
   },
-  heroBar: { alignSelf: 'stretch', flexDirection: 'row', paddingHorizontal: spacing.lg },
+  heroBar: { height: minTouchTarget + 4 },
   back: {
+    position: 'absolute',
+    start: spacing.lg,
     width: minTouchTarget + 4,
     height: minTouchTarget + 4,
     borderRadius: radius.pill,
-    backgroundColor: 'rgba(255,255,255,0.14)',
+    backgroundColor: 'rgba(94,14,38,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
   },

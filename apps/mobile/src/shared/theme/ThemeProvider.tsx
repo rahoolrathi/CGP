@@ -1,6 +1,6 @@
 import { colors, type ColorScheme, type ThemeColors } from '@cgb/ui-tokens';
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Appearance, useColorScheme } from 'react-native';
 import { preferences } from '../storage';
 
 export const themePreferences = ['system', 'light', 'dark'] as const;
@@ -24,6 +24,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(readPreference);
   const system = useColorScheme() === 'dark' ? 'dark' : 'light';
   const scheme = preference === 'system' ? system : preference;
+
+  // Tell Android too, so system bars, dialogs and pickers follow the app's theme.
+  useEffect(() => {
+    Appearance.setColorScheme(preference === 'system' ? 'unspecified' : preference);
+  }, [preference]);
 
   const value = useMemo<ThemeContextValue>(
     () => ({

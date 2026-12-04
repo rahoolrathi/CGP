@@ -92,6 +92,7 @@ export function HistoryScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <AppHeader title={t('history.title')} />
       <ScrollView
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: clearance + spacing.lg }]}
         refreshControl={
           <RefreshControl

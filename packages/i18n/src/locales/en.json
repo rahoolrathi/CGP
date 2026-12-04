@@ -289,7 +289,7 @@
     },
     "gift": {
       "title": "Gift coins to {{name}}",
-      "note": "Coins are for recognition only. {{left}} coins left today.",
+      "note": "{{left}} left today",
       "unit": "coins",
       "send": "Send {{count}} coins",
       "titleAll": "Gift coins to all {{count}}",
@@ -1303,7 +1303,7 @@
     "weekA11y_one": "Goal reached on {{count}} day this week",
     "weekA11y_other": "Goal reached on {{count}} days this week",
     "reminders": "Reminders",
-    "remindersOn": "Every 2 hours · 9:00–21:00",
+    "remindersOn": "Every 2 h · 9:00–21:00",
     "remindersOff": "Off",
     "goal": "Daily goal",
     "goalSaved": "Goal saved",

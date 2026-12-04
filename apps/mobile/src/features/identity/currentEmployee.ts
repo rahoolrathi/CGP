@@ -23,3 +23,24 @@ export function useCurrentEmployee(): CurrentEmployee {
 export function getCurrentEmployee(): CurrentEmployee {
   return getSession().employee ?? SIGNED_OUT;
 }
+
+/**
+ * A data source tied to the signed-in employee, built on first use and rebuilt when a
+ * different employee signs in. Module-level repositories are created at import time, before
+ * sign-in, so building them eagerly would capture the empty signed-out employee.
+ */
+export function perEmployee<T extends object>(create: () => T): T {
+  let built: { id: string; value: T } | null = null;
+  const current = (): T => {
+    const id = getCurrentEmployee().id;
+    if (built?.id !== id) built = { id, value: create() };
+    return built.value;
+  };
+  return new Proxy({} as T, {
+    get(_, key) {
+      const value = current();
+      const member: unknown = Reflect.get(value, key);
+      return typeof member === 'function' ? member.bind(value) : member;
+    },
+  });
+}

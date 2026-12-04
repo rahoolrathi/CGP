@@ -9,6 +9,7 @@ import {
   type HealthStatus,
 } from './healthConnect';
 import { lastQatarDays } from './qatarDay';
+import { connectivity } from '../../shared/network/connectivity';
 
 const DAYS_TO_SYNC = 7;
 
@@ -38,7 +39,8 @@ export function useActivity(employeeId: string) {
       setFlagged(saved.filter((day) => day.isFlagged));
       setSync('synced');
     } catch {
-      setSync('offline');
+      // Only say "offline" when the phone really is; a server hiccup retries quietly on next focus.
+      setSync(connectivity.isOnline() ? 'idle' : 'offline');
     }
   }, [employeeId]);
 

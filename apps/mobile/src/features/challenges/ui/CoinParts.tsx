@@ -7,6 +7,7 @@ import { CoinIcon } from '../../../shared/ui/CoinIcon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
 import { useReduceMotion } from '../../../shared/useReduceMotion';
 import type { ChallengeSummary } from '../data';
+import { useCoinBalance } from '../../../shared/coins/coinBalance';
 
 /** The most coins one person can earn in a challenge. */
 export const topReward = (c: ChallengeSummary) =>
@@ -66,13 +67,14 @@ export function EarnLine({ challenge }: { challenge: ChallengeSummary }) {
  * so the employee sees where the coins went.
  */
 export function CoinBalancePill({
-  balance,
+  balance: given,
   onPress,
 }: {
   balance: number | null;
   /** Opens the wallet. */
   onPress?: () => void;
 }) {
+  const balance = useCoinBalance(given);
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();

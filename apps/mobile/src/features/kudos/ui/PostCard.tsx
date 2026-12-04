@@ -1,7 +1,7 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { I18nManager, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { Icon } from '../../../shared/ui/Icon';
@@ -97,7 +97,7 @@ export const PostCard = memo(function PostCard({
                 people={recipients}
                 size={28}
                 max={2}
-                overlap={11}
+                overlap={5}
                 ring={colors.surface}
               />
             </View>
@@ -175,11 +175,17 @@ export const PostCard = memo(function PostCard({
             pressedScale={0.94}
             accessibilityRole="button"
             accessibilityLabel={t('kudos.card.readMore')}
-            style={styles.more}
+            style={[styles.more, morePlacement(post.message)]}
           >
             <Svg width={28} height={22}>
               <Defs>
-                <LinearGradient id={`fade-${post.id}`} x1="0" y1="0" x2="1" y2="0">
+                <LinearGradient
+                  id={`fade-${post.id}`}
+                  x1={rtlText(post.message) ? '1' : '0'}
+                  y1="0"
+                  x2={rtlText(post.message) ? '0' : '1'}
+                  y2="0"
+                >
                   <Stop offset="0" stopColor={colors.surface} stopOpacity={0} />
                   <Stop offset="1" stopColor={colors.surface} stopOpacity={1} />
                 </LinearGradient>
@@ -254,6 +260,22 @@ export const PostCard = memo(function PostCard({
   );
 });
 
+/** True when the message starts in Arabic script, so its lines end on the left. */
+function rtlText(text: string): boolean {
+  return /^[^A-Za-z؀-ۿ]*[؀-ۿ]/.test(text);
+}
+
+/**
+ * Puts "…more" where the message's last line ends: the right for English, the left for
+ * Arabic, whatever the app language. RN mirrors start/end and rows in RTL, so undo that here.
+ */
+function morePlacement(text: string): ViewStyle {
+  const onRight = !rtlText(text);
+  const appRtl = I18nManager.isRTL;
+  const side: ViewStyle = onRight === appRtl ? { start: 0 } : { end: 0 };
+  return { ...side, flexDirection: onRight !== appRtl ? 'row' : 'row-reverse' };
+}
+
 const styles = StyleSheet.create({
   card: { borderRadius: radius.xl - 4, paddingTop: spacing.lg, overflow: 'hidden' },
   head: {
@@ -262,10 +284,10 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: spacing.lg,
   },
-  pair: { width: 62, height: 44 },
-  pairSecond: { position: 'absolute', start: 22, top: 4 },
-  groupFaces: { width: 92, height: 44, justifyContent: 'center' },
-  groupStack: { position: 'absolute', start: 30, top: 8 },
+  pair: { width: 70, height: 44 },
+  pairSecond: { position: 'absolute', start: 32, top: 4 },
+  groupFaces: { width: 112, height: 44, justifyContent: 'center' },
+  groupStack: { position: 'absolute', start: 34, top: 8 },
   headText: { flex: 1, minWidth: 0 },
   headline: { fontSize: 14, lineHeight: 19, textAlign: 'left' },
   bold: { fontWeight: typography.weight.bold },
@@ -291,7 +313,7 @@ const styles = StyleSheet.create({
   messageBox: { marginTop: 10, marginHorizontal: spacing.lg },
   measure: { position: 'absolute', start: 0, end: 0, top: 0, opacity: 0 },
   message: { fontSize: 15, lineHeight: 22, textAlign: 'left' },
-  more: { position: 'absolute', end: 0, bottom: 0, flexDirection: 'row', alignItems: 'center' },
+  more: { position: 'absolute', bottom: 0, alignItems: 'center' },
   moreText: { fontSize: 15, lineHeight: 22, fontWeight: typography.weight.bold },
   actions: {
     flexDirection: 'row',

@@ -1,4 +1,4 @@
-import { getCurrentEmployee } from '../../identity/currentEmployee';
+import { getCurrentEmployee, perEmployee } from '../../identity/currentEmployee';
 import type { ChallengesRepository } from './ChallengesRepository';
 import { FakeChallengesRepository } from './FakeChallengesRepository';
 import { HttpChallengesRepository } from './HttpChallengesRepository';
@@ -12,7 +12,7 @@ function createRepository(): ChallengesRepository {
   return new FakeChallengesRepository(getCurrentEmployee());
 }
 
-export const challengesRepository: ChallengesRepository = createRepository();
+export const challengesRepository: ChallengesRepository = perEmployee(createRepository);
 
 export * from './model';
 export type { ChallengesRepository } from './ChallengesRepository';

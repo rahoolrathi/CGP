@@ -180,7 +180,7 @@ export function KudosScreen() {
               >
                 <CoinIcon size={16} />
                 <Text style={[styles.pillText, { color: dark ? colors.coin : palette.gold700 }]}>
-                  {t('kudos.wallet.pill', { balance: wallet.balance.toLocaleString(), left })}
+                  {wallet.balance.toLocaleString()}
                 </Text>
               </PressableScale>
             </Animated.View>
@@ -190,6 +190,7 @@ export function KudosScreen() {
 
       <View style={styles.body}>
         <FlatList
+          showsVerticalScrollIndicator={false}
           data={state.posts}
           keyExtractor={(post) => post.id}
           renderItem={({ item }) => (

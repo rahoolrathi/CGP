@@ -1,4 +1,4 @@
-import { getCurrentEmployee } from '../../identity/currentEmployee';
+import { getCurrentEmployee, perEmployee } from '../../identity/currentEmployee';
 import { FakeKudosRepository } from './FakeKudosRepository';
 import { HttpKudosRepository } from './HttpKudosRepository';
 import type { KudosRepository } from './KudosRepository';
@@ -24,7 +24,7 @@ function createRepository(): KudosRepository {
   return new FakeKudosRepository(currentColleague());
 }
 
-export const kudosRepository: KudosRepository = createRepository();
+export const kudosRepository: KudosRepository = perEmployee(createRepository);
 
 export * from './model';
 export { newIdempotencyKey, type KudosRepository } from './KudosRepository';

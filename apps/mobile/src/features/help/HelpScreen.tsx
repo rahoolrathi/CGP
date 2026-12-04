@@ -98,7 +98,7 @@ export function HelpScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScreenHeader title={t('help.title')} />
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 96 }]}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -386,6 +386,7 @@ export function HelpScreen() {
               <Text style={[styles.contactText, { color: colors.onPrimary }]}>
                 {t('help.report')}
               </Text>
+              <Icon name="chevron" color={colors.onPrimary} size={18} strokeWidth={2.4} />
             </PressableScale>
           </View>
         </View>
@@ -690,11 +691,12 @@ const styles = StyleSheet.create({
   contact: { flexDirection: 'row', gap: 10 },
   contactCard: {
     flex: 1,
-    minHeight: minTouchTarget * 2,
+    minHeight: minTouchTarget + 20,
     borderRadius: 20,
     padding: 14,
-    gap: 10,
-    justifyContent: 'space-between',
+    gap: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   reportCard: { boxShadow: '0 8px 20px rgba(138,21,56,0.25)' },
   contactIcon: {
@@ -705,7 +707,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   reportIcon: { backgroundColor: 'rgba(255,255,255,0.16)' },
-  contactText: { fontSize: 15, fontWeight: typography.weight.heavy, textAlign: 'left' },
+  contactText: { flex: 1, fontSize: 15, fontWeight: typography.weight.heavy, textAlign: 'left' },
   form: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, gap: spacing.md },
   cats: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cat: {

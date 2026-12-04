@@ -119,7 +119,7 @@ export function WaterScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       {header}
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 100 }]}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.hero, { backgroundColor: colors.surface, boxShadow: shadow }]}>

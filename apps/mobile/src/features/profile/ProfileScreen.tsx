@@ -184,7 +184,7 @@ export function ProfileScreen() {
           ))}
         </View>
 
-        <Section title={t('profile.week')}>
+        <Section>
           <WeekBars days={week} goal={goal} />
         </Section>
 

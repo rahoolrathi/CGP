@@ -12,6 +12,7 @@ import {
   type Wallet,
 } from './index';
 import { toggleReaction } from './logic';
+import { publishCoinBalance } from '../../../shared/coins/coinBalance';
 
 export interface KudosState {
   status: 'idle' | 'loading' | 'ready' | 'error';
@@ -44,6 +45,7 @@ let state: KudosState = {
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<KudosState>) {
+  publishCoinBalance(patch.wallet?.balance);
   state = { ...state, ...patch };
   listeners.forEach((listener) => listener());
 }

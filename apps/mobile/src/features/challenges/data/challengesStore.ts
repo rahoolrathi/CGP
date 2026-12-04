@@ -8,6 +8,7 @@ import {
   type ChallengeList,
   type ChallengeSummary,
 } from './index';
+import { publishCoinBalance } from '../../../shared/coins/coinBalance';
 
 export const challengeFilters = ['all', 'joined', 'open', 'upcoming', 'finished'] as const;
 export type ChallengeFilter = (typeof challengeFilters)[number];
@@ -46,6 +47,7 @@ let state: ChallengesState = {
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<ChallengesState>) {
+  if (patch.coinBalance !== undefined) publishCoinBalance(patch.coinBalance);
   state = { ...state, ...patch };
   listeners.forEach((listener) => listener());
 }

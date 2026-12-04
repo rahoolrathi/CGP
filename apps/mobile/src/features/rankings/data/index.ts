@@ -1,4 +1,4 @@
-import { getCurrentEmployee } from '../../identity/currentEmployee';
+import { getCurrentEmployee, perEmployee } from '../../identity/currentEmployee';
 import { FakeRankingsRepository } from './FakeRankingsRepository';
 import { HttpRankingsRepository } from './HttpRankingsRepository';
 import type { RankingsRepository } from './RankingsRepository';
@@ -12,7 +12,7 @@ function createRepository(): RankingsRepository {
   return new FakeRankingsRepository(getCurrentEmployee());
 }
 
-export const rankingsRepository: RankingsRepository = createRepository();
+export const rankingsRepository: RankingsRepository = perEmployee(createRepository);
 
 export * from './model';
 export type { RankingsRepository } from './RankingsRepository';

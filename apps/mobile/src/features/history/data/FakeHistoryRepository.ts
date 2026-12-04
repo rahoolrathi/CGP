@@ -9,6 +9,7 @@ import {
   type MetricGoals,
   type StreakSummary,
 } from './model';
+import { fakeLedger } from '../../../shared/coins/fakeLedger';
 
 const LATENCY_MS = 300;
 /** How far back the fake history goes. */
@@ -50,7 +51,6 @@ export class FakeHistoryRepository implements HistoryRepository {
   private readonly byDate: Map<string, HistoryDay>;
   private readonly collected = new Set<number>();
   private readonly seenKeys = new Map<string, CollectResult>();
-  private coinBalance = 240;
 
   constructor(now = new Date()) {
     this.today = qatarToday(now);
@@ -76,7 +76,7 @@ export class FakeHistoryRepository implements HistoryRepository {
       today: this.today,
       firstDay: this.days[0]?.date ?? this.today,
       goals,
-      coinBalance: this.coinBalance,
+      coinBalance: fakeLedger.balance(),
       streak: this.streak(),
     });
   }
@@ -95,8 +95,8 @@ export class FakeHistoryRepository implements HistoryRepository {
     if (milestone.status === 'collected') throw new HistoryError('alreadyCollected');
     if (milestone.status !== 'ready') throw new HistoryError('notReady');
     this.collected.add(days);
-    this.coinBalance += milestone.reward;
-    const result: CollectResult = { coinBalance: this.coinBalance, streak: this.streak() };
+    fakeLedger.change(milestone.reward);
+    const result: CollectResult = { coinBalance: fakeLedger.balance(), streak: this.streak() };
     this.seenKeys.set(idempotencyKey, result);
     return clone(result);
   }

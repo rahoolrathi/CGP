@@ -103,6 +103,7 @@ export function BadgesScreen() {
         <ErrorState message={t('badges.loadError')} onRetry={() => void badgesActions.load(true)} />
       ) : (
         <ScrollView
+          showsVerticalScrollIndicator={false}
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
         >
           {fresh ? (

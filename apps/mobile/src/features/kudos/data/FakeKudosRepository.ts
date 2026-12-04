@@ -18,6 +18,7 @@ import {
   type Reactor,
   type Wallet,
 } from './model';
+import { fakeLedger } from '../../../shared/coins/fakeLedger';
 
 const PAGE_SIZE = 10;
 const LATENCY_MS = 350;
@@ -247,7 +248,7 @@ export class FakeKudosRepository implements KudosRepository {
 
   async getWallet(): Promise<Wallet> {
     await wait();
-    return clone(this.wallet);
+    return clone({ ...this.wallet, balance: fakeLedger.balance() });
   }
 
   async getDirectory(): Promise<Directory> {

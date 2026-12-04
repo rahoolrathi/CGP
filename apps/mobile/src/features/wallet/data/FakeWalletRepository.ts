@@ -1,6 +1,7 @@
 import { addDays, firstOfMonth, monthOf, qatarToday, shiftMonth } from '../../../shared/dates';
 import type { WalletRepository } from './WalletRepository';
 import { qatarDay, sourceOf, type CoinEntry, type CoinEntryKind, type WalletQuery } from './model';
+import { fakeLedger } from '../../../shared/coins/fakeLedger';
 
 const START_BALANCE = 240;
 const HOUR_MS = 60 * 60 * 1000;
@@ -82,7 +83,7 @@ export class FakeWalletRepository implements WalletRepository {
     const start = cursor ? Number(cursor) : 0;
     const end = start + limit;
     return {
-      summary: { balance: START_BALANCE, dailyGiftCap: 50, givenToday: 10, earned, spent },
+      summary: { balance: fakeLedger.balance(), dailyGiftCap: 50, givenToday: 10, earned, spent },
       entries: shown.slice(start, end),
       nextCursor: end < shown.length ? String(end) : null,
     };

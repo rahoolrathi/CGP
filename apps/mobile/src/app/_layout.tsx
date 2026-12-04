@@ -1,3 +1,6 @@
+import { requireOptionalNativeModule } from 'expo';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -6,8 +9,19 @@ import { useSession } from '../features/auth/data/session';
 import { ThemeProvider, useTheme } from '../shared/theme/ThemeProvider';
 import { OfflineBanner } from '../shared/ui/OfflineBanner';
 
+// Optional so a dev build made before this module was added keeps running.
+const navigationBar = requireOptionalNativeModule<{
+  setStyle(style: 'light' | 'dark'): Promise<void>;
+}>('ExpoNavigationBar');
+
 function ThemedStack() {
   const { scheme, colors } = useTheme();
+  // Paints the window behind the system navigation bar so it matches the app in both themes.
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(colors.background);
+    // Light buttons on dark, dark on light; Android tints the button-bar backdrop to match.
+    void navigationBar?.setStyle(scheme === 'dark' ? 'light' : 'dark').catch(() => undefined);
+  }, [colors.background, scheme]);
   const { employee, onboarded } = useSession();
   const signedIn = employee !== null;
 

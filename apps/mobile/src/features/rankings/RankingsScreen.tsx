@@ -55,8 +55,7 @@ const tabs: { id: RankingTab; icon: IconName }[] = [
 export function RankingsScreen() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const { colors, scheme } = useTheme();
-  const dark = scheme === 'dark';
+  const { colors } = useTheme();
   const state = useRankingsState();
   const clearance = useTabBarClearance();
   const [openPerson, setOpenPerson] = useState<PersonEntry | null>(null);
@@ -161,6 +160,7 @@ export function RankingsScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <AppHeader title={t('rankings.title')} />
       <ScrollView
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: clearance + spacing.lg }]}
         refreshControl={
           <RefreshControl
@@ -341,18 +341,6 @@ export function RankingsScreen() {
                 </View>
               </>
             )}
-
-            <View
-              style={[
-                styles.footnote,
-                { backgroundColor: dark ? colors.surface : colors.surfaceMuted },
-              ]}
-            >
-              <Icon name="info" color={colors.textSecondary} size={18} />
-              <Text style={[styles.footnoteText, { color: colors.textSecondary }]}>
-                {isPeople ? t('rankings.footnote.people') : t('rankings.footnote.departments')}
-              </Text>
-            </View>
           </>
         )}
       </ScrollView>
@@ -421,8 +409,6 @@ const styles = StyleSheet.create({
   },
   scopeText: { fontSize: 12, fontWeight: typography.weight.bold },
   list: { borderRadius: 22, padding: 6, boxShadow: '0 4px 16px rgba(94,14,38,0.05)' },
-  footnote: { flexDirection: 'row', gap: 10, padding: spacing.md, borderRadius: radius.lg - 4 },
-  footnoteText: { flex: 1, fontSize: 12, lineHeight: 18, textAlign: 'left' },
   skeleton: { gap: 14 },
   skPodium: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.lg },
   skBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

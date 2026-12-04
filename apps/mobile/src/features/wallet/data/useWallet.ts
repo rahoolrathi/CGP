@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { walletRepository, type CoinEntry, type WalletQuery, type WalletSummary } from './index';
+import { publishCoinBalance } from '../../../shared/coins/coinBalance';
 
 const PAGE = 30;
 
@@ -43,6 +44,7 @@ export function useWallet({ range, source, flow }: WalletQuery) {
         );
         if (id !== request.current) return;
         cursor.current = page.nextCursor;
+        publishCoinBalance(page.summary.balance);
         setState((s) => ({
           summary: page.summary,
           entries: reset ? page.entries : [...s.entries, ...page.entries],

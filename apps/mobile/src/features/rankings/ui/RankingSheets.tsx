@@ -216,9 +216,6 @@ export function DepartmentSheet({
               ))}
             </Skeleton>
           )}
-          <Text style={[styles.note, styles.alignLeft, { color: colors.textSecondary }]}>
-            {t('rankings.departments.fairNote')}
-          </Text>
           <PressableScale
             onPress={onClose}
             accessibilityRole="button"

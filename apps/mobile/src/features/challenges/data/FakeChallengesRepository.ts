@@ -13,6 +13,7 @@ import {
   type ParticipationResult,
   type Standing,
 } from './model';
+import { fakeLedger } from '../../../shared/coins/fakeLedger';
 
 const LATENCY_MS = 300;
 const wait = () => new Promise((resolve) => setTimeout(resolve, LATENCY_MS));
@@ -111,7 +112,6 @@ const raceRewards: CoinReward[] = [
   { place: 2, coins: 200 },
   { place: 3, coins: 100 },
 ];
-const START_BALANCE = 240;
 
 const myDailySteps = [9620, 8710, 9600, 10240, 7980, 11020, 9350];
 
@@ -126,7 +126,6 @@ export class FakeChallengesRepository implements ChallengesRepository {
   private readonly joined = new Set<string>(['national-day']);
   private readonly reminders = new Set<string>();
   private readonly seenKeys = new Map<string, ParticipationResult>();
-  private coinBalance = START_BALANCE;
   private readonly today = qatarToday();
 
   constructor(private readonly me: CurrentEmployee) {}
@@ -135,7 +134,7 @@ export class FakeChallengesRepository implements ChallengesRepository {
     await wait();
     return clone({
       challenges: this.all(),
-      coinBalance: this.coinBalance,
+      coinBalance: fakeLedger.balance(),
       updatedAt: new Date().toISOString(),
     });
   }
@@ -188,11 +187,11 @@ export class FakeChallengesRepository implements ChallengesRepository {
       const challenge = this.find(id);
       if (challenge.status !== 'active') throw new ChallengeError('closed');
       if (!challenge.joined) {
-        if (challenge.entryCoins > this.coinBalance) throw new ChallengeError('notEnoughCoins');
-        this.coinBalance -= challenge.entryCoins;
+        if (challenge.entryCoins > fakeLedger.balance()) throw new ChallengeError('notEnoughCoins');
+        fakeLedger.change(-challenge.entryCoins);
         this.joined.add(id);
       }
-      return { challenge: this.find(id), coinBalance: this.coinBalance };
+      return { challenge: this.find(id), coinBalance: fakeLedger.balance() };
     });
   }
 
@@ -201,11 +200,11 @@ export class FakeChallengesRepository implements ChallengesRepository {
       const challenge = this.find(id);
       if (challenge.joined) {
         if (daysBetween(this.today, challenge.startsOn) > 0) {
-          this.coinBalance += challenge.entryCoins;
+          fakeLedger.change(challenge.entryCoins);
         }
         this.joined.delete(id);
       }
-      return { challenge: this.find(id), coinBalance: this.coinBalance };
+      return { challenge: this.find(id), coinBalance: fakeLedger.balance() };
     });
   }
 

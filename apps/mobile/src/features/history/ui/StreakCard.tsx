@@ -10,6 +10,7 @@ import { useReduceMotion } from '../../../shared/useReduceMotion';
 import { formatDay } from '../../../shared/dates';
 import type { StreakMilestone, StreakSummary } from '../data/model';
 import { ProgressRing } from '../../../shared/ui/ProgressRing';
+import { useCoinBalance } from '../../../shared/coins/coinBalance';
 
 const NODE = 28;
 const BURST = [-56, -30, -8, 14, 36, 58];
@@ -33,6 +34,7 @@ export function StreakCard({
   onOpenDetails,
   celebrate,
 }: StreakCardProps) {
+  const balance = useCoinBalance(coinBalance) ?? coinBalance;
   const { t, i18n } = useTranslation();
   const reduceMotion = useReduceMotion();
   const [trackWidth, setTrackWidth] = useState(0);
@@ -106,7 +108,13 @@ export function StreakCard({
           <Icon name="flame" color={palette.gold300} size={26} />
         </PressableScale>
         <View style={styles.titles}>
-          <Text style={styles.title} accessibilityRole="header">
+          <Text
+            style={styles.title}
+            accessibilityRole="header"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+          >
             {t('history.streak.title', { count: streak.current })}
           </Text>
           <Text style={styles.sub}>{t('history.streak.best', { count: streak.best })}</Text>
@@ -114,10 +122,10 @@ export function StreakCard({
         <Animated.View
           style={[styles.chip, { transform: [{ scale: chipScale }] }]}
           accessible
-          accessibilityLabel={t('history.coins.balanceA11y', { count: coinBalance })}
+          accessibilityLabel={t('history.coins.balanceA11y', { count: balance })}
         >
           <CoinIcon size={18} />
-          <Text style={styles.chipText}>{coinBalance.toLocaleString(i18n.language)}</Text>
+          <Text style={styles.chipText}>{balance.toLocaleString(i18n.language)}</Text>
         </Animated.View>
       </View>
 

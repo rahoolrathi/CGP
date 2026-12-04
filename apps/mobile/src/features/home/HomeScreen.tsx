@@ -51,6 +51,11 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
   const { t, i18n } = useTranslation();
   const { colors, scheme } = useTheme();
   const { health, days, today, sync, refresh, connect } = useActivity(employee.id);
+  const { profile } = useProfileState();
+  const rank =
+    profile && !profile.settings.hideSteps && profile.stats.rank !== null
+      ? `#${profile.stats.rank.toLocaleString(i18n.language)}`
+      : '—';
   const [refreshing, setRefreshing] = useState(false);
   const now = useNow();
   const bottomClearance = useTabBarClearance();
@@ -66,7 +71,6 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
   const format = (value: number, digits = 0) =>
     value.toLocaleString(i18n.language, { maximumFractionDigits: digits });
 
-  const { profile } = useProfileState();
   useEffect(() => {
     void profileActions.load();
   }, []);
@@ -163,7 +167,7 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
           <StatPill
             steps={format(shownSteps)}
             stepsLabel={t('home.pill.steps')}
-            rank="—"
+            rank={rank}
             rankLabel={t('home.pill.ranking')}
             onRankPress={() => router.navigate('/rankings')}
             progress={steps / goal}

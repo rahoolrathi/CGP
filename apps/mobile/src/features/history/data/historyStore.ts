@@ -8,6 +8,7 @@ import {
   type HistoryErrorCode,
   type HistorySummary,
 } from './index';
+import { publishCoinBalance } from '../../../shared/coins/coinBalance';
 
 export interface HistoryState {
   status: 'idle' | 'loading' | 'ready' | 'error';
@@ -36,6 +37,7 @@ const pendingMonths = new Map<string, Promise<void>>();
 const collectKeys = new Map<number, string>();
 
 function set(patch: Partial<HistoryState>) {
+  publishCoinBalance(patch.summary?.coinBalance);
   state = { ...state, ...patch };
   listeners.forEach((listener) => listener());
 }
