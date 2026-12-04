@@ -1,0 +1,29 @@
+using CgbSteps.Api.Features.Auth.Dtos;
+
+namespace CgbSteps.Api.Features.Auth.Interfaces;
+
+public interface IAuthService
+{
+    Task<SignInResponse> SignInAsync(SignInRequest request, string deviceName, bool adminOnly, CancellationToken cancellationToken);
+
+    Task SendCodeAsync(SendCodeRequest request, CancellationToken cancellationToken);
+
+    Task<TicketResponse> VerifyCodeAsync(VerifyCodeRequest request, CancellationToken cancellationToken);
+
+    Task<SignInResponse> CreateAccountAsync(TicketPasswordRequest request, string deviceName, CancellationToken cancellationToken);
+
+    Task ResetPasswordAsync(TicketPasswordRequest request, CancellationToken cancellationToken);
+
+    Task ChangePasswordAsync(Guid employeeId, Guid deviceId, ChangePasswordRequest request, CancellationToken cancellationToken);
+
+    Task<SignInResponse> RefreshAsync(string refreshToken, bool adminOnly, CancellationToken cancellationToken);
+
+    Task SignOutAsync(Guid deviceId, CancellationToken cancellationToken);
+
+    /// <summary>Signs out the device that owns this refresh token, if any.</summary>
+    Task SignOutAsync(string refreshToken, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<DeviceResponse>> ListDevicesAsync(Guid employeeId, Guid currentDeviceId, CancellationToken cancellationToken);
+
+    Task RemoveDeviceAsync(Guid employeeId, Guid deviceId, CancellationToken cancellationToken);
+}

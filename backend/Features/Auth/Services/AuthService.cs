@@ -1,0 +1,286 @@
+using CgbSteps.Api.Common.Exceptions;
+using CgbSteps.Api.Common.Helpers;
+using CgbSteps.Api.Features.Auth.Dtos;
+using CgbSteps.Api.Features.Auth.Entities;
+using CgbSteps.Api.Features.Auth.Helpers;
+using CgbSteps.Api.Features.Auth.Interfaces;
+using CgbSteps.Api.Features.Employees.Helpers;
+
+namespace CgbSteps.Api.Features.Auth.Services;
+
+public sealed partial class AuthService(
+    IAuthRepository auth,
+    ITokenService tokens,
+    IEmailSender email,
+    TimeProvider clock,
+    ILogger<AuthService> logger) : IAuthService
+{
+    private static readonly TimeSpan ResendAfter = TimeSpan.FromSeconds(30);
+    private const int MaxCodesPerHour = 5;
+
+    private static AppException Invalid => new(StatusCodes.Status401Unauthorized, AppConstants.ErrorCodes.InvalidCredentials);
+
+    private static AppException Expired => new(StatusCodes.Status410Gone, AppConstants.ErrorCodes.CodeExpired);
+
+    private static AppException WrongCode => AppException.BadRequest(AppConstants.ErrorCodes.WrongCode);
+
+    public async Task<SignInResponse> SignInAsync(
+        SignInRequest request,
+        string deviceName,
+        bool adminOnly,
+        CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var account = await auth.FindAccountAsync(EmployeeRules.NormalizeEmployeeId(request.EmployeeId), cancellationToken);
+        if (account is null)
+        {
+            PasswordHasher.VerifyDummy(request.Password);
+            throw Invalid;
+        }
+
+        ThrowIfLocked(account, now);
+
+        if (!PasswordHasher.Verify(request.Password, account.PasswordHash))
+        {
+            account.RecordFailedSignIn(now);
+            await auth.SaveChangesAsync(cancellationToken);
+            ThrowIfLocked(account, now);
+            throw Invalid;
+        }
+
+        if (adminOnly && account.Role != AccountRole.Admin)
+        {
+            throw Invalid;
+        }
+
+        account.RecordSignIn();
+        return await StartSessionAsync(account, deviceName, adminOnly, now, cancellationToken);
+    }
+
+    public async Task SendCodeAsync(SendCodeRequest request, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var purpose = ParsePurpose(request.Purpose);
+        var employee = await auth.FindEmployeeAsync(EmployeeRules.NormalizeEmployeeId(request.EmployeeId), cancellationToken);
+        if (employee is null || employee.WorkEmail != EmployeeRules.NormalizeEmail(request.Email))
+        {
+            return;
+        }
+
+        var hasAccount = await auth.AccountExistsAsync(employee.Id, cancellationToken);
+        if (hasAccount != (purpose == CodePurpose.Reset))
+        {
+            return;
+        }
+
+        var latest = await auth.LatestCodeAsync(employee.Id, purpose, cancellationToken);
+        if (latest?.CreatedAt > now - ResendAfter
+            || await auth.CountCodesSinceAsync(employee.Id, now.AddHours(-1), cancellationToken) >= MaxCodesPerHour)
+        {
+            return;
+        }
+
+        latest?.Expire(now);
+        var code = SecretHelper.NewCode();
+        var id = Guid.CreateVersion7();
+        auth.Add(VerificationCode.Create(id, employee.Id, purpose, HashCode(id, code), now));
+        await auth.SaveChangesAsync(cancellationToken);
+
+        await email.SendCodeAsync(employee.EmployeeId, employee.WorkEmail, purpose, code, cancellationToken);
+    }
+
+    public async Task<TicketResponse> VerifyCodeAsync(VerifyCodeRequest request, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var purpose = ParsePurpose(request.Purpose);
+        var employee = await auth.FindEmployeeAsync(EmployeeRules.NormalizeEmployeeId(request.EmployeeId), cancellationToken);
+        if (employee is null || employee.WorkEmail != EmployeeRules.NormalizeEmail(request.Email))
+        {
+            throw WrongCode;
+        }
+
+        var code = await auth.LatestCodeAsync(employee.Id, purpose, cancellationToken) ?? throw WrongCode;
+        if (!code.CanVerify(now))
+        {
+            throw Expired;
+        }
+
+        if (!SecretHelper.HashEquals(HashCode(code.Id, request.Code), code.CodeHash))
+        {
+            code.RecordWrongAttempt();
+            await auth.SaveChangesAsync(cancellationToken);
+            throw WrongCode;
+        }
+
+        var ticket = SecretHelper.NewToken();
+        code.Verify(SecretHelper.Hash(ticket), now);
+        await auth.SaveChangesAsync(cancellationToken);
+        return new TicketResponse(ticket);
+    }
+
+    public async Task<SignInResponse> CreateAccountAsync(
+        TicketPasswordRequest request,
+        string deviceName,
+        CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        RequireStrongPassword(request.Password);
+        var ticket = await UseTicketAsync(request.Ticket, CodePurpose.SignUp, now, cancellationToken);
+        if (await auth.AccountExistsAsync(ticket.EmployeeId, cancellationToken))
+        {
+            throw Expired;
+        }
+
+        auth.Add(Account.Create(ticket.EmployeeId, PasswordHasher.Hash(request.Password), now));
+        await auth.SaveChangesAsync(cancellationToken);
+
+        var account = await auth.FindAccountAsync(ticket.EmployeeId, cancellationToken) ?? throw Expired;
+        return await StartSessionAsync(account, deviceName, adminOnly: false, now, cancellationToken);
+    }
+
+    public async Task ResetPasswordAsync(TicketPasswordRequest request, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        RequireStrongPassword(request.Password);
+        var ticket = await UseTicketAsync(request.Ticket, CodePurpose.Reset, now, cancellationToken);
+        var account = await auth.FindAccountAsync(ticket.EmployeeId, cancellationToken) ?? throw Expired;
+
+        account.ChangePassword(PasswordHasher.Hash(request.Password), now);
+        await auth.SaveChangesAsync(cancellationToken);
+        await auth.RevokeDevicesAsync(account.Id, keepDeviceId: null, now, cancellationToken);
+    }
+
+    public async Task ChangePasswordAsync(
+        Guid employeeId,
+        Guid deviceId,
+        ChangePasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var account = await auth.FindAccountAsync(employeeId, cancellationToken) ?? throw Invalid;
+        if (!PasswordHasher.Verify(request.Current, account.PasswordHash))
+        {
+            throw Invalid;
+        }
+
+        RequireStrongPassword(request.Next);
+        account.ChangePassword(PasswordHasher.Hash(request.Next), now);
+        await auth.SaveChangesAsync(cancellationToken);
+        await auth.RevokeDevicesAsync(account.Id, deviceId, now, cancellationToken);
+    }
+
+    public async Task<SignInResponse> RefreshAsync(string refreshToken, bool adminOnly, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var token = await auth.FindRefreshTokenAsync(SecretHelper.Hash(refreshToken), cancellationToken) ?? throw Invalid;
+        var device = token.Device;
+
+        if (token.UsedAt is not null || !await auth.TryUseRefreshTokenAsync(token.Id, now, cancellationToken))
+        {
+            // A used token came back: it may have been stolen, so end the whole session.
+            device.Revoke(now);
+            await auth.SaveChangesAsync(cancellationToken);
+            LogReuse(logger, device.Id);
+            throw Invalid;
+        }
+
+        if (token.ExpiresAt <= now || device.RevokedAt is not null
+            || (adminOnly && device.Account.Role != AccountRole.Admin))
+        {
+            throw Invalid;
+        }
+
+        device.Touch(now);
+        var session = tokens.Issue(device.Account, device, now, adminOnly);
+        await auth.SaveChangesAsync(cancellationToken);
+        return session;
+    }
+
+    public async Task SignOutAsync(Guid deviceId, CancellationToken cancellationToken)
+    {
+        var device = await auth.FindDeviceAsync(deviceId, cancellationToken);
+        device?.Revoke(clock.GetUtcNow());
+        await auth.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task SignOutAsync(string refreshToken, CancellationToken cancellationToken)
+    {
+        var token = await auth.FindRefreshTokenAsync(SecretHelper.Hash(refreshToken), cancellationToken);
+        token?.Device.Revoke(clock.GetUtcNow());
+        await auth.SaveChangesAsync(cancellationToken);
+    }
+
+    public Task<IReadOnlyList<DeviceResponse>> ListDevicesAsync(
+        Guid employeeId,
+        Guid currentDeviceId,
+        CancellationToken cancellationToken) =>
+        auth.ListDevicesAsync(employeeId, currentDeviceId, cancellationToken);
+
+    public async Task RemoveDeviceAsync(Guid employeeId, Guid deviceId, CancellationToken cancellationToken)
+    {
+        var device = await auth.FindDeviceAsync(deviceId, cancellationToken);
+        if (device is null || device.Account.EmployeeId != employeeId || device.RevokedAt is not null)
+        {
+            throw AppException.NotFound(AppConstants.ErrorCodes.DeviceNotFound);
+        }
+
+        device.Revoke(clock.GetUtcNow());
+        await auth.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task<SignInResponse> StartSessionAsync(
+        Account account,
+        string deviceName,
+        bool adminOnly,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        var device = Device.Create(account.Id, deviceName, now);
+        auth.Add(device);
+        var session = tokens.Issue(account, device, now, adminOnly);
+        await auth.SaveChangesAsync(cancellationToken);
+        return session;
+    }
+
+    private async Task<VerificationCode> UseTicketAsync(
+        string ticket,
+        CodePurpose purpose,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        var code = await auth.FindByTicketAsync(SecretHelper.Hash(ticket), cancellationToken);
+        if (code is null || code.Purpose != purpose || !code.IsTicketValid(now))
+        {
+            throw Expired;
+        }
+
+        code.UseTicket(now);
+        return code;
+    }
+
+    private static void ThrowIfLocked(Account account, DateTimeOffset now)
+    {
+        if (account.IsLocked(now))
+        {
+            throw new AppException(StatusCodes.Status423Locked, AppConstants.ErrorCodes.AccountLocked)
+            {
+                RetryAfterSeconds = (int)Math.Ceiling((account.LockedUntil!.Value - now).TotalSeconds),
+            };
+        }
+    }
+
+    private static void RequireStrongPassword(string password)
+    {
+        if (!PasswordRules.IsAcceptable(password))
+        {
+            throw AppException.BadRequest(AppConstants.ErrorCodes.WeakPassword);
+        }
+    }
+
+    private static CodePurpose ParsePurpose(string value) => value == "reset" ? CodePurpose.Reset : CodePurpose.SignUp;
+
+    private static string HashCode(Guid id, string code) => SecretHelper.Hash($"{id}:{code}");
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "A used refresh token was presented; device {DeviceId} was signed out")]
+    private static partial void LogReuse(ILogger logger, Guid deviceId);
+}

@@ -1,0 +1,46 @@
+using CgbSteps.Api.Common.Jobs;
+using CgbSteps.Api.Features.Activity.Services;
+using CgbSteps.Api.Features.Badges.Interfaces;
+using CgbSteps.Api.Features.Badges.Services;
+using CgbSteps.Api.Features.Challenges.Services;
+using CgbSteps.Api.Features.Coins.Interfaces;
+using CgbSteps.Api.Features.Coins.Services;
+using CgbSteps.Api.Features.History.Services;
+using CgbSteps.Api.Features.Notifications.Services;
+using CgbSteps.Api.Features.Profile.Services;
+using CgbSteps.Api.Features.Rankings.Services;
+
+namespace CgbSteps.Api.Common.Extensions;
+
+internal static class FeatureServiceExtensions
+{
+    public static IServiceCollection AddFeatures(this IServiceCollection services)
+    {
+        services.AddSingleton<ActivitySignal>();
+        services.AddScoped<ICoinLedger, CoinLedger>();
+        services.AddScoped<WalletService>();
+        services.AddScoped<CoinSettingsService>();
+        services.AddScoped<DailyGoalRewarder>();
+        services.AddScoped<ProfileService>();
+        services.AddScoped<HistoryService>();
+        services.AddScoped<RankLookup>();
+        services.AddScoped<NotificationService>();
+        services.AddScoped<BadgeService>();
+        services.AddScoped<BadgeAwarder>();
+        services.AddScoped<IBadgeMetricSource, StepBadgeMetrics>();
+
+        services.AddScoped<RankingService>();
+        services.AddScoped<RankingRefresher>();
+
+        services.AddScoped<ChallengeService>();
+        services.AddScoped<ChallengeRefresher>();
+        services.AddScoped<AdminChallengeService>();
+        services.AddScoped<IBadgeMetricSource, ChallengeBadgeMetrics>();
+
+        services.AddHostedService<BadgeJob>();
+        services.AddHostedService<RankingJob>();
+        services.AddHostedService<ChallengeJob>();
+        services.AddHostedService<MaintenanceJob>();
+        return services;
+    }
+}

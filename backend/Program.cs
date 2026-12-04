@@ -1,6 +1,7 @@
 using System.Globalization;
-using CgbSteps.Api.Data;
-using CgbSteps.Api.Extensions;
+using CgbSteps.Api.Common.Data;
+using CgbSteps.Api.Common.Extensions;
+using CgbSteps.Api.Features.Auth.Services;
 using Serilog;
 
 // Load settings from backend/.env (if the file exists) into environment variables.
@@ -19,7 +20,9 @@ try
         .AddDatabase(builder.Configuration)
         .AddRepositories()
         .AddAppServices()
-        .AddApiInfrastructure(builder.Configuration);
+        .AddFeatures()
+        .AddApiInfrastructure(builder.Configuration)
+        .AddAuth(builder.Configuration, builder.Environment);
 
     var app = builder.Build();
 
@@ -34,6 +37,13 @@ try
         await using var scope = app.Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<DevDataSeeder>().SeedAsync(CancellationToken.None);
         return 0;
+    }
+
+    if (args.Length == 2 && args[0] == "make-admin")
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var done = await scope.ServiceProvider.GetRequiredService<MakeAdminCommand>().RunAsync(args[1], CancellationToken.None);
+        return done ? 0 : 1;
     }
 
     app.UseApiPipeline();
