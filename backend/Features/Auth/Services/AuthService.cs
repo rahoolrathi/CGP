@@ -31,6 +31,12 @@ public sealed partial class AuthService(
         bool adminOnly,
         CancellationToken cancellationToken)
     {
+        var account = await CheckPasswordAsync(request, adminOnly, cancellationToken);
+        return await StartSessionAsync(account, deviceName, adminOnly, clock.GetUtcNow(), cancellationToken);
+    }
+
+    public async Task<Account> CheckPasswordAsync(SignInRequest request, bool adminOnly, CancellationToken cancellationToken)
+    {
         var now = clock.GetUtcNow();
         var account = await auth.FindAccountAsync(EmployeeRules.NormalizeEmployeeId(request.EmployeeId), cancellationToken);
         if (account is null)
@@ -55,7 +61,8 @@ public sealed partial class AuthService(
         }
 
         account.RecordSignIn();
-        return await StartSessionAsync(account, deviceName, adminOnly, now, cancellationToken);
+        await auth.SaveChangesAsync(cancellationToken);
+        return account;
     }
 
     public async Task SendCodeAsync(SendCodeRequest request, CancellationToken cancellationToken)
@@ -186,7 +193,7 @@ public sealed partial class AuthService(
         }
 
         if (token.ExpiresAt <= now || device.RevokedAt is not null
-            || (adminOnly && device.Account.Role != AccountRole.Admin))
+            || (adminOnly && (device.Account.Role != AccountRole.Admin || !device.IsAdminSession)))
         {
             throw Invalid;
         }
@@ -229,14 +236,19 @@ public sealed partial class AuthService(
         await auth.SaveChangesAsync(cancellationToken);
     }
 
-    private async Task<SignInResponse> StartSessionAsync(
+    public async Task<SignInResponse> StartSessionAsync(
         Account account,
         string deviceName,
         bool adminOnly,
         DateTimeOffset now,
         CancellationToken cancellationToken)
     {
-        var device = Device.Create(account.Id, deviceName, now);
+        var device = Device.Create(account.Id, deviceName, now, adminOnly);
+        if (adminOnly)
+        {
+            device.MarkStepUp(now);
+        }
+
         auth.Add(device);
         var session = tokens.Issue(account, device, now, adminOnly);
         await auth.SaveChangesAsync(cancellationToken);

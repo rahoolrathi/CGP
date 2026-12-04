@@ -1,5 +1,6 @@
 using CgbSteps.Api.Common.Data;
 using CgbSteps.Api.Common.Idempotency;
+using CgbSteps.Api.Features.Auth.Entities;
 using CgbSteps.Api.Features.Notifications.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,6 +20,7 @@ public sealed partial class MaintenanceJob(IServiceScopeFactory scopes, TimeProv
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                 var before = clock.GetUtcNow().AddDays(-1);
                 await db.Set<IdempotencyRecord>().Where(r => r.CreatedAt < before).ExecuteDeleteAsync(stoppingToken);
+                await db.Set<MfaChallenge>().Where(c => c.ExpiresAt < before).ExecuteDeleteAsync(stoppingToken);
                 await scope.ServiceProvider.GetRequiredService<NotificationService>().PurgeAsync(stoppingToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

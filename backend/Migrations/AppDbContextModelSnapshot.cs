@@ -220,6 +220,36 @@ namespace CgbSteps.Api.Migrations
                     b.ToTable("accounts", (string)null);
                 });
 
+            modelBuilder.Entity("CgbSteps.Api.Features.Auth.Entities.AdminMfa", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("EnabledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("enabled_at");
+
+                    b.Property<long>("LastStep")
+                        .HasColumnType("bigint")
+                        .HasColumnName("last_step");
+
+                    b.Property<string>("SecretCipher")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("secret_cipher");
+
+                    b.HasKey("AccountId")
+                        .HasName("pk_admin_mfa");
+
+                    b.ToTable("admin_mfa", (string)null);
+                });
+
             modelBuilder.Entity("CgbSteps.Api.Features.Auth.Entities.Device", b =>
                 {
                     b.Property<Guid>("Id")
@@ -235,6 +265,10 @@ namespace CgbSteps.Api.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<bool>("IsAdminSession")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_admin_session");
+
                     b.Property<DateTimeOffset>("LastActiveAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_active_at");
@@ -249,6 +283,10 @@ namespace CgbSteps.Api.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("revoked_at");
 
+                    b.Property<DateTimeOffset?>("StepUpAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("step_up_at");
+
                     b.HasKey("Id")
                         .HasName("pk_devices");
 
@@ -256,6 +294,78 @@ namespace CgbSteps.Api.Migrations
                         .HasDatabaseName("ix_devices_account_id");
 
                     b.ToTable("devices", (string)null);
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Auth.Entities.MfaChallenge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("TicketHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("ticket_hash");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_admin_mfa_challenges");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_admin_mfa_challenges_account_id");
+
+                    b.HasIndex("TicketHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_admin_mfa_challenges_ticket_hash");
+
+                    b.ToTable("admin_mfa_challenges", (string)null);
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Auth.Entities.RecoveryCode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("code_hash");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_admin_recovery_codes");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_admin_recovery_codes_account_id");
+
+                    b.ToTable("admin_recovery_codes", (string)null);
                 });
 
             modelBuilder.Entity("CgbSteps.Api.Features.Auth.Entities.RefreshToken", b =>
@@ -1772,6 +1882,16 @@ namespace CgbSteps.Api.Migrations
                     b.Navigation("Employee");
                 });
 
+            modelBuilder.Entity("CgbSteps.Api.Features.Auth.Entities.AdminMfa", b =>
+                {
+                    b.HasOne("CgbSteps.Api.Features.Auth.Entities.Account", null)
+                        .WithOne()
+                        .HasForeignKey("CgbSteps.Api.Features.Auth.Entities.AdminMfa", "AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_admin_mfa_accounts_account_id");
+                });
+
             modelBuilder.Entity("CgbSteps.Api.Features.Auth.Entities.Device", b =>
                 {
                     b.HasOne("CgbSteps.Api.Features.Auth.Entities.Account", "Account")
@@ -1782,6 +1902,26 @@ namespace CgbSteps.Api.Migrations
                         .HasConstraintName("fk_devices_accounts_account_id");
 
                     b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Auth.Entities.MfaChallenge", b =>
+                {
+                    b.HasOne("CgbSteps.Api.Features.Auth.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_admin_mfa_challenges_accounts_account_id");
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Auth.Entities.RecoveryCode", b =>
+                {
+                    b.HasOne("CgbSteps.Api.Features.Auth.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_admin_recovery_codes_accounts_account_id");
                 });
 
             modelBuilder.Entity("CgbSteps.Api.Features.Auth.Entities.RefreshToken", b =>

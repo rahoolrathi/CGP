@@ -24,6 +24,8 @@ internal static class AuthExtensions
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<MakeAdminCommand>();
+        services.AddSingleton(sp => MfaSecretProtector.Load(configuration, environment, sp.GetRequiredService<ILogger<MfaSecretProtector>>()));
+        services.AddScoped<AdminMfaService>();
         services.AddSingleton<IEmailSender, LogEmailSender>();
         services.AddHttpClient<IBreachedPasswordChecker, PwnedPasswordsChecker>(http =>
         {

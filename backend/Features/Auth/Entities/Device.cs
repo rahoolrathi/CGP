@@ -23,13 +23,22 @@ public sealed class Device
 
     public DateTimeOffset? RevokedAt { get; private set; }
 
-    public static Device Create(Guid accountId, string name, DateTimeOffset now) => new()
+    /// <summary>An admin web session, opened with password and TOTP. Only these may act as admin.</summary>
+    public bool IsAdminSession { get; private set; }
+
+    /// <summary>Last time a TOTP code was entered in this session; destructive admin actions need a recent one.</summary>
+    public DateTimeOffset? StepUpAt { get; private set; }
+
+    public static Device Create(Guid accountId, string name, DateTimeOffset now, bool isAdminSession = false) => new()
     {
         AccountId = accountId,
         Name = name,
         CreatedAt = now,
         LastActiveAt = now,
+        IsAdminSession = isAdminSession,
     };
+
+    public void MarkStepUp(DateTimeOffset now) => StepUpAt = now;
 
     public void Touch(DateTimeOffset now) => LastActiveAt = now;
 

@@ -42,6 +42,7 @@ public sealed class EmployeesController(
         employeeService.ChangeDepartmentAsync(id, request, cancellationToken);
 
     [HttpDelete("{id:guid}")]
+    [StepUp]
     [Audited("employee.delete")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {

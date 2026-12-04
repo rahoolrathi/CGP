@@ -15,6 +15,18 @@ type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 let onSignedOut = () => {};
 let refreshing: Promise<boolean> | null = null;
 
+/**
+ * Asks the admin for an authenticator code before a destructive action.
+ * Gets the error code of the last failed try (for example "wrongCode"); resolves null on cancel.
+ */
+export type StepUpPrompt = (lastError?: string) => Promise<string | null>;
+
+let promptStepUp: StepUpPrompt | null = null;
+
+export function setStepUpPrompt(prompt: StepUpPrompt | null) {
+  promptStepUp = prompt;
+}
+
 /** Called when the session has ended and the sign-in page should show. */
 export function setSignedOutHandler(handler: () => void) {
   onSignedOut = handler;
@@ -47,12 +59,37 @@ async function request(method: Method, path: string, body?: BodyInit, signal?: A
     if (response.status === 401) onSignedOut();
   }
 
-  if (!response.ok) {
-    const problem = (await response.json().catch(() => null)) as { code?: string } | null;
-    throw new ApiError(response.status, problem?.code);
+  if (response.ok) return response;
+
+  let code = await problemCode(response);
+  if (response.status === 403 && code === STEP_UP_REQUIRED && promptStepUp) {
+    response = await stepUpAndRetry(promptStepUp, () => send(method, path, body, signal));
+    if (response.ok) return response;
+    code = await problemCode(response);
   }
 
-  return response;
+  throw new ApiError(response.status, code);
+}
+
+const STEP_UP_REQUIRED = 'stepUpRequired';
+
+async function problemCode(response: Response) {
+  const problem = (await response.json().catch(() => null)) as { code?: string } | null;
+  return problem?.code;
+}
+
+/** Destructive admin actions need a fresh authenticator code: ask, verify, then retry once. */
+async function stepUpAndRetry(prompt: StepUpPrompt, retry: () => Promise<Response>) {
+  let lastError: string | undefined;
+  for (;;) {
+    const code = await prompt(lastError);
+    if (code === null) throw new ApiError(403, STEP_UP_REQUIRED);
+
+    const verified = await send('POST', '/auth/admin/step-up', JSON.stringify({ code }));
+    if (verified.ok) return retry();
+    lastError = await problemCode(verified);
+    if (verified.status !== 400) throw new ApiError(verified.status, lastError);
+  }
 }
 
 export async function apiGet<T>(path: string, schema: z.ZodType<T>, signal?: AbortSignal) {

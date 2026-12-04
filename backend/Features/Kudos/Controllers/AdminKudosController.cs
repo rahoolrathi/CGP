@@ -17,6 +17,7 @@ public sealed class AdminKudosController(KudosModerationService moderation) : Co
         moderation.ListAsync(status, cursor, cancellationToken);
 
     [HttpPost("{id:guid}/hide")]
+    [StepUp]
     [Audited("kudos.hide")]
     public async Task<IActionResult> Hide(Guid id, HideRequest request, CancellationToken cancellationToken)
     {

@@ -1,6 +1,7 @@
 import { useEffect, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SignInPage } from '../features/auth/SignInPage';
+import { StepUpDialog } from '../features/auth/StepUpDialog';
 import { useSession, useSignedOutHandler } from '../features/auth/authApi';
 import { AuditPage } from '../features/audit/AuditPage';
 import { BadgesPage } from '../features/badges/BadgesPage';
@@ -51,6 +52,7 @@ function SessionGate() {
   return (
     <AppShell route={route}>
       <Page />
+      <StepUpDialog />
     </AppShell>
   );
 }

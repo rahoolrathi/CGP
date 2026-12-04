@@ -1,10 +1,16 @@
 using CgbSteps.Api.Features.Auth.Dtos;
+using CgbSteps.Api.Features.Auth.Entities;
 
 namespace CgbSteps.Api.Features.Auth.Interfaces;
 
 public interface IAuthService
 {
     Task<SignInResponse> SignInAsync(SignInRequest request, string deviceName, bool adminOnly, CancellationToken cancellationToken);
+
+    /// <summary>Checks the password (with lockout) and returns the account, without starting a session.</summary>
+    Task<Account> CheckPasswordAsync(SignInRequest request, bool adminOnly, CancellationToken cancellationToken);
+
+    Task<SignInResponse> StartSessionAsync(Account account, string deviceName, bool adminOnly, DateTimeOffset now, CancellationToken cancellationToken);
 
     Task SendCodeAsync(SendCodeRequest request, CancellationToken cancellationToken);
 

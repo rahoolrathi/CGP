@@ -15,6 +15,18 @@ const session = z.object({
 
 export type AdminSession = z.infer<typeof session>;
 
+const signInStep = z.object({
+  status: z.enum(['enrolRequired', 'codeRequired']),
+  mfaTicket: z.string(),
+});
+
+const enrolment = z.object({ secret: z.string(), otpauthUri: z.string() });
+
+const mfaSession = session.extend({ recoveryCodes: z.array(z.string()).nullish() });
+
+export type SignInStep = z.infer<typeof signInStep>;
+export type MfaSession = z.infer<typeof mfaSession>;
+
 const sessionKey = ['session'] as const;
 
 /** Restores the session from the refresh cookie; null when signed out. */
@@ -34,13 +46,38 @@ export function useSession() {
   });
 }
 
+/** Step 1: password. Answers whether the admin must enrol or enter a code. */
 export function useSignIn() {
-  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: { employeeId: string; password: string }) =>
-      apiSend('POST', '/auth/admin/sign-in', session, body),
-    onSuccess: (value) => queryClient.setQueryData(sessionKey, value),
+      apiSend('POST', '/auth/admin/sign-in', signInStep, body),
   });
+}
+
+/** Step 2 (first sign-in only): a new authenticator secret. */
+export function useEnrol() {
+  return useMutation({
+    mutationFn: (mfaTicket: string) =>
+      apiSend('POST', '/auth/admin/mfa/enrol', enrolment, { mfaTicket }),
+  });
+}
+
+/** Step 3: the code. Sets the cookies; recovery codes come back only on first enrolment. */
+export function useVerifyCode() {
+  return useMutation({
+    mutationFn: (body: { mfaTicket: string; code: string }) =>
+      apiSend('POST', '/auth/admin/mfa/verify', mfaSession, body),
+  });
+}
+
+/** Shows the dashboard for a verified session. */
+export function useStartSession() {
+  const queryClient = useQueryClient();
+  return useCallback(
+    (value: AdminSession) =>
+      queryClient.setQueryData<AdminSession>(sessionKey, { employee: value.employee }),
+    [queryClient],
+  );
 }
 
 export function useSignOut() {

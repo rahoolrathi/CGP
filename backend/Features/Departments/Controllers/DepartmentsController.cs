@@ -28,6 +28,7 @@ public sealed class DepartmentsController(IDepartmentService departmentService) 
     }
 
     [HttpDelete("{id:guid}")]
+    [StepUp]
     [Audited("department.delete")]
     [Authorize(Policy = AuthPolicies.Admin)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)

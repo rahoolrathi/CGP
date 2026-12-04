@@ -25,7 +25,7 @@ public sealed class TokenService(IAuthRepository auth, JwtSigningKey signingKey,
             Claims = new Dictionary<string, object>
             {
                 [AuthClaims.Subject] = employee.Id.ToString(),
-                [AuthClaims.Role] = account.Role.ToString(),
+                [AuthClaims.Role] = (isAdminSession && device.IsAdminSession ? account.Role : AccountRole.Employee).ToString(),
                 [AuthClaims.Device] = device.Id.ToString(),
                 [AuthClaims.Department] = employee.DepartmentId.ToString(),
             },

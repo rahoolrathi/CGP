@@ -332,6 +332,27 @@
       "action": "Action",
       "target": "Target",
       "empty": "No entries yet."
+    },
+    "mfa": {
+      "enrolTitle": "Set up two-step sign-in",
+      "enrolHint": "Admins must use an authenticator app (Microsoft Authenticator, Google Authenticator or similar). Add this account, then enter the 6-digit code it shows.",
+      "secret": "Setup key",
+      "openApp": "Open in authenticator app",
+      "codeTitle": "Enter your code",
+      "codeHint": "Enter the 6-digit code from your authenticator app, or one of your recovery codes.",
+      "code": "Code",
+      "verify": "Verify",
+      "verifying": "Checking…",
+      "back": "Back",
+      "recoveryTitle": "Save your recovery codes",
+      "recoveryHint": "Each code works once if you lose your phone. Store them somewhere safe. They will not be shown again.",
+      "copy": "Copy codes",
+      "copied": "Copied",
+      "saved": "I have saved them",
+      "stepUpTitle": "Confirm it is you",
+      "stepUpHint": "This action can’t be undone. Enter the 6-digit code from your authenticator app.",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
     }
   },
   "errors": {
@@ -363,7 +384,11 @@
       "alreadyStarted": "The start date and entry coins can't change after the challenge starts.",
       "hasParticipants": "People have joined, so it can't be deleted. End it instead.",
       "invalidChallenge": "Check the dates, targets, rewards and rules.",
-      "breached_password": "This password has appeared in a data breach. Choose a different one."
+      "breached_password": "This password has appeared in a data breach. Choose a different one.",
+      "wrongCode": "That code is not right. Try the newest code from your app.",
+      "code_expired": "The sign-in took too long. Start again.",
+      "alreadyEnrolled": "Two-step sign-in is already set up. Start again and enter your code.",
+      "stepUpRequired": "Enter your authenticator code to confirm this action."
     }
   },
   "identity": {

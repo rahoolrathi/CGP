@@ -36,6 +36,7 @@ public sealed class AdminChallengesController(AdminChallengeService challenges) 
     public Task<AdminChallengeResponse> End(Guid id, CancellationToken cancellationToken) => challenges.EndAsync(id, cancellationToken);
 
     [HttpDelete("{id:guid}")]
+    [StepUp]
     [Audited("challenge.delete")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {

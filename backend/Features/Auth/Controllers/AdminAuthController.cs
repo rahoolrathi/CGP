@@ -3,6 +3,7 @@ using CgbSteps.Api.Common.Helpers;
 using CgbSteps.Api.Features.Auth.Dtos;
 using CgbSteps.Api.Features.Auth.Helpers;
 using CgbSteps.Api.Features.Auth.Interfaces;
+using CgbSteps.Api.Features.Auth.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -14,14 +15,24 @@ namespace CgbSteps.Api.Features.Auth.Controllers;
 [Route("api/v1/auth/admin")]
 [AllowAnonymous]
 [EnableRateLimiting(AuthPolicies.AuthRateLimit)]
-public sealed class AdminAuthController(IAuthService authService, TimeProvider clock) : ControllerBase
+public sealed class AdminAuthController(IAuthService authService, AdminMfaService mfa, TimeProvider clock) : ControllerBase
 {
+    /// <summary>Checks the password only; the session starts after the TOTP step.</summary>
     [HttpPost("sign-in")]
-    public async Task<AdminSessionResponse> SignIn(SignInRequest request, CancellationToken cancellationToken)
+    public Task<AdminSignInStep> SignIn(SignInRequest request, CancellationToken cancellationToken) =>
+        mfa.SignInAsync(request, cancellationToken);
+
+    [HttpPost("mfa/enrol")]
+    public Task<MfaEnrolment> Enrol(MfaTicketRequest request, CancellationToken cancellationToken) =>
+        mfa.EnrolAsync(request.MfaTicket, cancellationToken);
+
+    /// <summary>A TOTP code (or, once enrolled, a recovery code) opens the admin session.</summary>
+    [HttpPost("mfa/verify")]
+    public async Task<AdminMfaSession> Verify(MfaVerifyRequest request, CancellationToken cancellationToken)
     {
-        var session = await authService.SignInAsync(request, DeviceName.AdminWeb, adminOnly: true, cancellationToken);
+        var (session, recoveryCodes) = await mfa.VerifyAsync(request, cancellationToken);
         AuthCookies.Set(Response, session, clock.GetUtcNow());
-        return new AdminSessionResponse(session.Employee);
+        return new AdminMfaSession(session.Employee, recoveryCodes);
     }
 
     [HttpPost("refresh")]
