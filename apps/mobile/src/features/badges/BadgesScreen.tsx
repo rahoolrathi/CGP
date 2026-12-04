@@ -1,7 +1,7 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { ScreenHeader } from '../../shared/navigation/ScreenHeader';
@@ -271,9 +271,18 @@ export function BadgesScreen() {
   );
 }
 
+const GRID_GAP = 10;
+
+/** Three medals per row, filling the width exactly (a % width rounds and wraps to two). */
+function useTileWidth(): number {
+  const { width } = useWindowDimensions();
+  return Math.floor((width - spacing.lg * 2 - GRID_GAP * 2) / 3);
+}
+
 function BadgeTile({ badge, onPress }: { badge: Badge; onPress: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const tileWidth = useTileWidth();
   const locked = badge.status === 'locked';
   const percent = Math.round(badgeShare(badge) * 100);
   const name = t(`badges.items.${badge.id}.name`);
@@ -289,7 +298,7 @@ function BadgeTile({ badge, onPress }: { badge: Badge; onPress: () => void }) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${name}, ${state}`}
-      style={[styles.tile, { backgroundColor: colors.surface }]}
+      style={[styles.tile, { width: tileWidth, backgroundColor: colors.surface }]}
     >
       <View>
         <MedalArt
@@ -327,6 +336,7 @@ function BadgeTile({ badge, onPress }: { badge: Badge; onPress: () => void }) {
 
 /** Loading layout in the shape of the screen: next-up card, filters, then a medal grid. */
 function BadgesSkeleton() {
+  const tileWidth = useTileWidth();
   return (
     <Skeleton style={styles.content}>
       <BoneCard style={styles.skNext} padded={false}>
@@ -346,7 +356,11 @@ function BadgesSkeleton() {
         <Bone w={90} h={12} />
         <View style={styles.grid}>
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <BoneCard key={i} style={[styles.tile, styles.skTile]} padded={false}>
+            <BoneCard
+              key={i}
+              style={[styles.tile, styles.skTile, { width: tileWidth }]}
+              padded={false}
+            >
               <Bone h={56} circle />
               <Bone w="70%" h={11} />
               <Bone w="50%" h={4} r={2} />
@@ -373,7 +387,7 @@ const styles = StyleSheet.create({
     gap: 6,
     height: 36,
     paddingHorizontal: 12,
-    borderRadius: radius.pill,
+    borderRadius: 18,
   },
   countText: { fontSize: 14, fontWeight: typography.weight.heavy, fontVariant: ['tabular-nums'] },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: 18 },
@@ -461,10 +475,8 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   sectionCount: { fontSize: 12, fontWeight: typography.weight.bold },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP },
   tile: {
-    width: '31.5%',
-    flexGrow: 0,
     alignItems: 'center',
     gap: 8,
     paddingTop: 14,

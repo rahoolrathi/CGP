@@ -38,6 +38,15 @@
       ],
       "react-native-health-connect",
       [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#8A1538",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "dark": { "backgroundColor": "#5E0E26", "image": "./assets/splash-icon.png" }
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {

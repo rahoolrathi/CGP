@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../shared/i18n';
 import { useSession } from '../features/auth/data/session';
+import { LaunchSplash } from '../features/onboarding/LaunchSplash';
 import { ThemeProvider, useTheme } from '../shared/theme/ThemeProvider';
 
 // Optional so a dev build made before this module was added keeps running.
@@ -53,6 +54,8 @@ function ThemedStack() {
           <Stack.Screen name="forgot-password" />
         </Stack.Protected>
       </Stack>
+      {/* Onboarding opens with this splash itself, so only cover the other launches. */}
+      {signedIn || onboarded ? <LaunchSplash /> : null}
     </>
   );
 }

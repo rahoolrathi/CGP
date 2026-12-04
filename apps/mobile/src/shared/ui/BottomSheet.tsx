@@ -64,7 +64,12 @@ export function BottomSheet({
 
   const translateY = reduceMotion
     ? 0
-    : rise.interpolate({ inputRange: [0, 1], outputRange: [height * 0.6, 0] });
+    : // Clamp so the spring's overshoot never lifts the sheet off the bottom edge.
+      rise.interpolate({
+        inputRange: [0, 1],
+        outputRange: [height * 0.6, 0],
+        extrapolate: 'clamp',
+      });
   const maxHeight = height * 0.88;
 
   return (
@@ -74,6 +79,7 @@ export function BottomSheet({
       animationType="fade"
       onRequestClose={onClose}
       statusBarTranslucent
+      navigationBarTranslucent
     >
       <KeyboardAvoidingView
         style={styles.backdrop}

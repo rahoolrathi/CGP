@@ -1,10 +1,9 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { useRef, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Animated,
-  Easing,
   Pressable,
   StyleSheet,
   Text,
@@ -17,12 +16,12 @@ import { useTheme } from '../../shared/theme/ThemeProvider';
 import { Icon } from '../../shared/ui/Icon';
 import { PressableScale } from '../../shared/ui/PressableScale';
 import { ProgressRing } from '../../shared/ui/ProgressRing';
-import { useReduceMotion } from '../../shared/useReduceMotion';
 import { sessionActions } from '../auth/data/session';
 import { BrandBackdrop } from '../auth/ui/BrandBackdrop';
-import { HeroRing, LanguagePill } from '../auth/ui/parts';
+import { LanguagePill } from '../auth/ui/parts';
 import { PrimaryButton } from '../auth/ui/PrimaryButton';
 import { BadgesArt, CompeteArt, KudosArt, StepsArt } from './slides';
+import { BrandSplash } from './BrandSplash';
 
 interface Slide {
   key: 'steps' | 'badges' | 'kudos' | 'compete';
@@ -58,81 +57,10 @@ const SLIDES: Slide[] = [
   },
 ];
 
-const SPLASH_MS = 2200;
-
 /** First launch only: brand splash, then four swipe screens, then Sign in or Create account. */
 export function OnboardingScreen() {
   const [phase, setPhase] = useState<'splash' | 'intro'>('splash');
-  return phase === 'splash' ? <Splash onDone={() => setPhase('intro')} /> : <Intro />;
-}
-
-function Splash({ onDone }: { onDone: () => void }) {
-  const { t } = useTranslation();
-  const reduceMotion = useReduceMotion();
-  const [rise] = useState(() => new Animated.Value(0));
-  const [dots] = useState(() => new Animated.Value(0));
-
-  useEffect(() => {
-    const done = setTimeout(onDone, SPLASH_MS);
-    if (!reduceMotion) {
-      Animated.timing(rise, {
-        toValue: 1,
-        duration: 700,
-        delay: 500,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }).start();
-      Animated.loop(
-        Animated.timing(dots, { toValue: 1, duration: 900, useNativeDriver: true }),
-      ).start();
-    } else {
-      rise.setValue(1);
-    }
-    return () => clearTimeout(done);
-  }, [onDone, rise, dots, reduceMotion]);
-
-  return (
-    <Pressable
-      style={styles.splash}
-      onPress={onDone}
-      accessibilityRole="button"
-      accessibilityLabel={t('onboarding.skip')}
-    >
-      <BrandBackdrop id="splash" />
-      <HeroRing size={200} />
-      <Animated.View
-        style={{
-          alignItems: 'center',
-          gap: 6,
-          opacity: rise,
-          transform: [
-            { translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) },
-          ],
-        }}
-      >
-        <Text style={styles.splashTitle}>CGB Steps</Text>
-        <Text style={styles.splashSub}>{t('onboarding.tagline')}</Text>
-      </Animated.View>
-      <View style={styles.dots}>
-        {[0, 1, 2].map((i) => (
-          <Animated.View
-            key={i}
-            style={[
-              styles.splashDot,
-              {
-                opacity: reduceMotion
-                  ? 0.6
-                  : dots.interpolate({
-                      inputRange: [0, (i + 0.5) / 3, 1],
-                      outputRange: [0.3, 1, 0.3],
-                    }),
-              },
-            ]}
-          />
-        ))}
-      </View>
-    </Pressable>
-  );
+  return phase === 'splash' ? <BrandSplash onDone={() => setPhase('intro')} /> : <Intro />;
 }
 
 function Intro() {
@@ -316,16 +244,6 @@ function LanguagePillOnLight() {
 }
 
 const styles = StyleSheet.create({
-  splash: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 26, overflow: 'hidden' },
-  splashTitle: {
-    color: palette.neutral0,
-    fontSize: 30,
-    fontWeight: typography.weight.heavy,
-    letterSpacing: -0.5,
-  },
-  splashSub: { color: palette.gold300, fontSize: 15, fontWeight: typography.weight.semibold },
-  dots: { position: 'absolute', bottom: 72, flexDirection: 'row', gap: 8 },
-  splashDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: palette.neutral0 },
   intro: { flex: 1 },
   topBar: {
     flexDirection: 'row',

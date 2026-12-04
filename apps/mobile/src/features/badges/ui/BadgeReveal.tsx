@@ -98,6 +98,7 @@ export function BadgeReveal({
       animationType="fade"
       onRequestClose={onClose}
       statusBarTranslucent
+      navigationBarTranslucent
     >
       {badge && (
         <View
