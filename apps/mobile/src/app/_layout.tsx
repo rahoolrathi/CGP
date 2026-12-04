@@ -1,6 +1,7 @@
 import { requireOptionalNativeModule } from 'expo';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect } from 'react';
+import { palette } from '@cgb/ui-tokens';
+import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -17,12 +18,16 @@ const navigationBar = requireOptionalNativeModule<{
 
 function ThemedStack() {
   const { scheme, colors } = useTheme();
+  // The launch splash covers the app on start; until it has faded, keep the window brand
+  // maroon so nothing paints white between the restart and the splash's first frame.
+  const [launched, setLaunched] = useState(false);
   // Paints the window behind the system navigation bar so it matches the app in both themes.
   useEffect(() => {
-    void SystemUI.setBackgroundColorAsync(colors.background);
+    void SystemUI.setBackgroundColorAsync(launched ? colors.background : palette.maroon500);
     // Light buttons on dark, dark on light; Android tints the button-bar backdrop to match.
-    void navigationBar?.setStyle(scheme === 'dark' ? 'light' : 'dark').catch(() => undefined);
-  }, [colors.background, scheme]);
+    const buttons = launched && scheme !== 'dark' ? 'dark' : 'light';
+    void navigationBar?.setStyle(buttons).catch(() => undefined);
+  }, [colors.background, scheme, launched]);
   const { employee, onboarded } = useSession();
   const signedIn = employee !== null;
 
@@ -57,7 +62,7 @@ function ThemedStack() {
       </Stack>
       {/* Covers every cold start and the restart a language switch needs, so the first
           route and its redirects never flash through. */}
-      <LaunchSplash />
+      <LaunchSplash onFinish={() => setLaunched(true)} />
       <LanguageSwitchOverlay />
     </>
   );

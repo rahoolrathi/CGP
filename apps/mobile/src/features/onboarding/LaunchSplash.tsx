@@ -10,7 +10,7 @@ const LAUNCH_MS = 1500;
  * Brand splash over the app on every cold start (and after the reload a language switch
  * needs), then a short fade into the screen underneath.
  */
-export function LaunchSplash() {
+export function LaunchSplash({ onFinish }: { onFinish?: () => void }) {
   const reduceMotion = useReduceMotion();
   const [shown, setShown] = useState(true);
   const [fade] = useState(() => new Animated.Value(1));
@@ -22,7 +22,10 @@ export function LaunchSplash() {
       toValue: 0,
       duration: reduceMotion ? 0 : 320,
       useNativeDriver: true,
-    }).start(() => setShown(false));
+    }).start(() => {
+      setShown(false);
+      onFinish?.();
+    });
   };
 
   return (
