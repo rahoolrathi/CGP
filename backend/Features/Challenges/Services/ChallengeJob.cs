@@ -15,8 +15,12 @@ public sealed partial class ChallengeJob(IServiceScopeFactory scopes, ActivitySi
         {
             try
             {
-                await using var scope = scopes.CreateAsyncScope();
-                await scope.ServiceProvider.GetRequiredService<ChallengeRefresher>().RefreshAsync(stoppingToken);
+                var ran = await JobLock.TryRunAsync(
+                    scopes, JobLock.Challenges, (services, ct) => services.GetRequiredService<ChallengeRefresher>().RefreshAsync(ct), stoppingToken);
+                if (!ran)
+                {
+                    LogSkipped(logger);
+                }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -30,4 +34,7 @@ public sealed partial class ChallengeJob(IServiceScopeFactory scopes, ActivitySi
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Challenge refresh failed")]
     private static partial void LogFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Skipped: another instance is running this job")]
+    private static partial void LogSkipped(ILogger logger);
 }

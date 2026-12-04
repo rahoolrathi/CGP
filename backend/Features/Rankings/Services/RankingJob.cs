@@ -15,8 +15,12 @@ public sealed partial class RankingJob(IServiceScopeFactory scopes, ActivitySign
         {
             try
             {
-                await using var scope = scopes.CreateAsyncScope();
-                await scope.ServiceProvider.GetRequiredService<RankingRefresher>().RefreshAsync(stoppingToken);
+                var ran = await JobLock.TryRunAsync(
+                    scopes, JobLock.Rankings, (services, ct) => services.GetRequiredService<RankingRefresher>().RefreshAsync(ct), stoppingToken);
+                if (!ran)
+                {
+                    LogSkipped(logger);
+                }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -30,4 +34,7 @@ public sealed partial class RankingJob(IServiceScopeFactory scopes, ActivitySign
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Ranking refresh failed")]
     private static partial void LogFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Skipped: another instance is running this job")]
+    private static partial void LogSkipped(ILogger logger);
 }

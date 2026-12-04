@@ -16,12 +16,7 @@ public sealed partial class MaintenanceJob(IServiceScopeFactory scopes, TimeProv
         {
             try
             {
-                await using var scope = scopes.CreateAsyncScope();
-                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                var before = clock.GetUtcNow().AddDays(-1);
-                await db.Set<IdempotencyRecord>().Where(r => r.CreatedAt < before).ExecuteDeleteAsync(stoppingToken);
-                await db.Set<MfaChallenge>().Where(c => c.ExpiresAt < before).ExecuteDeleteAsync(stoppingToken);
-                await scope.ServiceProvider.GetRequiredService<NotificationService>().PurgeAsync(stoppingToken);
+                await JobLock.TryRunAsync(scopes, JobLock.Maintenance, PurgeAsync, stoppingToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -29,6 +24,15 @@ public sealed partial class MaintenanceJob(IServiceScopeFactory scopes, TimeProv
             }
         }
         while (await timer.WaitForNextTickAsync(stoppingToken));
+    }
+
+    private async Task PurgeAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var db = services.GetRequiredService<AppDbContext>();
+        var before = clock.GetUtcNow().AddDays(-1);
+        await db.Set<IdempotencyRecord>().Where(r => r.CreatedAt < before).ExecuteDeleteAsync(cancellationToken);
+        await db.Set<MfaChallenge>().Where(c => c.ExpiresAt < before).ExecuteDeleteAsync(cancellationToken);
+        await services.GetRequiredService<NotificationService>().PurgeAsync(cancellationToken);
     }
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Maintenance failed")]
