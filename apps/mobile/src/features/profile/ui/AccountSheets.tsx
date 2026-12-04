@@ -1,14 +1,17 @@
-import { radius, spacing, typography } from '@cgb/ui-tokens';
+import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
+import { avatarColor, initialsOf } from '../../../shared/ui/avatar';
 import { BottomSheet } from '../../../shared/ui/BottomSheet';
+import { BrandLoader } from '../../../shared/ui/BrandLoader';
 import { Icon } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
 import { AuthError, authRepository } from '../../auth/data';
 import { checkPassword } from '../../auth/data/password';
 import { sessionActions } from '../../auth/data/session';
+import { useCurrentEmployee } from '../../identity/currentEmployee';
 import { AuthField, RevealButton } from '../../auth/ui/AuthField';
 import { PasswordChecklist } from '../../auth/ui/PasswordChecklist';
 import { ErrorBanner } from '../../auth/ui/parts';
@@ -202,6 +205,7 @@ export function SignOutConfirm({ onCancel }: { onCancel: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [busy, setBusy] = useState(false);
+  const employee = useCurrentEmployee();
 
   const signOut = async () => {
     setBusy(true);
@@ -216,17 +220,29 @@ export function SignOutConfirm({ onCancel }: { onCancel: () => void }) {
 
   return (
     <View style={[styles.form, styles.center]}>
-      <View style={[styles.signOutIcon, { backgroundColor: 'rgba(198,40,40,0.12)' }]}>
-        <Icon name="logout" color={colors.danger} size={28} />
+      <View style={[styles.signOutHalo, { borderColor: colors.primaryMuted }]}>
+        <View style={[styles.signOutIcon, { backgroundColor: colors.primaryMuted }]}>
+          <Icon name="logout" color={colors.primary} size={28} strokeWidth={2.2} />
+        </View>
       </View>
       <Text style={[styles.confirmTitle, { color: colors.textPrimary }]} accessibilityRole="header">
         {t('profile.signOutQuestion')}
       </Text>
+      {employee.fullName ? (
+        <View style={[styles.who, { backgroundColor: colors.surfaceMuted }]}>
+          <View style={[styles.whoAvatar, { backgroundColor: avatarColor(employee.id) }]}>
+            <Text style={styles.whoInitials}>{initialsOf(employee.fullName)}</Text>
+          </View>
+          <Text style={[styles.whoName, { color: colors.textPrimary }]} numberOfLines={1}>
+            {employee.fullName}
+          </Text>
+        </View>
+      ) : null}
       <View style={styles.confirmRow}>
         <PressableScale
           onPress={onCancel}
           accessibilityRole="button"
-          style={[styles.confirmButton, { borderWidth: 1.5, borderColor: colors.border }]}
+          style={[styles.confirmButton, { backgroundColor: colors.surfaceMuted }]}
         >
           <Text style={[styles.confirmText, { color: colors.textPrimary }]}>
             {t('common.cancel')}
@@ -236,12 +252,22 @@ export function SignOutConfirm({ onCancel }: { onCancel: () => void }) {
           onPress={() => void signOut()}
           disabled={busy}
           accessibilityRole="button"
+          accessibilityState={{ busy }}
           style={[
             styles.confirmButton,
-            { backgroundColor: colors.danger, opacity: busy ? 0.6 : 1 },
+            {
+              backgroundColor: palette.maroon500,
+              boxShadow: busy ? undefined : '0 10px 22px rgba(138, 21, 56, 0.28)',
+            },
           ]}
         >
-          <Text style={[styles.confirmText, { color: '#FFFFFF' }]}>{t('profile.signOut')}</Text>
+          {busy ? (
+            <BrandLoader variant="mark" color={palette.neutral0} size={26} label={false} />
+          ) : (
+            <Text style={[styles.confirmText, { color: palette.neutral0 }]}>
+              {t('profile.signOut')}
+            </Text>
+          )}
         </PressableScale>
       </View>
     </View>
@@ -275,14 +301,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  signOutHalo: {
+    padding: 6,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    marginTop: spacing.sm,
+  },
   signOutIcon: {
     width: 64,
     height: 64,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: spacing.sm,
   },
+  who: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    maxWidth: '100%',
+    paddingStart: 4,
+    paddingEnd: 14,
+    height: 40,
+    borderRadius: radius.pill,
+  },
+  whoAvatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  whoInitials: { color: palette.neutral0, fontSize: 12, fontWeight: typography.weight.heavy },
+  whoName: { flexShrink: 1, fontSize: 14, fontWeight: typography.weight.bold },
   confirmTitle: { fontSize: 20, fontWeight: typography.weight.heavy },
   confirmRow: { flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: spacing.sm },
   confirmButton: {

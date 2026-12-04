@@ -373,9 +373,11 @@ export function SideDrawer() {
             ]}
           >
             <View style={styles.itemPlain}>
-              <Icon name="logout" color={colors.danger} size={21} strokeWidth={1.9} />
+              <Icon name="logout" color={colors.primary} size={21} strokeWidth={1.9} />
             </View>
-            <Text style={[styles.itemLabel, { color: colors.danger }]}>{t('profile.signOut')}</Text>
+            <Text style={[styles.itemLabel, { color: colors.primary }]}>
+              {t('profile.signOut')}
+            </Text>
           </Pressable>
           <Text style={[styles.version, { color: colors.textSecondary }]}>
             {`${t('app.name')} · ${t('drawer.version', { version: Constants.expoConfig?.version ?? '' })}`}

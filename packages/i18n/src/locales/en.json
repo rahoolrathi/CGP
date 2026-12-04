@@ -119,11 +119,23 @@
       },
       "challenges": {
         "title": "Department challenges",
-        "body": "Team up with your department and climb the leaderboard."
+        "body": "Team up with your department and climb the leaderboard.",
+        "action": "Join now"
       },
       "kudos": {
         "title": "Send kudos",
-        "body": "Cheer on a colleague with kudos and Qatar stickers."
+        "body": "Cheer on a colleague with kudos and Qatar stickers.",
+        "action": "Send kudos"
+      },
+      "water": {
+        "title": "Stay hydrated",
+        "body": "Log your water and fill your daily goal.",
+        "action": "Log water"
+      },
+      "badges": {
+        "title": "Collect badges",
+        "body": "Unlock medals as you hit new milestones.",
+        "action": "See badges"
       }
     }
   },
