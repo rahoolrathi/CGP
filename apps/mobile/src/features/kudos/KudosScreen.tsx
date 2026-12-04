@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ActivityIndicator,
   Animated,
   FlatList,
   RefreshControl,
@@ -36,6 +35,8 @@ import { CoinIcon } from './ui/parts';
 import { PostCard } from './ui/PostCard';
 import { Toast, useToast } from '../../shared/ui/Toast';
 import { WalletSheet } from '../wallet/WalletSheet';
+import { BrandLoader } from '../../shared/ui/BrandLoader';
+import { WallSkeleton } from './ui/PostSkeleton';
 
 const FAB_SIZE = 60;
 /** Scroll distance in one direction before the wallet hides or comes back. */
@@ -223,7 +224,7 @@ export function KudosScreen() {
           }
           ListEmptyComponent={
             firstLoad ? (
-              <Skeleton />
+              <WallSkeleton />
             ) : state.status === 'error' ? (
               <View style={styles.empty}>
                 <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
@@ -244,9 +245,7 @@ export function KudosScreen() {
             )
           }
           ListFooterComponent={
-            state.loadingMore ? (
-              <ActivityIndicator color={colors.primary} style={styles.more} />
-            ) : undefined
+            state.loadingMore ? <BrandLoader size={28} style={styles.more} /> : undefined
           }
         />
 
@@ -443,61 +442,6 @@ function Separator() {
   return <View style={{ height: 14 }} />;
 }
 
-/** Placeholder cards while the wall loads, with a gentle pulse. */
-function Skeleton() {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
-  const reduceMotion = useReduceMotion();
-  const [pulse] = useState(() => new Animated.Value(0.5));
-
-  useEffect(() => {
-    if (reduceMotion) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 0.5, duration: 700, useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [pulse, reduceMotion]);
-
-  return (
-    <View style={{ gap: 14 }} accessibilityLabel={t('common.loading')} accessible>
-      {[0, 1].map((key) => (
-        <Animated.View
-          key={key}
-          style={[styles.skeleton, { backgroundColor: colors.surface, opacity: pulse }]}
-        >
-          <View style={styles.skeletonRow}>
-            <View style={[styles.skeletonCircle, { backgroundColor: colors.surfaceMuted }]} />
-            <View style={{ flex: 1, gap: 8 }}>
-              <View
-                style={[
-                  styles.skeletonLine,
-                  { width: '70%', backgroundColor: colors.surfaceMuted },
-                ]}
-              />
-              <View
-                style={[
-                  styles.skeletonLine,
-                  { width: '40%', backgroundColor: colors.surfaceMuted },
-                ]}
-              />
-            </View>
-          </View>
-          <View
-            style={[styles.skeletonLine, { width: '90%', backgroundColor: colors.surfaceMuted }]}
-          />
-          <View
-            style={[styles.skeletonLine, { width: '75%', backgroundColor: colors.surfaceMuted }]}
-          />
-        </Animated.View>
-      ))}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   body: { flex: 1, overflow: 'hidden' },
@@ -594,8 +538,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  skeleton: { borderRadius: radius.xl - 4, padding: spacing.lg, gap: 12 },
-  skeletonRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  skeletonCircle: { width: 44, height: 44, borderRadius: 999 },
-  skeletonLine: { height: 12, borderRadius: 6 },
 });

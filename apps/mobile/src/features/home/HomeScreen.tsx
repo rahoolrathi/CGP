@@ -20,6 +20,7 @@ import { useCountUp } from './useCountUp';
 import { WeekBars, type WeekDay } from './WeekBars';
 import { profileActions, useProfileState } from '../profile/data/profileStore';
 import { WaterTile } from '../water/WaterTile';
+import { Bone, Skeleton } from '../../shared/ui/Skeleton';
 
 const DEFAULT_DAILY_GOAL = 10_000;
 
@@ -207,29 +208,49 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
           )}
         </View>
 
-        <View style={styles.tiles}>
-          <Tile
-            icon="timer"
-            value={format(today?.activeMinutes ?? 0)}
-            unit={t('home.units.min')}
-            label={t('home.metrics.active')}
-            style={cardStyle}
-          />
-          <Tile
-            icon="flame"
-            value={format(today?.caloriesKcal ?? 0)}
-            unit={t('home.units.kcal')}
-            label={t('home.metrics.calories')}
-            style={cardStyle}
-          />
-          <WaterTile style={cardStyle} />
-        </View>
+        {health === 'checking' && !today ? (
+          <Skeleton style={styles.tiles}>
+            {[0, 1, 2].map((i) => (
+              <View key={i} style={[styles.tile, cardStyle]}>
+                <Bone w={34} h={34} r={10} />
+                <Bone w="70%" h={20} style={styles.skGap} />
+                <Bone w="50%" h={10} />
+              </View>
+            ))}
+          </Skeleton>
+        ) : (
+          <View style={styles.tiles}>
+            <Tile
+              icon="timer"
+              value={format(today?.activeMinutes ?? 0)}
+              unit={t('home.units.min')}
+              label={t('home.metrics.active')}
+              style={cardStyle}
+            />
+            <Tile
+              icon="flame"
+              value={format(today?.caloriesKcal ?? 0)}
+              unit={t('home.units.kcal')}
+              label={t('home.metrics.calories')}
+              style={cardStyle}
+            />
+            <WaterTile style={cardStyle} />
+          </View>
+        )}
 
         <BannerCarousel banners={banners} />
 
-        <View style={[styles.card, cardStyle]}>
-          <WeekBars days={week} goal={goal} />
-        </View>
+        {health === 'checking' && !today ? (
+          <Skeleton style={[styles.card, cardStyle, styles.skWeek]}>
+            {[0.5, 0.8, 0.4, 0.9, 0.6, 0.3, 0.7].map((v, i) => (
+              <Bone key={i} w={22} h={Math.round(110 * v)} r={8} />
+            ))}
+          </Skeleton>
+        ) : (
+          <View style={[styles.card, cardStyle]}>
+            <WeekBars days={week} goal={goal} />
+          </View>
+        )}
       </Animated.ScrollView>
       <Animated.View
         pointerEvents="none"
@@ -326,4 +347,11 @@ const styles = StyleSheet.create({
   tileUnit: { fontSize: 12 },
   tileLabel: { fontSize: 12, textAlign: 'left' },
   card: { marginHorizontal: spacing.lg, borderRadius: radius.xl, padding: spacing.xl },
+  skGap: { marginTop: spacing.sm },
+  skWeek: {
+    height: 170,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+  },
 });

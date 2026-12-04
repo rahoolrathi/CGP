@@ -22,6 +22,7 @@ import { DepartmentTile, PersonAvatar } from './ui/parts';
 import { Podium, type PodiumItem } from './ui/Podium';
 import { DepartmentRow, MyDepartmentCard, MyRankCard, PersonRow } from './ui/RankingCards';
 import { DepartmentSheet, PersonSheet } from './ui/RankingSheets';
+import { Bone, BoneCard, BoneRow, Skeleton } from '../../shared/ui/Skeleton';
 
 const QATAR_OFFSET_MS = 3 * 60 * 60 * 1000;
 
@@ -251,14 +252,41 @@ export function RankingsScreen() {
             </PressableScale>
           </View>
         ) : !ready ? (
-          <View accessible accessibilityLabel={t('common.loading')} style={styles.skeleton}>
-            {[300, 120, 360].map((height) => (
-              <View
-                key={height}
-                style={[styles.block, { height, backgroundColor: colors.surfaceMuted }]}
-              />
-            ))}
-          </View>
+          <Skeleton style={styles.skeleton}>
+            <View style={[styles.skPodium, { backgroundColor: palette.maroon500 }]}>
+              <View style={styles.skBetween}>
+                <View style={styles.skLines}>
+                  <Bone w="60%" h={18} onDark />
+                  <Bone w="35%" h={11} onDark />
+                </View>
+                <Bone w={84} h={34} r={17} onDark />
+              </View>
+              <View style={styles.skStands}>
+                {[96, 128, 80].map((h, i) => (
+                  <View key={i} style={styles.skStand}>
+                    <Bone h={i === 1 ? 64 : 52} circle onDark />
+                    <Bone w="70%" h={11} onDark />
+                    <Bone h={h} r={14} onDark />
+                  </View>
+                ))}
+              </View>
+            </View>
+            <BoneCard style={styles.skMine}>
+              <Bone w={44} h={44} r={14} />
+              <View style={styles.skLines}>
+                <Bone w="50%" h={14} />
+                <Bone w="75%" h={8} r={4} />
+              </View>
+            </BoneCard>
+            <BoneCard style={styles.skList}>
+              {[0, 1, 2, 3].map((i) => (
+                <View key={i} style={styles.skMine}>
+                  <Bone w={22} h={12} />
+                  <BoneRow avatar={40} trailing={56} />
+                </View>
+              ))}
+            </BoneCard>
+          </Skeleton>
         ) : (
           <>
             <Podium
@@ -405,7 +433,13 @@ const styles = StyleSheet.create({
   footnote: { flexDirection: 'row', gap: 10, padding: spacing.md, borderRadius: radius.lg - 4 },
   footnoteText: { flex: 1, fontSize: 12, lineHeight: 18, textAlign: 'left' },
   skeleton: { gap: 14 },
-  block: { borderRadius: radius.xl, opacity: 0.6 },
+  skPodium: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.lg },
+  skBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  skLines: { flex: 1, gap: 8 },
+  skStands: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
+  skStand: { flex: 1, alignItems: 'center', gap: 8 },
+  skMine: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  skList: { gap: 18 },
   empty: { alignItems: 'center', gap: spacing.lg, padding: spacing.xl },
   emptyTitle: { fontSize: 16, fontWeight: typography.weight.bold, textAlign: 'center' },
   retry: {

@@ -23,6 +23,7 @@ import { profileActions, useProfileState } from './data/profileStore';
 import { Row, Section, Stepper, Toggle } from './ui/controls';
 import { activityBars, BmiGauge, interestIcons, LevelBars } from './ui/health';
 import { AccountSheets, type AccountSheet } from './ui/AccountSheets';
+import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
 
 export function ProfileScreen() {
   const { t, i18n } = useTranslation();
@@ -71,12 +72,7 @@ export function ProfileScreen() {
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         {header}
         <View style={styles.skeletonWrap}>
-          {[120, 90, 180, 160].map((h, i) => (
-            <View
-              key={i}
-              style={[styles.skeleton, { height: h, backgroundColor: colors.surfaceMuted }]}
-            />
-          ))}
+          {status === 'error' ? null : <ProfileSkeleton />}
           {status === 'error' ? (
             <PressableScale
               onPress={() => void profileActions.load(true)}
@@ -422,6 +418,50 @@ function compact(n: number, language: string): string {
   );
 }
 
+/** Profile while it loads: identity card, week, badges, then the health tiles. */
+function ProfileSkeleton() {
+  return (
+    <Skeleton style={styles.skeletonWrap}>
+      <BoneCard style={styles.skIdentity}>
+        <Bone h={88} circle />
+        <View style={styles.skLines}>
+          <Bone w="70%" h={18} />
+          <Bone w="45%" h={12} />
+          <View style={styles.skChips}>
+            <Bone w={64} h={26} r={13} />
+            <Bone w={64} h={26} r={13} />
+          </View>
+        </View>
+      </BoneCard>
+      <BoneCard>
+        <Bone w="35%" h={14} />
+        <View style={styles.skBars}>
+          {[0.5, 0.75, 0.4, 0.9, 0.6, 0.35, 0.7].map((v, i) => (
+            <Bone key={i} w={20} h={Math.round(86 * v)} r={7} />
+          ))}
+        </View>
+      </BoneCard>
+      <BoneCard>
+        <Bone w="30%" h={14} />
+        <View style={styles.skMedals}>
+          {[0, 1, 2, 3].map((i) => (
+            <Bone key={i} h={56} circle />
+          ))}
+        </View>
+      </BoneCard>
+      <View style={styles.skTiles}>
+        {[0, 1, 2].map((i) => (
+          <BoneCard key={i} style={styles.skLines}>
+            <Bone w={32} h={32} r={10} />
+            <Bone w="70%" h={16} />
+            <Bone w="45%" h={10} />
+          </BoneCard>
+        ))}
+      </View>
+    </Skeleton>
+  );
+}
+
 const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md },
   headerButton: {
@@ -432,7 +472,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   skeletonWrap: { padding: spacing.lg, gap: spacing.md },
-  skeleton: { borderRadius: radius.lg, opacity: 0.6 },
+  skIdentity: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  skLines: { flex: 1, gap: 10 },
+  skChips: { flexDirection: 'row', gap: 8 },
+  skBars: {
+    height: 90,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+  },
+  skMedals: { flexDirection: 'row', gap: 14 },
+  skTiles: { flexDirection: 'row', gap: spacing.sm },
   retry: { alignSelf: 'center', padding: spacing.md },
   identity: {
     borderRadius: radius.xl,

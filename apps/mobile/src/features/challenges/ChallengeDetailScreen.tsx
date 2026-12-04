@@ -2,14 +2,7 @@ import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ActivityIndicator,
-  Animated,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Animated, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { daysBetween, formatDay, qatarToday } from '../../shared/dates';
 import { useTheme } from '../../shared/theme/ThemeProvider';
@@ -33,6 +26,8 @@ import { RewardPodium } from './ui/RewardPodium';
 import { Confetti, Emblem, GradientFill } from './ui/Graphics';
 import { goalText, kmOf, looks, progressView, timeLabel } from './ui/look';
 import { RouteLine } from './ui/RouteLine';
+import { Spinner } from '../../shared/ui/Spinner';
+import { Bone, BoneCard, BoneRow, Skeleton } from '../../shared/ui/Skeleton';
 
 type Tab = 'board' | 'me' | 'about';
 
@@ -74,6 +69,8 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
   const status = state.detailStatus[challengeId] ?? 'loading';
   const pending = !!state.pending[challengeId];
 
+  if (!challenge && status !== 'error') return <DetailSkeleton />;
+
   if (!challenge) {
     return (
       <View
@@ -83,27 +80,21 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
           { backgroundColor: colors.background, paddingTop: insets.top },
         ]}
       >
-        {status === 'error' ? (
-          <>
-            <Text style={[styles.messageTitle, { color: colors.textPrimary }]}>
-              {t('challenges.errors.detail')}
-            </Text>
-            <PressableScale
-              onPress={() => void challengesActions.retryDetail(challengeId)}
-              accessibilityRole="button"
-              style={[styles.wide, { backgroundColor: colors.primary }]}
-            >
-              <Text style={[styles.wideText, { color: colors.onPrimary }]}>
-                {t('common.retry')}
-              </Text>
-            </PressableScale>
-            <PressableScale onPress={goBack} accessibilityRole="button" style={styles.link}>
-              <Text style={[styles.linkText, { color: colors.primary }]}>{t('common.close')}</Text>
-            </PressableScale>
-          </>
-        ) : (
-          <ActivityIndicator color={colors.primary} accessibilityLabel={t('common.loading')} />
-        )}
+        <>
+          <Text style={[styles.messageTitle, { color: colors.textPrimary }]}>
+            {t('challenges.errors.detail')}
+          </Text>
+          <PressableScale
+            onPress={() => void challengesActions.retryDetail(challengeId)}
+            accessibilityRole="button"
+            style={[styles.wide, { backgroundColor: colors.primary }]}
+          >
+            <Text style={[styles.wideText, { color: colors.onPrimary }]}>{t('common.retry')}</Text>
+          </PressableScale>
+          <PressableScale onPress={goBack} accessibilityRole="button" style={styles.link}>
+            <Text style={[styles.linkText, { color: colors.primary }]}>{t('common.close')}</Text>
+          </PressableScale>
+        </>
       </View>
     );
   }
@@ -301,12 +292,13 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
                     </PressableScale>
                   </View>
                 ) : (
-                  <View style={[styles.card, styles.loading, { backgroundColor: colors.surface }]}>
-                    <ActivityIndicator
-                      color={colors.primary}
-                      accessibilityLabel={t('common.loading')}
-                    />
-                  </View>
+                  <Skeleton
+                    style={[styles.card, styles.skCard, { backgroundColor: colors.surface }]}
+                  >
+                    {[0, 1, 2, 3].map((i) => (
+                      <BoneRow key={i} avatar={40} trailing={48} />
+                    ))}
+                  </Skeleton>
                 )
               ) : shownTab === 'board' ? (
                 <Board detail={detail} onPeople={() => setSheet('people')} />
@@ -386,7 +378,7 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
               style={[styles.joinBar, { backgroundColor: colors.primary }]}
             >
               {pending ? (
-                <ActivityIndicator color={colors.onPrimary} />
+                <Spinner color={colors.onPrimary} />
               ) : (
                 <>
                   <View style={styles.joinPlus}>
@@ -963,6 +955,40 @@ function About({ detail }: { detail: ChallengeDetail }) {
   );
 }
 
+/** Shown while a challenge opened by link is loading: banner, then the board card. */
+function DetailSkeleton() {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <Skeleton style={[styles.screen, { backgroundColor: colors.background }]}>
+      <View
+        style={[
+          styles.hero,
+          styles.skHero,
+          { paddingTop: insets.top + spacing.sm, backgroundColor: palette.maroon500 },
+        ]}
+      >
+        <View style={styles.heroBar}>
+          <Bone h={44} circle onDark />
+          <Bone w={110} h={30} r={15} onDark />
+        </View>
+        <Bone h={96} circle onDark style={styles.skEmblem} />
+        <Bone w="35%" h={12} onDark />
+        <Bone w="70%" h={24} onDark />
+        <Bone w="50%" h={14} onDark />
+      </View>
+      <View style={styles.body}>
+        <Bone h={44} r={22} />
+        <BoneCard style={styles.skCard}>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <BoneRow key={i} avatar={40} trailing={48} />
+          ))}
+        </BoneCard>
+      </View>
+    </Skeleton>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center', gap: spacing.md },
@@ -1088,7 +1114,9 @@ const styles = StyleSheet.create({
   body: { marginTop: 14, marginHorizontal: spacing.lg, gap: 12 },
   card: { borderRadius: 20, padding: 6, boxShadow: '0 4px 16px rgba(94,14,38,0.05)' },
   padded: { padding: 14 },
-  loading: { height: 160, alignItems: 'center', justifyContent: 'center' },
+  skCard: { padding: 14, gap: 18 },
+  skHero: { gap: 10 },
+  skEmblem: { marginVertical: 6 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

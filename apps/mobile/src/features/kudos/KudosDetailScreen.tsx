@@ -2,7 +2,6 @@ import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -44,6 +43,7 @@ import {
   ValueTag,
 } from './ui/parts';
 import { Toast, useToast } from '../../shared/ui/Toast';
+import { WallSkeleton } from './ui/PostSkeleton';
 
 type Sheet = 'people' | 'coins' | null;
 
@@ -89,8 +89,8 @@ export function KudosDetailScreen({ postId }: { postId: string }) {
           </PressableScale>
         </View>
       ) : (
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.primary} accessibilityLabel={t('common.loading')} />
+        <View style={styles.content}>
+          <WallSkeleton count={1} />
         </View>
       )}
     </View>

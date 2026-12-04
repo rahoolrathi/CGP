@@ -1,7 +1,7 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, SectionList, StyleSheet, Text, View } from 'react-native';
+import { SectionList, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import {
   addDays,
@@ -27,6 +27,8 @@ import {
   type WalletRange,
 } from './data';
 import { useWallet } from './data/useWallet';
+import { BrandLoader } from '../../shared/ui/BrandLoader';
+import { Bone, Skeleton } from '../../shared/ui/Skeleton';
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -315,7 +317,28 @@ function WalletBody({ initialSource }: { initialSource: CoinSource | 'all' }) {
       )}
       ListEmptyComponent={
         wallet.status === 'loading' ? (
-          <ActivityIndicator color={colors.primary} style={styles.state} />
+          <Skeleton>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <View
+                key={i}
+                style={[
+                  styles.row,
+                  { backgroundColor: colors.surface },
+                  i === 0 && styles.rowFirst,
+                  i === 4 && styles.rowLast,
+                ]}
+              >
+                <View style={styles.rowMain}>
+                  <Bone w={38} h={38} r={12} />
+                  <View style={styles.skText}>
+                    <Bone w="60%" h={13} />
+                    <Bone w="35%" h={10} />
+                  </View>
+                  <Bone w={44} h={15} />
+                </View>
+              </View>
+            ))}
+          </Skeleton>
         ) : wallet.status === 'error' ? (
           <View style={styles.state}>
             <Text style={[styles.stateText, { color: colors.textSecondary }]}>
@@ -335,7 +358,7 @@ function WalletBody({ initialSource }: { initialSource: CoinSource | 'all' }) {
         )
       }
       ListFooterComponent={
-        wallet.loadingMore ? <ActivityIndicator color={colors.primary} /> : undefined
+        wallet.loadingMore ? <BrandLoader size={28} style={styles.more} /> : undefined
       }
     />
   );
@@ -593,6 +616,8 @@ const styles = StyleSheet.create({
   after: { marginStart: 'auto', flexDirection: 'row', alignItems: 'center', gap: 4 },
   afterText: { fontSize: 12, fontWeight: typography.weight.bold, fontVariant: ['tabular-nums'] },
   state: { alignItems: 'center', gap: 8, paddingVertical: 40 },
+  skText: { flex: 1, gap: 7 },
+  more: { marginVertical: spacing.md },
   stateText: { fontSize: 13, fontWeight: typography.weight.semibold },
   retry: { fontSize: 14, fontWeight: typography.weight.bold, padding: 8 },
 });

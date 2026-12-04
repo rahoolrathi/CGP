@@ -1,13 +1,14 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { PressableScale } from '../../../shared/ui/PressableScale';
 import { kudosRepository, type CoinEvent, type KudosPost, type Page, type Reactor } from '../data';
 import { compactCount, sharesAreEqual } from '../data/logic';
 import { Avatar, CoinIcon, firstName, timeAgo } from './parts';
 import { BottomSheet } from '../../../shared/ui/BottomSheet';
+import { BrandLoader } from '../../../shared/ui/BrandLoader';
 
 interface SheetProps {
   post: KudosPost;
@@ -345,9 +346,7 @@ export function ReactorsSheet({
           ) : undefined
         }
         ListFooterComponent={
-          current?.loading ? (
-            <ActivityIndicator color={colors.primary} style={styles.spinner} />
-          ) : undefined
+          current?.loading ? <BrandLoader size={28} style={styles.spinner} /> : undefined
         }
       />
     </BottomSheet>

@@ -22,6 +22,7 @@ import { BadgesSection } from './ui/BadgesSection';
 import { DaySheet, StreakSheet } from './ui/HistorySheets';
 import { MonthCalendar } from './ui/MonthCalendar';
 import { StreakCard } from './ui/StreakCard';
+import { HistorySkeleton } from './ui/HistorySkeleton';
 
 /**
  * History: streak and coin unlocks, a month calendar of day rings, an activity chart
@@ -94,7 +95,7 @@ export function HistoryScreen() {
             </PressableScale>
           </View>
         ) : (
-          <Skeleton />
+          <HistorySkeleton style={styles.content} />
         )}
       </View>
     );
@@ -165,25 +166,9 @@ export function HistoryScreen() {
   );
 }
 
-function Skeleton() {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
-  return (
-    <View style={styles.content} accessibilityLabel={t('common.loading')} accessible>
-      {[260, 380, 300].map((height) => (
-        <View
-          key={height}
-          style={[styles.block, { height, backgroundColor: colors.surfaceMuted }]}
-        />
-      ))}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.lg },
-  block: { borderRadius: radius.xl, opacity: 0.6 },
   empty: {
     flex: 1,
     alignItems: 'center',

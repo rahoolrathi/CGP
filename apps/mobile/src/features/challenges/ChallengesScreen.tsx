@@ -1,4 +1,4 @@
-import { radius, spacing, typography } from '@cgb/ui-tokens';
+import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +30,7 @@ import {
 } from './data/challengesStore';
 import { FinishedTile, JoinCard, MyChallengeCard, UpcomingRow } from './ui/ChallengeCards';
 import { Confetti, Hexagon } from './ui/Graphics';
+import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
 
 const open = (id: string) => router.push({ pathname: '/challenges/[id]', params: { id } });
 
@@ -195,14 +196,40 @@ export function ChallengesScreen() {
             </PressableScale>
           </View>
         ) : !state.list ? (
-          <View accessible accessibilityLabel={t('common.loading')} style={styles.skeleton}>
-            {[134, 250, 250].map((height, i) => (
-              <View
-                key={i}
-                style={[styles.block, { height, backgroundColor: colors.surfaceMuted }]}
-              />
+          <Skeleton style={styles.skeleton}>
+            <Bone w="40%" h={18} />
+            <View style={[styles.skMine, { backgroundColor: palette.maroon500 }]}>
+              <View style={styles.skRow}>
+                <Bone h={52} circle onDark />
+                <View style={styles.skLines}>
+                  <Bone w="30%" h={10} onDark />
+                  <Bone w="70%" h={16} onDark />
+                  <Bone w="45%" h={11} onDark />
+                </View>
+              </View>
+              <View style={styles.skBetween}>
+                <Bone w={96} h={28} r={14} onDark />
+                <Bone w={70} h={28} r={14} onDark />
+              </View>
+            </View>
+            <Bone w="35%" h={18} style={styles.skGap} />
+            {[0, 1].map((i) => (
+              <BoneCard key={i}>
+                <View style={styles.skRow}>
+                  <Bone w={56} h={56} r={16} />
+                  <View style={styles.skLines}>
+                    <Bone w="65%" h={15} />
+                    <Bone w="45%" h={11} />
+                  </View>
+                </View>
+                <Bone h={8} r={4} />
+                <View style={styles.skBetween}>
+                  <Bone w={110} h={28} r={14} />
+                  <Bone w={88} h={40} r={20} />
+                </View>
+              </BoneCard>
             ))}
-          </View>
+          </Skeleton>
         ) : (
           <>
             {showMine && (
@@ -448,7 +475,11 @@ const styles = StyleSheet.create({
   centerText: { textAlign: 'center' },
   grow: { flex: 1, gap: 2 },
   skeleton: { gap: 14 },
-  block: { borderRadius: radius.xl, opacity: 0.6 },
+  skMine: { borderRadius: 24, padding: spacing.lg, gap: 14 },
+  skRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  skLines: { flex: 1, gap: 8 },
+  skBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  skGap: { marginTop: 8 },
   message: { alignItems: 'center', gap: spacing.lg, padding: spacing.xl },
   messageTitle: { fontSize: 16, fontWeight: typography.weight.bold, textAlign: 'center' },
   messageButton: {

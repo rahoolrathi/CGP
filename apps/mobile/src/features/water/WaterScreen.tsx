@@ -17,6 +17,7 @@ import { Section, Stepper, Toggle, Row } from '../profile/ui/controls';
 import { AMOUNT_RANGE, GOAL_RANGE, QUICK_AMOUNTS, totalMl, type WaterEntry } from './data';
 import { waterActions, useWaterState } from './data/waterStore';
 import { Bottle } from './ui/Bottle';
+import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
 
 const iconFor = (ml: number): IconName => (ml <= 150 ? 'cup' : ml <= 300 ? 'glass' : 'bottle');
 
@@ -68,12 +69,7 @@ export function WaterScreen() {
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         {header}
         <View style={styles.skeletonWrap}>
-          {[290, 92, 200].map((h, i) => (
-            <View
-              key={i}
-              style={[styles.skeleton, { height: h, backgroundColor: colors.surfaceMuted }]}
-            />
-          ))}
+          {status === 'error' ? null : <WaterSkeleton />}
           {status === 'error' ? (
             <PressableScale
               onPress={() => void waterActions.load(true)}
@@ -481,6 +477,38 @@ function QuickButton({
   );
 }
 
+/** Water while it loads: bottle and totals, the quick-add buttons, then today's log. */
+function WaterSkeleton() {
+  return (
+    <Skeleton style={styles.skeletonWrap}>
+      <BoneCard style={styles.skHero}>
+        <Bone w={96} h={200} r={28} />
+        <View style={styles.skLines}>
+          <Bone w="75%" h={34} />
+          <Bone w="50%" h={12} />
+          <Bone w="60%" h={44} r={14} />
+          <Bone w="40%" h={22} r={11} />
+        </View>
+      </BoneCard>
+      <View style={styles.quick}>
+        {[0, 1, 2].map((i) => (
+          <Bone key={i} h={92} r={20} style={styles.skLines} />
+        ))}
+      </View>
+      <BoneCard>
+        <Bone w="35%" h={14} />
+        {[0, 1, 2].map((i) => (
+          <View key={i} style={styles.skEntry}>
+            <Bone w={36} h={36} r={12} />
+            <Bone w="30%" h={13} style={styles.skLines} />
+            <Bone w={48} h={11} />
+          </View>
+        ))}
+      </BoneCard>
+    </Skeleton>
+  );
+}
+
 const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md },
   headerButton: {
@@ -491,7 +519,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   skeletonWrap: { padding: spacing.lg, gap: spacing.md },
-  skeleton: { borderRadius: radius.lg, opacity: 0.6 },
+  skHero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  skLines: { flex: 1, gap: 10 },
+  skEntry: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   retry: { alignSelf: 'center', padding: spacing.md },
   hero: {
     borderRadius: radius.xl,

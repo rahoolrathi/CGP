@@ -1,7 +1,7 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { ScreenHeader } from '../../shared/navigation/ScreenHeader';
@@ -14,6 +14,7 @@ import { badgeFilters, badgesActions, useBadgesState } from './data/badgesStore'
 import { BadgeReveal } from './ui/BadgeReveal';
 import { BadgeSheet } from './ui/BadgeSheet';
 import { MedalArt } from './ui/MedalArt';
+import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
 
 const filterIcon: Record<BadgeCategory, IconName> = {
   steps: 'footprints',
@@ -96,7 +97,7 @@ export function BadgesScreen() {
       />
 
       {state.status === 'loading' ? (
-        <ActivityIndicator color={colors.primary} style={styles.loading} />
+        <BadgesSkeleton />
       ) : state.status === 'error' ? (
         <View style={styles.error}>
           <Text style={[styles.errorText, { color: colors.textSecondary }]}>
@@ -333,9 +334,44 @@ function BadgeTile({ badge, onPress }: { badge: Badge; onPress: () => void }) {
   );
 }
 
+/** Loading layout in the shape of the screen: next-up card, filters, then a medal grid. */
+function BadgesSkeleton() {
+  return (
+    <Skeleton style={styles.content}>
+      <BoneCard style={styles.skNext} padded={false}>
+        <Bone h={58} circle />
+        <View style={styles.nextText}>
+          <Bone w="55%" h={15} />
+          <Bone h={8} r={4} />
+          <Bone w="35%" h={11} />
+        </View>
+      </BoneCard>
+      <View style={styles.filters}>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Bone key={i} h={44} r={22} style={styles.skFilter} />
+        ))}
+      </View>
+      <View style={styles.section}>
+        <Bone w={90} h={12} />
+        <View style={styles.grid}>
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <BoneCard key={i} style={[styles.tile, styles.skTile]} padded={false}>
+              <Bone h={56} circle />
+              <Bone w="70%" h={11} />
+              <Bone w="50%" h={4} r={2} />
+            </BoneCard>
+          ))}
+        </View>
+      </View>
+    </Skeleton>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  loading: { marginTop: 80 },
+  skNext: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 24 },
+  skFilter: { flex: 1, width: undefined },
+  skTile: { gap: 10 },
   error: { alignItems: 'center', gap: spacing.md, marginTop: 80, paddingHorizontal: spacing.xl },
   errorText: { fontSize: 15, textAlign: 'center' },
   retry: { height: 48, paddingHorizontal: 24, borderRadius: radius.pill, justifyContent: 'center' },

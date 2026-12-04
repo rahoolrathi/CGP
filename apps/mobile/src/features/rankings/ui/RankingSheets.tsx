@@ -1,6 +1,6 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { BottomSheet } from '../../../shared/ui/BottomSheet';
 import { Icon } from '../../../shared/ui/Icon';
@@ -13,6 +13,7 @@ import type {
   RankingScope,
 } from '../data/model';
 import { DepartmentTile, PersonAvatar } from './parts';
+import { Bone, Skeleton } from '../../../shared/ui/Skeleton';
 
 const firstName = (fullName: string) => fullName.split(' ')[0] ?? fullName;
 
@@ -204,7 +205,16 @@ export function DepartmentSheet({
               {t('rankings.errors.detail')}
             </Text>
           ) : (
-            <ActivityIndicator color={colors.primary} />
+            <Skeleton style={styles.list}>
+              {[0, 1, 2].map((i) => (
+                <View key={i} style={[styles.walker, { backgroundColor: colors.background }]}>
+                  <Bone w={14} h={12} />
+                  <Bone h={32} circle />
+                  <Bone w="45%" h={13} style={styles.skGrow} />
+                  <Bone w={52} h={13} />
+                </View>
+              ))}
+            </Skeleton>
           )}
           <Text style={[styles.note, styles.alignLeft, { color: colors.textSecondary }]}>
             {t('rankings.departments.fairNote')}
@@ -245,6 +255,7 @@ const styles = StyleSheet.create({
   note: { fontSize: 13, lineHeight: 19, textAlign: 'center', maxWidth: 320 },
   section: { fontSize: 14, fontWeight: typography.weight.bold, textAlign: 'left' },
   list: { gap: 6 },
+  skGrow: { flex: 1 },
   walker: {
     flexDirection: 'row',
     alignItems: 'center',

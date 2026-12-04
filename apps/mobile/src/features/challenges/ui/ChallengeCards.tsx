@@ -1,14 +1,7 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ActivityIndicator,
-  Animated,
-  StyleSheet,
-  Text,
-  View,
-  type DimensionValue,
-} from 'react-native';
+import { Animated, StyleSheet, Text, View, type DimensionValue } from 'react-native';
 import { formatDay } from '../../../shared/dates';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { avatarColor, initialsOf } from '../../../shared/ui/avatar';
@@ -21,6 +14,7 @@ import type { ChallengeSummary } from '../data';
 import { EarnLine, EntryChip } from './CoinParts';
 import { Emblem, GradientFill, Hexagon } from './Graphics';
 import { goalText, looks, progressView, timeLabel } from './look';
+import { Spinner } from '../../../shared/ui/Spinner';
 
 interface CardProps {
   challenge: ChallengeSummary;
@@ -199,7 +193,7 @@ export function JoinCard({
           style={[styles.joinButton, { backgroundColor: colors.primary }]}
         >
           {pending ? (
-            <ActivityIndicator color={palette.neutral0} />
+            <Spinner color={palette.neutral0} />
           ) : (
             <>
               <Icon name="plus" color={palette.neutral0} size={16} strokeWidth={2.8} />

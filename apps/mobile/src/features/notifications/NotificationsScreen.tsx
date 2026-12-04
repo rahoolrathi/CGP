@@ -2,7 +2,7 @@ import { minTouchTarget, palette, radius, spacing, typography } from '@cgb/ui-to
 import { router, type Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenHeader } from '../../shared/navigation/ScreenHeader';
 import { useTheme } from '../../shared/theme/ThemeProvider';
@@ -22,6 +22,7 @@ import {
 } from './data';
 import { notificationsActions, UNDO_MS, useNotificationsState } from './data/notificationsStore';
 import { NotificationRow, type RowTone } from './ui/NotificationRow';
+import { Bone, Skeleton } from '../../shared/ui/Skeleton';
 
 const QATAR_OFFSET_MS = 3 * 60 * 60 * 1000;
 const qatarDay = (ms: number) => new Date(ms + QATAR_OFFSET_MS).toISOString().slice(0, 10);
@@ -291,11 +292,40 @@ export function NotificationsScreen() {
       </ScrollView>
 
       {status === 'loading' ? (
-        <View style={styles.list}>
-          {[0, 1, 2, 3].map((i) => (
-            <View key={i} style={[styles.skeleton, { backgroundColor: colors.surfaceMuted }]} />
+        <Skeleton style={styles.list}>
+          {[3, 2].map((rows, g) => (
+            <View key={g} style={styles.group}>
+              <Bone w={84} h={12} style={styles.skGroupTitle} />
+              <View
+                style={[
+                  styles.groupCard,
+                  { backgroundColor: colors.surface },
+                  !dark && styles.shadow,
+                ]}
+              >
+                {Array.from({ length: rows }, (_, i) => (
+                  <View
+                    key={i}
+                    style={[
+                      styles.skRow,
+                      i > 0 && {
+                        borderTopColor: colors.border,
+                        borderTopWidth: StyleSheet.hairlineWidth,
+                      },
+                    ]}
+                  >
+                    <Bone w={44} h={44} r={14} />
+                    <View style={styles.skText}>
+                      <Bone w="72%" h={13} />
+                      <Bone w="90%" h={11} />
+                      <Bone w={56} h={10} />
+                    </View>
+                  </View>
+                ))}
+              </View>
+            </View>
           ))}
-        </View>
+        </Skeleton>
       ) : status === 'error' ? (
         <View style={styles.center}>
           <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
@@ -429,7 +459,15 @@ export function NotificationsScreen() {
             ))}
           </ScrollView>
         ) : (
-          <ActivityIndicator color={colors.primary} style={styles.prefsLoading} />
+          <Skeleton style={styles.prefs}>
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <View key={i} style={styles.prefRow}>
+                <Bone w={38} h={38} r={12} />
+                <Bone w="50%" h={13} style={styles.skGrow} />
+                <Bone w={50} h={30} r={15} />
+              </View>
+            ))}
+          </Skeleton>
         )}
       </BottomSheet>
 
@@ -477,7 +515,10 @@ const styles = StyleSheet.create({
   },
   chipCountText: { fontSize: 11, fontWeight: typography.weight.heavy },
   list: { paddingHorizontal: spacing.lg, paddingTop: spacing.xs, gap: spacing.lg },
-  skeleton: { height: 76, borderRadius: radius.lg },
+  skGroupTitle: { marginHorizontal: 4 },
+  skRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 14 },
+  skText: { flex: 1, gap: 8 },
+  skGrow: { flex: 1 },
   group: { gap: spacing.sm },
   groupTitle: {
     fontSize: 13,
@@ -524,7 +565,6 @@ const styles = StyleSheet.create({
   },
   retryText: { fontSize: 15, fontWeight: typography.weight.bold },
   prefs: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg },
-  prefsLoading: { marginVertical: spacing.xxl },
   prefRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 14 },
   prefIcon: {
     width: 38,

@@ -2,15 +2,7 @@ import { minTouchTarget, palette, radius, spacing, typography } from '@cgb/ui-to
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ActivityIndicator,
-  Linking,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { appInfo } from '../../shared/appInfo';
 import { newIdempotencyKey } from '../../shared/idempotency';
@@ -37,6 +29,7 @@ import {
   type HelpTopic,
   type ReportCategory,
 } from './data';
+import { Spinner } from '../../shared/ui/Spinner';
 
 const TOPIC_ICON: Record<HelpTopic, IconName> = {
   sync: 'sync',
@@ -168,7 +161,7 @@ export function HelpScreen() {
                 style={[styles.pill, { backgroundColor: colors.primaryMuted }]}
               >
                 {sync === 'syncing' ? (
-                  <ActivityIndicator color={colors.primary} size="small" />
+                  <Spinner color={colors.primary} size={16} />
                 ) : (
                   <Icon name="sync" color={colors.primary} size={16} strokeWidth={2.5} />
                 )}

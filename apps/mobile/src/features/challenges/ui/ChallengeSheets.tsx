@@ -1,7 +1,7 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { avatarColor, initialsOf } from '../../../shared/ui/avatar';
 import { BottomSheet } from '../../../shared/ui/BottomSheet';
@@ -12,6 +12,9 @@ import type { ChallengeSummary } from '../data';
 import { useParticipants } from '../data/useParticipants';
 import { RewardPodium } from './RewardPodium';
 import { Emblem } from './Graphics';
+import { BrandLoader } from '../../../shared/ui/BrandLoader';
+import { Spinner } from '../../../shared/ui/Spinner';
+import { Bone, BoneRow, Skeleton } from '../../../shared/ui/Skeleton';
 
 /**
  * Confirms a paid join: entry, balance before and after, and the coins on offer.
@@ -97,7 +100,7 @@ export function JoinSheet({
               style={[styles.cta, { backgroundColor: colors.primary }]}
             >
               {pending ? (
-                <ActivityIndicator color={colors.onPrimary} />
+                <Spinner color={colors.onPrimary} />
               ) : (
                 <>
                   <Text style={[styles.ctaText, { color: colors.onPrimary }]}>
@@ -208,7 +211,7 @@ export function LeaveSheet({
             style={[styles.cta, styles.full, { backgroundColor: colors.danger }]}
           >
             {pending ? (
-              <ActivityIndicator color={palette.neutral0} />
+              <Spinner color={palette.neutral0} />
             ) : (
               <Text style={[styles.ctaText, { color: palette.neutral0 }]}>
                 {t('challenges.leave.confirm')}
@@ -316,12 +319,14 @@ export function ParticipantsSheet({
           }
           ListEmptyComponent={
             result.status === 'loading' ? (
-              <View style={styles.state}>
-                <ActivityIndicator
-                  color={colors.primary}
-                  accessibilityLabel={t('common.loading')}
-                />
-              </View>
+              <Skeleton>
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <View key={i} style={styles.person}>
+                    <Bone w={22} h={12} />
+                    <BoneRow avatar={40} trailing={52} />
+                  </View>
+                ))}
+              </Skeleton>
             ) : (
               <View style={styles.state}>
                 <Icon name="users" color={colors.textSecondary} size={28} />
@@ -332,9 +337,7 @@ export function ParticipantsSheet({
             )
           }
           ListFooterComponent={
-            result.loadingMore ? (
-              <ActivityIndicator color={colors.primary} style={styles.more} />
-            ) : undefined
+            result.loadingMore ? <BrandLoader size={28} style={styles.more} /> : undefined
           }
           renderItem={({ item, index }) => {
             const name = item.isMe ? t('challenges.people.you') : item.fullName;
