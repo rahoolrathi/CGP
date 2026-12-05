@@ -151,7 +151,14 @@
       "activeChallenges": "تحديات نشطة",
       "kudosThisWeek": "إشادات هذا الأسبوع",
       "openKudosReports": "بلاغات إشادات مفتوحة",
-      "openSupportReports": "بلاغات دعم مفتوحة"
+      "openSupportReports": "بلاغات دعم مفتوحة",
+      "participation": "من زامنوا اليوم من بين المسجلين",
+      "syncedOf": "زامن {{synced}} من {{total}} اليوم",
+      "dailyAverage": "المتوسط اليومي (13 يومًا)",
+      "signedUpShare": "نسبة المسجلين",
+      "stepsChart": "الخطوات يوميًا، آخر أسبوعين",
+      "departmentsChart": "متوسط الإدارات، آخر 7 أيام",
+      "noDepartmentSteps": "لا توجد خطوات بعد"
     },
     "apiStatus": {
       "label": "حالة الخادم",
@@ -178,7 +185,9 @@
       "created": "تاريخ الإضافة",
       "add": "إضافة إدارة",
       "empty": "لا توجد إدارات بعد.",
-      "confirmDelete": "حذف إدارة «{{name}}»؟"
+      "confirmDelete": "حذف إدارة «{{name}}»؟",
+      "added": "أُضيفت الإدارة",
+      "deleted": "حُذفت الإدارة"
     },
     "employees": {
       "title": "الموظفون",
@@ -201,7 +210,19 @@
         "choose": "ملف CSV",
         "upload": "رفع",
         "result": "تمت إضافة {{added}}، وتخطي {{skipped}}، وإدارات جديدة {{departments}}.",
-        "rowError": "السطر {{row}}: {{message}}"
+        "rowError": "السطر {{row}}: {{message}}",
+        "button": "استيراد",
+        "added": "أُضيف",
+        "skipped": "تُخطّي",
+        "newDepartments": "إدارات جديدة"
+      },
+      "added": "أُضيف الموظف",
+      "deleted": "حُذف الموظف",
+      "moved": "تغيّرت الإدارة",
+      "status": {
+        "label": "الحالة",
+        "joined": "مسجّل",
+        "pending": "لم يسجّل"
       }
     },
     "signIn": {
@@ -210,7 +231,11 @@
       "password": "كلمة المرور",
       "submit": "تسجيل الدخول",
       "submitting": "جارٍ تسجيل الدخول…",
-      "signOut": "تسجيل الخروج"
+      "signOut": "تسجيل الخروج",
+      "headline": "كل خطوة تُحتسب.",
+      "footer": "CGB Steps · الإدارة",
+      "showPassword": "إظهار كلمة المرور",
+      "hidePassword": "إخفاء كلمة المرور"
     },
     "challenges": {
       "title": "التحديات",
@@ -252,7 +277,27 @@
       "confirmEnd": "إنهاء «{{name}}» اليوم؟ تُحسم المراكز والعملات خلال دقائق.",
       "confirmDelete": "حذف «{{name}}»؟",
       "settled": "محسوم",
-      "coinsNote": "العملات للتقدير فقط ولا تأتي أبدًا من عملات انضمام الآخرين."
+      "coinsNote": "العملات للتقدير فقط ولا تأتي أبدًا من عملات انضمام الآخرين.",
+      "saved": "حُفظ التحدي",
+      "ended": "انتهى التحدي",
+      "deleted": "حُذف التحدي",
+      "km": "{{km}} كم",
+      "untitled": "تحدٍّ جديد",
+      "addStop": "إضافة محطة",
+      "stopName": "المحطة",
+      "stopKm": "كم",
+      "sections": {
+        "basics": "الأساسيات",
+        "schedule": "الموعد والهدف",
+        "route": "المسار",
+        "look": "المظهر",
+        "coins": "العملات"
+      },
+      "themes": {
+        "maroon": "عنابي",
+        "teal": "أخضر مزرق",
+        "gold": "ذهبي"
+      }
     },
     "badges": {
       "title": "الشارات",
@@ -263,7 +308,9 @@
       "target": "الهدف",
       "coins": "العملات",
       "earned": "حصل عليها",
-      "enabled": "مفعّلة"
+      "enabled": "مفعّلة",
+      "turnedOn": "فُعّلت الشارة",
+      "turnedOff": "أُوقفت الشارة"
     },
     "kudos": {
       "title": "إدارة الإشادات",
@@ -289,7 +336,10 @@
       "reason": "السبب",
       "resolve": "تجاهل",
       "hideComment": "إخفاء التعليق",
-      "comment": "التعليق"
+      "comment": "التعليق",
+      "hiddenToast": "أُزيل",
+      "restored": "أُعيد",
+      "dismissed": "رُفض البلاغ"
     },
     "coins": {
       "title": "إعدادات العملات",
@@ -301,7 +351,11 @@
       "streak15Reward": "مكافأة سلسلة 15 يومًا",
       "streak30Reward": "مكافأة سلسلة 30 يومًا",
       "save": "حفظ",
-      "saved": "تم الحفظ."
+      "saved": "تم الحفظ.",
+      "groups": {
+        "earn": "الكسب",
+        "gift": "الإهداء"
+      }
     },
     "support": {
       "title": "بلاغات الدعم",
@@ -322,7 +376,10 @@
       "received": "الاستلام",
       "resolve": "تعليم كمحلول",
       "resolved": "محلول",
-      "empty": "لا توجد بلاغات."
+      "empty": "لا توجد بلاغات.",
+      "open": "مفتوحة",
+      "all": "الكل",
+      "resolvedToast": "عُلّم كمحلول"
     },
     "audit": {
       "title": "سجل التدقيق",
@@ -331,7 +388,49 @@
       "who": "المسؤول",
       "action": "الإجراء",
       "target": "الهدف",
-      "empty": "لا توجد سجلات بعد."
+      "empty": "لا توجد سجلات بعد.",
+      "areas": {
+        "employee": "الموظفون",
+        "department": "الإدارات",
+        "challenge": "التحديات",
+        "badge": "الشارات",
+        "kudos": "الإشادات",
+        "coinSettings": "العملات",
+        "support": "الدعم"
+      },
+      "actions": {
+        "employee": {
+          "create": "أضاف موظفًا",
+          "delete": "حذف موظفًا",
+          "import": "استورد القائمة",
+          "changeDepartment": "غيّر إدارة موظف"
+        },
+        "department": {
+          "create": "أضاف إدارة",
+          "delete": "حذف إدارة"
+        },
+        "challenge": {
+          "create": "أنشأ تحديًا",
+          "update": "عدّل تحديًا",
+          "end": "أنهى تحديًا",
+          "delete": "حذف تحديًا"
+        },
+        "badge": {
+          "setEnabled": "فعّل شارة أو أوقفها"
+        },
+        "kudos": {
+          "hide": "أزال منشورًا",
+          "hideComment": "أخفى تعليقًا",
+          "restore": "أعاد منشورًا",
+          "resolveReport": "رفض بلاغًا"
+        },
+        "coinSettings": {
+          "update": "غيّر إعدادات العملات"
+        },
+        "support": {
+          "resolve": "حلّ بلاغ دعم"
+        }
+      }
     },
     "mfa": {
       "enrolTitle": "إعداد تسجيل الدخول بخطوتين",
@@ -352,7 +451,24 @@
       "stepUpTitle": "أكّد هويتك",
       "stepUpHint": "لا يمكن التراجع عن هذا الإجراء. أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة.",
       "confirm": "تأكيد",
-      "cancel": "إلغاء"
+      "cancel": "إلغاء",
+      "copyKey": "نسخ المفتاح"
+    },
+    "common": {
+      "more": "عرض المزيد"
+    },
+    "shell": {
+      "search": "ابحث عن موظف",
+      "collapse": "طيّ القائمة",
+      "expand": "توسيع القائمة",
+      "open": "{{count}} مفتوحة"
+    },
+    "form": {
+      "minLength": "{{count}} أحرف على الأقل",
+      "atLeast": "{{count}} على الأقل",
+      "endAfterStart": "يجب أن يكون في تاريخ البدء أو بعده",
+      "stopInvalid": "تحتاج كل محطة إلى اسم ومسافة",
+      "fixErrors": "راجع الحقول المحددة"
     }
   },
   "errors": {

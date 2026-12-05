@@ -151,7 +151,14 @@
       "activeChallenges": "Active challenges",
       "kudosThisWeek": "Kudos this week",
       "openKudosReports": "Open kudos reports",
-      "openSupportReports": "Open support reports"
+      "openSupportReports": "Open support reports",
+      "participation": "Synced today out of signed up",
+      "syncedOf": "{{synced}} of {{total}} synced today",
+      "dailyAverage": "Daily average (13 days)",
+      "signedUpShare": "Roster signed up",
+      "stepsChart": "Steps per day, last 2 weeks",
+      "departmentsChart": "Department average, last 7 days",
+      "noDepartmentSteps": "No steps yet"
     },
     "apiStatus": {
       "label": "API status",
@@ -178,7 +185,9 @@
       "created": "Added",
       "add": "Add department",
       "empty": "No departments yet.",
-      "confirmDelete": "Delete the department “{{name}}”?"
+      "confirmDelete": "Delete the department “{{name}}”?",
+      "added": "Department added",
+      "deleted": "Department deleted"
     },
     "employees": {
       "title": "Employees",
@@ -201,7 +210,19 @@
         "choose": "CSV file",
         "upload": "Upload",
         "result": "Added {{added}}, skipped {{skipped}}, new departments {{departments}}.",
-        "rowError": "Row {{row}}: {{message}}"
+        "rowError": "Row {{row}}: {{message}}",
+        "button": "Import",
+        "added": "Added",
+        "skipped": "Skipped",
+        "newDepartments": "New departments"
+      },
+      "added": "Employee added",
+      "deleted": "Employee deleted",
+      "moved": "Department changed",
+      "status": {
+        "label": "Status",
+        "joined": "Signed up",
+        "pending": "Not yet"
       }
     },
     "signIn": {
@@ -210,7 +231,11 @@
       "password": "Password",
       "submit": "Sign in",
       "submitting": "Signing in…",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "headline": "Every step counts.",
+      "footer": "CGB Steps · Admin",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "challenges": {
       "title": "Challenges",
@@ -252,7 +277,27 @@
       "confirmEnd": "End “{{name}}” today? Places and coins are settled within a few minutes.",
       "confirmDelete": "Delete “{{name}}”?",
       "settled": "Settled",
-      "coinsNote": "Coins are recognition only and never come from other people's entry coins."
+      "coinsNote": "Coins are recognition only and never come from other people's entry coins.",
+      "saved": "Challenge saved",
+      "ended": "Challenge ended",
+      "deleted": "Challenge deleted",
+      "km": "{{km}} km",
+      "untitled": "New challenge",
+      "addStop": "Add stop",
+      "stopName": "Stop",
+      "stopKm": "km",
+      "sections": {
+        "basics": "Basics",
+        "schedule": "Schedule and goal",
+        "route": "Route",
+        "look": "Look",
+        "coins": "Coins"
+      },
+      "themes": {
+        "maroon": "Maroon",
+        "teal": "Teal",
+        "gold": "Gold"
+      }
     },
     "badges": {
       "title": "Badges",
@@ -263,7 +308,9 @@
       "target": "Target",
       "coins": "Coins",
       "earned": "Earned by",
-      "enabled": "Enabled"
+      "enabled": "Enabled",
+      "turnedOn": "Badge turned on",
+      "turnedOff": "Badge turned off"
     },
     "kudos": {
       "title": "Kudos moderation",
@@ -289,7 +336,10 @@
       "reason": "Reason",
       "resolve": "Dismiss",
       "hideComment": "Hide comment",
-      "comment": "Comment"
+      "comment": "Comment",
+      "hiddenToast": "Taken down",
+      "restored": "Restored",
+      "dismissed": "Report dismissed"
     },
     "coins": {
       "title": "Coin settings",
@@ -301,7 +351,11 @@
       "streak15Reward": "15-day streak reward",
       "streak30Reward": "30-day streak reward",
       "save": "Save",
-      "saved": "Saved."
+      "saved": "Saved.",
+      "groups": {
+        "earn": "Earning",
+        "gift": "Gifting"
+      }
     },
     "support": {
       "title": "Support reports",
@@ -322,7 +376,10 @@
       "received": "Received",
       "resolve": "Mark resolved",
       "resolved": "Resolved",
-      "empty": "No reports."
+      "empty": "No reports.",
+      "open": "Open",
+      "all": "All",
+      "resolvedToast": "Marked resolved"
     },
     "audit": {
       "title": "Audit log",
@@ -331,7 +388,49 @@
       "who": "Who",
       "action": "Action",
       "target": "Target",
-      "empty": "No entries yet."
+      "empty": "No entries yet.",
+      "areas": {
+        "employee": "Employees",
+        "department": "Departments",
+        "challenge": "Challenges",
+        "badge": "Badges",
+        "kudos": "Kudos",
+        "coinSettings": "Coins",
+        "support": "Support"
+      },
+      "actions": {
+        "employee": {
+          "create": "Added an employee",
+          "delete": "Deleted an employee",
+          "import": "Imported the roster",
+          "changeDepartment": "Changed a department"
+        },
+        "department": {
+          "create": "Added a department",
+          "delete": "Deleted a department"
+        },
+        "challenge": {
+          "create": "Created a challenge",
+          "update": "Edited a challenge",
+          "end": "Ended a challenge",
+          "delete": "Deleted a challenge"
+        },
+        "badge": {
+          "setEnabled": "Turned a badge on or off"
+        },
+        "kudos": {
+          "hide": "Took down a post",
+          "hideComment": "Hid a comment",
+          "restore": "Restored a post",
+          "resolveReport": "Dismissed a report"
+        },
+        "coinSettings": {
+          "update": "Changed coin settings"
+        },
+        "support": {
+          "resolve": "Resolved a support report"
+        }
+      }
     },
     "mfa": {
       "enrolTitle": "Set up two-step sign-in",
@@ -352,7 +451,24 @@
       "stepUpTitle": "Confirm it is you",
       "stepUpHint": "This action can’t be undone. Enter the 6-digit code from your authenticator app.",
       "confirm": "Confirm",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "copyKey": "Copy key"
+    },
+    "common": {
+      "more": "Show more"
+    },
+    "shell": {
+      "search": "Search employees",
+      "collapse": "Collapse menu",
+      "expand": "Expand menu",
+      "open": "{{count}} open"
+    },
+    "form": {
+      "minLength": "At least {{count}} characters",
+      "atLeast": "At least {{count}}",
+      "endAfterStart": "Must be on or after the start date",
+      "stopInvalid": "Each stop needs a name and a distance",
+      "fixErrors": "Check the highlighted fields"
     }
   },
   "errors": {
