@@ -34,7 +34,7 @@ public sealed class BadgeService(AppDbContext db, TimeProvider clock)
         await db.Set<BadgeDefinition>().AsNoTracking()
             .OrderBy(b => b.SortOrder)
             .Select(b => new AdminBadgeResponse(
-                b.Id, b.Category, b.Tier, b.Coins, b.Target, b.Unit, b.IsEnabled,
+                b.Id, b.Category, b.Tier, b.Icon, b.Coins, b.Target, b.Unit, b.IsEnabled,
                 db.Set<EmployeeBadge>().Count(e => e.BadgeId == b.Id && e.EarnedOn != null)))
             .ToListAsync(cancellationToken);
 

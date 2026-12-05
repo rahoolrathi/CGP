@@ -7,4 +7,5 @@ public sealed record EmployeeResponse(
     string WorkEmail,
     Guid DepartmentId,
     string DepartmentName,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    bool HasAccount);

@@ -38,7 +38,8 @@ public sealed class EmployeeRepository(AppDbContext db) : IEmployeeRepository
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
             .Select(e => new EmployeeResponse(
-                e.Id, e.EmployeeId, e.FullName, e.WorkEmail, e.DepartmentId, e.Department.Name, e.CreatedAt))
+                e.Id, e.EmployeeId, e.FullName, e.WorkEmail, e.DepartmentId, e.Department.Name, e.CreatedAt,
+                db.Accounts.Any(a => a.EmployeeId == e.Id)))
             .ToListAsync(cancellationToken);
 
         return new PagedResponse<EmployeeResponse>(items, query.Page, query.PageSize, total);
@@ -49,7 +50,8 @@ public sealed class EmployeeRepository(AppDbContext db) : IEmployeeRepository
             .AsNoTracking()
             .Where(e => e.Id == id)
             .Select(e => new EmployeeResponse(
-                e.Id, e.EmployeeId, e.FullName, e.WorkEmail, e.DepartmentId, e.Department.Name, e.CreatedAt))
+                e.Id, e.EmployeeId, e.FullName, e.WorkEmail, e.DepartmentId, e.Department.Name, e.CreatedAt,
+                db.Accounts.Any(a => a.EmployeeId == e.Id)))
             .FirstOrDefaultAsync(cancellationToken);
 
     public Task<Employee?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
