@@ -1,4 +1,4 @@
-type PreferenceKey = 'language' | 'theme';
+type PreferenceKey = 'language' | 'theme' | 'sidebar';
 
 const prefix = 'cgb.pref.';
 

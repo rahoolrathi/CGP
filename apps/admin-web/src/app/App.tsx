@@ -13,6 +13,7 @@ import { EmployeesPage } from '../features/employees/EmployeesPage';
 import { KudosPage } from '../features/kudos/KudosPage';
 import { SupportPage } from '../features/support/SupportPage';
 import { setSignedOutHandler } from '../lib/apiClient';
+import { BrandTile } from '../ui/brand';
 import { AppProviders } from './AppProviders';
 import { AppShell } from './AppShell';
 import { useRoute, type Route } from './routes';
@@ -46,7 +47,12 @@ function SessionGate() {
 
   useEffect(() => setSignedOutHandler(signedOut), [signedOut]);
 
-  if (session.isPending) return <p className="muted sign-in">{t('common.loading')}</p>;
+  if (session.isPending)
+    return (
+      <div className="boot" aria-label={t('common.loading')}>
+        <BrandTile size={56} />
+      </div>
+    );
   if (!session.data) return <SignInPage />;
 
   return (

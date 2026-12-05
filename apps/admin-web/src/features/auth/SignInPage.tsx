@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../lib/apiClient';
-import { useErrorMessage } from '../../lib/useErrorMessage';
+import { changeLanguage, currentLanguage } from '../../lib/i18n';
+import { useTheme } from '../../theme/ThemeProvider';
+import { BrandMark } from '../../ui/brand';
+import { ErrorAlert, IconButton } from '../../ui/common';
+import { Icon, type IconName } from '../../ui/Icon';
 import {
   useEnrol,
   useSignIn,
@@ -39,9 +43,123 @@ export function SignInPage() {
   return <PasswordStep onNext={setStep} />;
 }
 
+/** Branded backdrop on one side, the current step on the other. */
+function AuthLayout({
+  icon,
+  title,
+  hint,
+  children,
+}: {
+  icon: IconName;
+  title: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  const { t, i18n } = useTranslation();
+  const { scheme, setPreference } = useTheme();
+  const language = currentLanguage(i18n.language);
+  return (
+    <div className="auth">
+      <aside className="auth__art">
+        <BrandMark tone="dark" size={48} />
+        <p className="auth__headline">{t('admin.signIn.headline')}</p>
+        <span className="auth__foot">{t('admin.signIn.footer')}</span>
+        <Rings />
+      </aside>
+      <main className="auth__panel">
+        <div className="auth__tools">
+          <button
+            type="button"
+            className="lang-toggle"
+            aria-label={t('common.language')}
+            onClick={() => void changeLanguage(language === 'ar' ? 'en' : 'ar')}
+          >
+            {language === 'ar' ? 'EN' : 'ع'}
+          </button>
+          <IconButton
+            icon={scheme === 'dark' ? 'sun' : 'moon'}
+            label={t(`settings.themes.${scheme === 'dark' ? 'light' : 'dark'}`)}
+            variant="outlined"
+            onClick={() => setPreference(scheme === 'dark' ? 'light' : 'dark')}
+          />
+        </div>
+        <div className="auth__card">
+          <span className="auth__step">
+            <Icon name={icon} size={26} />
+          </span>
+          <div>
+            <h1>{title}</h1>
+            {hint && <p className="muted auth__hint">{hint}</p>}
+          </div>
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+/** Activity rings, like the app's daily goal ring. */
+function Rings() {
+  const ring = (r: number, share: number, color: string, width: number) => {
+    const c = 2 * Math.PI * r;
+    return (
+      <g>
+        <circle
+          cx="300"
+          cy="300"
+          r={r}
+          fill="none"
+          stroke="rgb(255 255 255 / 10%)"
+          strokeWidth={width}
+        />
+        <circle
+          cx="300"
+          cy="300"
+          r={r}
+          fill="none"
+          stroke={color}
+          strokeWidth={width}
+          strokeLinecap="round"
+          strokeDasharray={`${c * share} ${c}`}
+          transform="rotate(-90 300 300)"
+        />
+      </g>
+    );
+  };
+  return (
+    <svg className="rings" viewBox="0 0 600 600" aria-hidden="true">
+      {ring(260, 0.78, '#F1D58A', 44)}
+      {ring(196, 0.62, 'rgb(255 255 255 / 55%)', 44)}
+      {ring(132, 0.9, '#C9A227', 44)}
+    </svg>
+  );
+}
+
+function PasswordField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const { t } = useTranslation();
+  const [visible, setVisible] = useState(false);
+  return (
+    <span className="password">
+      <input
+        type={visible ? 'text' : 'password'}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoComplete="current-password"
+        required
+        maxLength={128}
+        dir="ltr"
+      />
+      <IconButton
+        icon={visible ? 'eyeOff' : 'eye'}
+        label={t(visible ? 'admin.signIn.hidePassword' : 'admin.signIn.showPassword')}
+        onClick={() => setVisible((v) => !v)}
+      />
+    </span>
+  );
+}
+
 function PasswordStep({ onNext }: { onNext: (step: SignInStep) => void }) {
   const { t } = useTranslation();
-  const errorMessage = useErrorMessage();
   const signIn = useSignIn();
   const [employeeId, setEmployeeId] = useState('');
   const [password, setPassword] = useState('');
@@ -52,9 +170,8 @@ function PasswordStep({ onNext }: { onNext: (step: SignInStep) => void }) {
   };
 
   return (
-    <main className="sign-in">
-      <form className="card form-grid sign-in__card" onSubmit={submit}>
-        <h1>{t('admin.signIn.title')}</h1>
+    <AuthLayout icon="lock" title={t('admin.signIn.title')}>
+      <form className="auth__form" onSubmit={submit}>
         <label className="field">
           <span>{t('admin.signIn.employeeId')}</span>
           <input
@@ -62,30 +179,22 @@ function PasswordStep({ onNext }: { onNext: (step: SignInStep) => void }) {
             onChange={(e) => setEmployeeId(e.target.value)}
             autoComplete="username"
             required
+            autoFocus
             maxLength={20}
+            dir="ltr"
           />
         </label>
         <label className="field">
           <span>{t('admin.signIn.password')}</span>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            required
-            maxLength={128}
-          />
+          <PasswordField value={password} onChange={setPassword} />
         </label>
+        <ErrorAlert error={signIn.error} />
         <button type="submit" className="button" disabled={signIn.isPending}>
           {signIn.isPending ? t('admin.signIn.submitting') : t('admin.signIn.submit')}
+          {!signIn.isPending && <Icon name="arrowRight" size={18} />}
         </button>
-        {signIn.isError && (
-          <p role="alert" className="error">
-            {errorMessage(signIn.error)}
-          </p>
-        )}
       </form>
-    </main>
+    </AuthLayout>
   );
 }
 
@@ -97,7 +206,6 @@ interface CodeStepProps {
 
 function CodeStep({ step, onRestart, onVerified }: CodeStepProps) {
   const { t } = useTranslation();
-  const errorMessage = useErrorMessage();
   const enrol = useEnrol();
   const verify = useVerifyCode();
   const [code, setCode] = useState('');
@@ -130,16 +238,27 @@ function CodeStep({ step, onRestart, onVerified }: CodeStepProps) {
   const error = enrol.error ?? verify.error;
 
   return (
-    <main className="sign-in">
-      <form className="card form-grid sign-in__card" onSubmit={submit}>
-        <h1>{t(enrolling ? 'admin.mfa.enrolTitle' : 'admin.mfa.codeTitle')}</h1>
-        <p className="muted">{t(enrolling ? 'admin.mfa.enrolHint' : 'admin.mfa.codeHint')}</p>
-
+    <AuthLayout
+      icon={enrolling ? 'phone' : 'shield'}
+      title={t(enrolling ? 'admin.mfa.enrolTitle' : 'admin.mfa.codeTitle')}
+      hint={t(enrolling ? 'admin.mfa.enrolHint' : 'admin.mfa.codeHint')}
+    >
+      <form className="auth__form" onSubmit={submit}>
         {enrol.data && (
           <div className="mfa-secret">
             <span className="muted">{t('admin.mfa.secret')}</span>
-            <code dir="ltr">{enrol.data.secret.match(/.{1,4}/g)?.join(' ')}</code>
-            <a href={enrol.data.otpauthUri}>{t('admin.mfa.openApp')}</a>
+            <div className="mfa-secret__row">
+              <code dir="ltr">{enrol.data.secret.match(/.{1,4}/g)?.join(' ')}</code>
+              <IconButton
+                icon="copy"
+                small
+                label={t('admin.mfa.copyKey')}
+                onClick={() => void navigator.clipboard.writeText(enrol.data.secret)}
+              />
+            </div>
+            <a href={enrol.data.otpauthUri} className="link">
+              <Icon name="key" size={16} /> {t('admin.mfa.openApp')}
+            </a>
           </div>
         )}
 
@@ -149,6 +268,7 @@ function CodeStep({ step, onRestart, onVerified }: CodeStepProps) {
               <span>{t('admin.mfa.code')}</span>
               <input
                 dir="ltr"
+                className="otp"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 autoComplete="one-time-code"
@@ -166,17 +286,14 @@ function CodeStep({ step, onRestart, onVerified }: CodeStepProps) {
           </>
         )}
 
+        <ErrorAlert error={error} />
+
         <button type="button" className="button button--ghost" onClick={onRestart}>
+          <Icon name="back" size={18} />
           {t('admin.mfa.back')}
         </button>
-
-        {error && (
-          <p role="alert" className="error">
-            {errorMessage(error)}
-          </p>
-        )}
       </form>
-    </main>
+    </AuthLayout>
   );
 }
 
@@ -189,24 +306,21 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
   };
 
   return (
-    <main className="sign-in">
-      <section className="card form-grid sign-in__card">
-        <h1>{t('admin.mfa.recoveryTitle')}</h1>
-        <p className="muted">{t('admin.mfa.recoveryHint')}</p>
+    <AuthLayout icon="key" title={t('admin.mfa.recoveryTitle')} hint={t('admin.mfa.recoveryHint')}>
+      <div className="auth__form">
         <ul className="mfa-codes" dir="ltr">
           {codes.map((c) => (
-            <li key={c}>
-              <code>{c}</code>
-            </li>
+            <li key={c}>{c}</li>
           ))}
         </ul>
         <button type="button" className="button button--ghost" onClick={copy}>
+          <Icon name={copied ? 'tick' : 'copy'} size={18} />
           {copied ? t('admin.mfa.copied') : t('admin.mfa.copy')}
         </button>
         <button type="button" className="button" onClick={onDone}>
           {t('admin.mfa.saved')}
         </button>
-      </section>
-    </main>
+      </div>
+    </AuthLayout>
   );
 }
