@@ -1,7 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { takePendingSearch } from '../../lib/globalSearch';
 import { useDebouncedValue } from '../../lib/useDebouncedValue';
-import { useErrorMessage } from '../../lib/useErrorMessage';
+import {
+  EmptyState,
+  ErrorAlert,
+  IconButton,
+  PageHead,
+  SearchInput,
+  SkeletonRows,
+} from '../../ui/common';
+import { Icon } from '../../ui/Icon';
+import { Modal } from '../../ui/Modal';
 import { AddEmployeeForm } from './AddEmployeeForm';
 import { DepartmentSelect } from './DepartmentSelect';
 import { EmployeeRow } from './EmployeeRow';
@@ -9,34 +19,59 @@ import { ImportRosterForm } from './ImportRosterForm';
 import { pageSize, useEmployees } from './employeesApi';
 
 export function EmployeesPage() {
-  const { t } = useTranslation();
-  const errorMessage = useErrorMessage();
-  const [search, setSearch] = useState('');
+  const { t, i18n } = useTranslation();
+  const [search, setSearch] = useState(takePendingSearch);
   const [departmentId, setDepartmentId] = useState('');
   const [page, setPage] = useState(1);
   const [rowError, setRowError] = useState<unknown>(null);
+  const [dialog, setDialog] = useState<'add' | 'import' | null>(null);
+
+  useEffect(() => {
+    const onSearch = (event: Event) => {
+      setSearch(
+        event instanceof CustomEvent && typeof event.detail === 'string' ? event.detail : '',
+      );
+      setPage(1);
+    };
+    window.addEventListener('cgb:search', onSearch);
+    return () => window.removeEventListener('cgb:search', onSearch);
+  }, []);
 
   const debouncedSearch = useDebouncedValue(search);
   const employees = useEmployees({ search: debouncedSearch, departmentId, page });
   const total = employees.data?.totalCount ?? 0;
   const pages = Math.max(1, Math.ceil(total / pageSize));
+  const n = (value: number) => value.toLocaleString(i18n.language);
 
   return (
     <section className="page">
-      <h1>{t('admin.employees.title')}</h1>
-      <p className="muted">{t('admin.employees.subtitle')}</p>
-
-      <AddEmployeeForm />
-      <ImportRosterForm />
+      <PageHead
+        icon="users"
+        title={t('admin.employees.title')}
+        count={employees.data ? total : undefined}
+      >
+        <div className="form-row">
+          <button
+            type="button"
+            className="button button--ghost"
+            onClick={() => setDialog('import')}
+          >
+            <Icon name="arrowIn" size={18} />
+            {t('admin.employees.import.button')}
+          </button>
+          <button type="button" className="button" onClick={() => setDialog('add')}>
+            <Icon name="plus" size={18} />
+            {t('admin.employees.add')}
+          </button>
+        </div>
+      </PageHead>
 
       <div className="toolbar">
-        <input
-          type="search"
-          aria-label={t('admin.employees.search')}
-          placeholder={t('admin.employees.search')}
+        <SearchInput
+          label={t('admin.employees.search')}
           value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
+          onChange={(value) => {
+            setSearch(value);
             setPage(1);
           }}
         />
@@ -49,58 +84,78 @@ export function EmployeesPage() {
             setPage(1);
           }}
         />
-        <span className="muted">{t('admin.employees.total', { count: total })}</span>
       </div>
 
-      {rowError !== null && (
-        <p role="alert" className="error">
-          {errorMessage(rowError)}
-        </p>
-      )}
-      {employees.isPending && <p className="muted">{t('common.loading')}</p>}
-      {employees.isError && <p className="error">{errorMessage(employees.error)}</p>}
-      {employees.data?.items.length === 0 && <p className="muted">{t('admin.employees.empty')}</p>}
+      <ErrorAlert error={rowError ?? employees.error} />
 
-      {employees.data && employees.data.items.length > 0 && (
+      <div className="table-wrap">
         <table className="table">
           <thead>
             <tr>
-              <th>{t('admin.employees.employeeId')}</th>
               <th>{t('admin.employees.fullName')}</th>
               <th>{t('admin.employees.workEmail')}</th>
               <th>{t('admin.employees.department')}</th>
+              <th>{t('admin.employees.status.label')}</th>
+              <th>{t('admin.departments.created')}</th>
               <th>
                 <span className="visually-hidden">{t('common.delete')}</span>
               </th>
             </tr>
           </thead>
           <tbody>
-            {employees.data.items.map((employee) => (
-              <EmployeeRow key={employee.id} employee={employee} onError={setRowError} />
-            ))}
+            {employees.isPending ? (
+              <SkeletonRows columns={6} />
+            ) : (
+              employees.data?.items.map((employee) => (
+                <EmployeeRow key={employee.id} employee={employee} onError={setRowError} />
+              ))
+            )}
           </tbody>
         </table>
+        {employees.data?.items.length === 0 && (
+          <EmptyState icon="users" title={t('admin.employees.empty')} />
+        )}
+      </div>
+
+      {pages > 1 && (
+        <nav
+          className="pager"
+          aria-label={t('admin.employees.page', { page: n(page), pages: n(pages) })}
+        >
+          <IconButton
+            icon="back"
+            variant="outlined"
+            label={t('common.previous')}
+            disabled={page <= 1}
+            onClick={() => setPage(page - 1)}
+          />
+          <span className="num">
+            {n(page)} / {n(pages)}
+          </span>
+          <IconButton
+            icon="arrowRight"
+            variant="outlined"
+            label={t('common.next')}
+            disabled={page >= pages}
+            onClick={() => setPage(page + 1)}
+          />
+        </nav>
       )}
 
-      <nav className="pager" aria-label={t('admin.employees.page', { page, pages })}>
-        <button
-          type="button"
-          className="button button--ghost"
-          disabled={page <= 1}
-          onClick={() => setPage(page - 1)}
+      {dialog === 'add' && (
+        <Modal title={t('admin.employees.add')} icon="user" onClose={() => setDialog(null)}>
+          <AddEmployeeForm onDone={() => setDialog(null)} />
+        </Modal>
+      )}
+      {dialog === 'import' && (
+        <Modal
+          title={t('admin.employees.import.title')}
+          icon="arrowIn"
+          onClose={() => setDialog(null)}
         >
-          {t('common.previous')}
-        </button>
-        <span>{t('admin.employees.page', { page, pages })}</span>
-        <button
-          type="button"
-          className="button button--ghost"
-          disabled={page >= pages}
-          onClick={() => setPage(page + 1)}
-        >
-          {t('common.next')}
-        </button>
-      </nav>
+          <ImportRosterForm onDone={() => setDialog(null)} />
+        </Modal>
+      )}
     </section>
   );
 }

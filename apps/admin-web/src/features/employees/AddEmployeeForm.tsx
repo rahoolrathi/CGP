@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useErrorMessage } from '../../lib/useErrorMessage';
+import { ErrorAlert } from '../../ui/common';
+import { useFeedback } from '../../ui/feedback';
 import { DepartmentSelect } from './DepartmentSelect';
 import { useAddEmployee, type NewEmployee } from './employeesApi';
 
@@ -11,9 +12,9 @@ const emptyEmployee: NewEmployee = {
   departmentId: '',
 };
 
-export function AddEmployeeForm() {
+export function AddEmployeeForm({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
-  const errorMessage = useErrorMessage();
+  const { toast } = useFeedback();
   const addEmployee = useAddEmployee();
   const [employee, setEmployee] = useState(emptyEmployee);
 
@@ -22,31 +23,40 @@ export function AddEmployeeForm() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    addEmployee.mutate(employee, { onSuccess: () => setEmployee(emptyEmployee) });
+    addEmployee.mutate(employee, {
+      onSuccess: () => {
+        toast(t('admin.employees.added'));
+        onDone();
+      },
+    });
   };
 
   return (
-    <form className="card form-grid" onSubmit={submit}>
-      <label className="field">
-        <span>{t('admin.employees.employeeId')}</span>
-        <input
-          value={employee.employeeId}
-          onChange={(e) => update('employeeId')(e.target.value)}
-          required
-          maxLength={20}
-          pattern="[A-Za-z0-9\-]+"
-        />
-      </label>
-      <label className="field">
-        <span>{t('admin.employees.fullName')}</span>
-        <input
-          value={employee.fullName}
-          onChange={(e) => update('fullName')(e.target.value)}
-          required
-          minLength={2}
-          maxLength={200}
-        />
-      </label>
+    <form className="dialog__body" onSubmit={submit}>
+      <div className="form-grid">
+        <label className="field">
+          <span>{t('admin.employees.employeeId')}</span>
+          <input
+            value={employee.employeeId}
+            onChange={(e) => update('employeeId')(e.target.value)}
+            required
+            autoFocus
+            maxLength={20}
+            pattern="[A-Za-z0-9\-]+"
+            dir="ltr"
+          />
+        </label>
+        <label className="field">
+          <span>{t('admin.employees.fullName')}</span>
+          <input
+            value={employee.fullName}
+            onChange={(e) => update('fullName')(e.target.value)}
+            required
+            minLength={2}
+            maxLength={200}
+          />
+        </label>
+      </div>
       <label className="field">
         <span>{t('admin.employees.workEmail')}</span>
         <input
@@ -55,6 +65,7 @@ export function AddEmployeeForm() {
           onChange={(e) => update('workEmail')(e.target.value)}
           required
           maxLength={254}
+          dir="ltr"
         />
       </label>
       <label className="field">
@@ -67,14 +78,15 @@ export function AddEmployeeForm() {
           required
         />
       </label>
-      <button type="submit" className="button" disabled={addEmployee.isPending}>
-        {addEmployee.isPending ? t('common.saving') : t('admin.employees.add')}
-      </button>
-      {addEmployee.isError && (
-        <p role="alert" className="error">
-          {errorMessage(addEmployee.error)}
-        </p>
-      )}
+      <ErrorAlert error={addEmployee.error} />
+      <div className="dialog__actions">
+        <button type="button" className="button button--ghost" onClick={onDone}>
+          {t('common.cancel')}
+        </button>
+        <button type="submit" className="button" disabled={addEmployee.isPending}>
+          {addEmployee.isPending ? t('common.saving') : t('admin.employees.add')}
+        </button>
+      </div>
     </form>
   );
 }

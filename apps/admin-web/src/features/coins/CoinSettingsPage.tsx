@@ -3,7 +3,10 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { apiGet, apiSend } from '../../lib/apiClient';
-import { useErrorMessage } from '../../lib/useErrorMessage';
+import { CoinIcon } from '../../ui/brand';
+import { ErrorAlert, PageHead, Skeleton, type Tone } from '../../ui/common';
+import { useFeedback } from '../../ui/feedback';
+import { Icon, type IconName } from '../../ui/Icon';
 
 const settingsSchema = z.object({
   dailyGoalReward: z.number(),
@@ -15,14 +18,36 @@ const settingsSchema = z.object({
 });
 
 type CoinSettings = z.infer<typeof settingsSchema>;
-const fields: { key: keyof CoinSettings; max: number; min: number }[] = [
-  { key: 'dailyGoalReward', min: 0, max: 1000 },
-  { key: 'dailyGiftCap', min: 0, max: 10000 },
-  { key: 'maxGiftRecipients', min: 1, max: 20 },
-  { key: 'streak7Reward', min: 0, max: 10000 },
-  { key: 'streak15Reward', min: 0, max: 10000 },
-  { key: 'streak30Reward', min: 0, max: 10000 },
+type Field = {
+  key: keyof CoinSettings;
+  min: number;
+  max: number;
+  icon: IconName;
+  tone: Tone;
+  coins: boolean;
+};
+
+const groups: { title: string; icon: IconName; fields: Field[] }[] = [
+  {
+    title: 'earn',
+    icon: 'footprints',
+    fields: [
+      { key: 'dailyGoalReward', min: 0, max: 1000, icon: 'check', tone: 'success', coins: true },
+      { key: 'streak7Reward', min: 0, max: 10000, icon: 'flame', tone: 'gold', coins: true },
+      { key: 'streak15Reward', min: 0, max: 10000, icon: 'flame', tone: 'gold', coins: true },
+      { key: 'streak30Reward', min: 0, max: 10000, icon: 'flame', tone: 'maroon', coins: true },
+    ],
+  },
+  {
+    title: 'gift',
+    icon: 'gift',
+    fields: [
+      { key: 'dailyGiftCap', min: 0, max: 10000, icon: 'gift', tone: 'blue', coins: true },
+      { key: 'maxGiftRecipients', min: 1, max: 20, icon: 'users', tone: 'neutral', coins: false },
+    ],
+  },
 ];
+
 const key = ['admin', 'coin-settings'] as const;
 
 export function CoinSettingsPage() {
@@ -34,9 +59,13 @@ export function CoinSettingsPage() {
 
   return (
     <section className="page">
-      <h1>{t('admin.coins.title')}</h1>
-      <p className="muted">{t('admin.coins.subtitle')}</p>
-      {settings.isPending && <p className="muted">{t('common.loading')}</p>}
+      <PageHead icon="coins" title={t('admin.coins.title')} />
+      <div className="coin-banner">
+        <CoinIcon size={44} />
+        <span>{t('admin.coins.subtitle')}</span>
+      </div>
+      <ErrorAlert error={settings.error} />
+      {settings.isPending && <Skeleton height={360} />}
       {settings.data && <CoinSettingsForm initial={settings.data} />}
     </section>
   );
@@ -44,13 +73,20 @@ export function CoinSettingsPage() {
 
 function CoinSettingsForm({ initial }: { initial: CoinSettings }) {
   const { t } = useTranslation();
-  const errorMessage = useErrorMessage();
+  const { toast } = useFeedback();
   const queryClient = useQueryClient();
+  const [saved, setSaved] = useState(initial);
   const [value, setValue] = useState(initial);
+  const dirty = (Object.keys(value) as (keyof CoinSettings)[]).some((k) => value[k] !== saved[k]);
   const save = useMutation({
     mutationFn: (next: CoinSettings) =>
       apiSend('PUT', '/admin/coin-settings', settingsSchema, next),
-    onSuccess: (saved) => queryClient.setQueryData(key, saved),
+    onSuccess: (result) => {
+      queryClient.setQueryData(key, result);
+      setSaved(result);
+      setValue(result);
+      toast(t('admin.coins.saved'));
+    },
   });
 
   const submit = (event: FormEvent) => {
@@ -59,36 +95,56 @@ function CoinSettingsForm({ initial }: { initial: CoinSettings }) {
   };
 
   return (
-    <form className="card form-grid" onSubmit={submit}>
-      {fields.map(({ key: field, min, max }) => (
-        <label key={field} className="field">
-          <span>{t(`admin.coins.${field}`)}</span>
-          <input
-            type="number"
-            min={min}
-            max={max}
-            required
-            value={value[field]}
-            onChange={(e) =>
-              setValue((current) => ({ ...current, [field]: Number(e.target.value) }))
-            }
-          />
-        </label>
+    <form className="page" onSubmit={submit}>
+      {groups.map((group) => (
+        <section key={group.title} className="card">
+          <div className="card__head">
+            <h2 className="form-section__title">
+              <Icon name={group.icon} size={20} />
+              {t(`admin.coins.groups.${group.title}`)}
+            </h2>
+          </div>
+          <div className="coin-form">
+            {group.fields.map((field) => (
+              <div key={field.key} className="coin-field">
+                <span className={`kpi__icon kpi__icon--sm tone-${field.tone}`}>
+                  <Icon name={field.icon} size={18} />
+                </span>
+                <label htmlFor={`coin-${field.key}`}>{t(`admin.coins.${field.key}`)}</label>
+                <span className="coin-field__input">
+                  {field.coins && <CoinIcon size={18} />}
+                  <input
+                    id={`coin-${field.key}`}
+                    type="number"
+                    min={field.min}
+                    max={field.max}
+                    required
+                    value={value[field.key]}
+                    onChange={(e) =>
+                      setValue((current) => ({ ...current, [field.key]: Number(e.target.value) }))
+                    }
+                  />
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
       ))}
-      {save.isError && (
-        <p role="alert" className="error">
-          {errorMessage(save.error)}
-        </p>
-      )}
-      <div className="form-row">
-        <button type="submit" className="button" disabled={save.isPending}>
+      <ErrorAlert error={save.error} />
+      <div className="save-bar" data-dirty={dirty}>
+        <button
+          type="button"
+          className="button button--ghost"
+          disabled={!dirty}
+          onClick={() => setValue(saved)}
+        >
+          <Icon name="undo" size={18} />
+          {t('common.undo')}
+        </button>
+        <button type="submit" className="button" disabled={!dirty || save.isPending}>
+          <Icon name="check" size={18} />
           {save.isPending ? t('common.saving') : t('admin.coins.save')}
         </button>
-        {save.isSuccess && (
-          <span className="muted" role="status">
-            {t('admin.coins.saved')}
-          </span>
-        )}
       </div>
     </form>
   );

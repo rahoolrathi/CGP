@@ -1,58 +1,61 @@
-import { useRef, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useErrorMessage } from '../../lib/useErrorMessage';
+import { Chip, ErrorAlert } from '../../ui/common';
+import { Icon } from '../../ui/Icon';
 import { useImportRoster } from './employeesApi';
 
-export function ImportRosterForm() {
-  const { t } = useTranslation();
-  const errorMessage = useErrorMessage();
+export function ImportRosterForm({ onDone }: { onDone: () => void }) {
+  const { t, i18n } = useTranslation();
   const importRoster = useImportRoster();
-  const fileInput = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const result = importRoster.data;
+  const n = (value: number) => value.toLocaleString(i18n.language);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const file = fileInput.current?.files?.[0];
-    if (!file) return;
-    importRoster.mutate(file, {
-      onSuccess: () => {
-        if (fileInput.current) fileInput.current.value = '';
-      },
-    });
+    if (file) importRoster.mutate(file);
   };
 
-  const result = importRoster.data;
-
   return (
-    <form className="card" onSubmit={submit}>
-      <h2>{t('admin.employees.import.title')}</h2>
-      <p className="muted">{t('admin.employees.import.hint')}</p>
-      <div className="form-row">
-        <label className="field">
-          <span className="visually-hidden">{t('admin.employees.import.choose')}</span>
-          <input ref={fileInput} type="file" accept=".csv,text/csv" required />
-        </label>
-        <button type="submit" className="button" disabled={importRoster.isPending}>
-          {importRoster.isPending ? t('common.saving') : t('admin.employees.import.upload')}
-        </button>
-      </div>
+    <form className="dialog__body" onSubmit={submit}>
+      <label className="drop">
+        <span className="kpi__icon tone-maroon">
+          <Icon name="file" size={24} />
+        </span>
+        <span className="person__text">
+          <strong className="person__name">
+            {file ? file.name : t('admin.employees.import.choose')}
+          </strong>
+          <span className="person__sub" dir="ltr">
+            employeeId, fullName, workEmail, department
+          </span>
+        </span>
+        <input
+          type="file"
+          accept=".csv,text/csv"
+          required
+          className="visually-hidden"
+          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        />
+      </label>
 
-      {importRoster.isError && (
-        <p role="alert" className="error">
-          {errorMessage(importRoster.error)}
-        </p>
-      )}
+      <ErrorAlert error={importRoster.error} />
 
       {result && (
-        <div aria-live="polite">
-          <p data-state="ok">
-            {t('admin.employees.import.result', {
-              added: result.added,
-              skipped: result.skipped,
-              departments: result.departmentsCreated,
-            })}
-          </p>
+        <div className="import-result" aria-live="polite">
+          <div className="stat-row">
+            <Chip tone="success">
+              {t('admin.employees.import.added')} {n(result.added)}
+            </Chip>
+            <Chip tone="neutral">
+              {t('admin.employees.import.skipped')} {n(result.skipped)}
+            </Chip>
+            <Chip tone="blue">
+              {t('admin.employees.import.newDepartments')} {n(result.departmentsCreated)}
+            </Chip>
+          </div>
           {result.errors.length > 0 && (
-            <ul className="error-list">
+            <ul>
               {result.errors.map((error) => (
                 <li key={error.row}>
                   {t('admin.employees.import.rowError', {
@@ -65,6 +68,16 @@ export function ImportRosterForm() {
           )}
         </div>
       )}
+
+      <div className="dialog__actions">
+        <button type="button" className="button button--ghost" onClick={onDone}>
+          {result ? t('common.done') : t('common.cancel')}
+        </button>
+        <button type="submit" className="button" disabled={!file || importRoster.isPending}>
+          <Icon name="arrowIn" size={18} />
+          {importRoster.isPending ? t('common.saving') : t('admin.employees.import.upload')}
+        </button>
+      </div>
     </form>
   );
 }

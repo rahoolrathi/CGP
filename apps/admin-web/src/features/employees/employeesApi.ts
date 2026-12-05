@@ -11,6 +11,7 @@ const employeeSchema = z.object({
   departmentId: z.string(),
   departmentName: z.string(),
   createdAt: z.string(),
+  hasAccount: z.boolean(),
 });
 
 const employeePageSchema = z.object({

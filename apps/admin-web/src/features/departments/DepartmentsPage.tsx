@@ -1,69 +1,102 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useErrorMessage } from '../../lib/useErrorMessage';
+import { formatDate, formatPercent } from '../../lib/format';
+import { EmptyState, ErrorAlert, IconButton, PageHead, SkeletonCards } from '../../ui/common';
+import { useFeedback } from '../../ui/feedback';
+import { Icon } from '../../ui/Icon';
+import { Modal } from '../../ui/Modal';
+import { DepartmentTile } from '../../ui/people';
 import { AddDepartmentForm } from './AddDepartmentForm';
 import { useDeleteDepartment, useDepartments, type Department } from './departmentsApi';
 
 export function DepartmentsPage() {
   const { t, i18n } = useTranslation();
-  const errorMessage = useErrorMessage();
+  const { confirm, toast } = useFeedback();
   const departments = useDepartments();
   const deleteDepartment = useDeleteDepartment();
+  const [adding, setAdding] = useState(false);
+  const list = departments.data ?? [];
+  const total = list.reduce((sum, d) => sum + d.employeeCount, 0);
+  const largest = Math.max(1, ...list.map((d) => d.employeeCount));
 
-  const remove = (department: Department) => {
-    if (window.confirm(t('admin.departments.confirmDelete', { name: department.name }))) {
-      deleteDepartment.mutate(department.id);
+  const remove = async (department: Department) => {
+    const answer = await confirm({
+      title: t('admin.departments.confirmDelete', { name: department.name }),
+      confirmLabel: t('common.delete'),
+      danger: true,
+    });
+    if (answer.ok) {
+      deleteDepartment.mutate(department.id, {
+        onSuccess: () => toast(t('admin.departments.deleted')),
+      });
     }
   };
 
   return (
     <section className="page">
-      <h1>{t('admin.departments.title')}</h1>
-      <p className="muted">{t('admin.departments.subtitle')}</p>
+      <PageHead
+        icon="building"
+        title={t('admin.departments.title')}
+        count={departments.data ? list.length : undefined}
+      >
+        <button type="button" className="button" onClick={() => setAdding(true)}>
+          <Icon name="plus" size={18} />
+          {t('admin.departments.add')}
+        </button>
+      </PageHead>
 
-      <AddDepartmentForm />
+      <ErrorAlert error={deleteDepartment.error ?? departments.error} />
 
-      {deleteDepartment.isError && (
-        <p role="alert" className="error">
-          {errorMessage(deleteDepartment.error)}
-        </p>
+      {departments.data && list.length === 0 ? (
+        <EmptyState icon="building" title={t('admin.departments.empty')} />
+      ) : (
+        <div className="dept-grid">
+          {departments.isPending && <SkeletonCards count={6} height={150} />}
+          {[...list]
+            .sort((a, b) => b.employeeCount - a.employeeCount)
+            .map((department) => (
+              <article key={department.id} className="dept">
+                <div className="dept__head">
+                  <DepartmentTile id={department.id} name={department.name} size={44} />
+                  <div className="person__text">
+                    <strong className="person__name">{department.name}</strong>
+                    <span className="person__sub num">
+                      {formatDate(department.createdAt, i18n.language)}
+                    </span>
+                  </div>
+                  <IconButton
+                    icon="trash"
+                    variant="danger"
+                    small
+                    label={t('common.delete')}
+                    disabled={deleteDepartment.isPending}
+                    onClick={() => void remove(department)}
+                  />
+                </div>
+                <div className="dept__stat">
+                  <span className="dept__value num">
+                    <Icon name="users" size={18} />
+                    {department.employeeCount.toLocaleString(i18n.language)}
+                  </span>
+                  <span className="muted num">
+                    {formatPercent(department.employeeCount, total, i18n.language)}
+                  </span>
+                </div>
+                <span className="bar__track" aria-hidden="true">
+                  <span
+                    className="bar__fill"
+                    style={{ width: `${(department.employeeCount / largest) * 100}%` }}
+                  />
+                </span>
+              </article>
+            ))}
+        </div>
       )}
 
-      {departments.isPending && <p className="muted">{t('common.loading')}</p>}
-      {departments.isError && <p className="error">{errorMessage(departments.error)}</p>}
-      {departments.data?.length === 0 && <p className="muted">{t('admin.departments.empty')}</p>}
-
-      {departments.data && departments.data.length > 0 && (
-        <table className="table">
-          <thead>
-            <tr>
-              <th>{t('admin.departments.name')}</th>
-              <th>{t('admin.departments.employees')}</th>
-              <th>{t('admin.departments.created')}</th>
-              <th>
-                <span className="visually-hidden">{t('common.delete')}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {departments.data.map((department) => (
-              <tr key={department.id}>
-                <td>{department.name}</td>
-                <td>{department.employeeCount.toLocaleString(i18n.language)}</td>
-                <td>{new Date(department.createdAt).toLocaleDateString(i18n.language)}</td>
-                <td className="table__actions">
-                  <button
-                    type="button"
-                    className="button button--danger"
-                    onClick={() => remove(department)}
-                    disabled={deleteDepartment.isPending}
-                  >
-                    {t('common.delete')}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {adding && (
+        <Modal title={t('admin.departments.add')} icon="building" onClose={() => setAdding(false)}>
+          <AddDepartmentForm onDone={() => setAdding(false)} />
+        </Modal>
       )}
     </section>
   );
