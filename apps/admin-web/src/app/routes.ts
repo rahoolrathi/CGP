@@ -23,11 +23,11 @@ function currentRoute(): Route {
   return routes.find((route) => route === hash) ?? 'dashboard';
 }
 
-/** Simple hash routing (#/employees) so the app needs no router library yet. */
+/** Simple hash routing (#employees; #/employees also works) so the app needs no router library yet. */
 export function useRoute() {
   return useSyncExternalStore(subscribe, currentRoute);
 }
 
 export function routeHref(route: Route) {
-  return `#/${route}`;
+  return `#${route}`;
 }

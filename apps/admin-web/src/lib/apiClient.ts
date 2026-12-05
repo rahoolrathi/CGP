@@ -33,6 +33,10 @@ export function setSignedOutHandler(handler: () => void) {
 }
 
 function send(method: Method, path: string, body?: BodyInit, signal?: AbortSignal) {
+  // Client demo build only: answer from sample data in the browser (see src/demo).
+  if (import.meta.env.VITE_DEMO === '1') {
+    return import('../demo/server').then(({ demoFetch }) => demoFetch(method, path, body));
+  }
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (typeof body === 'string') headers['Content-Type'] = 'application/json';
   return fetch(`/api/v1${path}`, { method, body, headers, credentials: 'include', signal });

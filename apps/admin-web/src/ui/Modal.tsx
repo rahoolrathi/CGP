@@ -21,7 +21,13 @@ export function Modal({
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    dialog.current?.showModal();
+    const element = dialog.current;
+    if (!element) return;
+    element.showModal();
+    // showModal focuses the close button; start in the form's first field instead.
+    element
+      .querySelector<HTMLElement>('input:not([type=file]):not([disabled]), select, textarea')
+      ?.focus();
   }, []);
 
   return (

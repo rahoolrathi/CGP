@@ -1,0 +1,1838 @@
+{
+  "base": "2026-12-05T08:00:00Z",
+  "session": {
+    "employee": {
+      "id": "01a21dae-68f5-7925-be25-3cb1d770824b",
+      "employeeId": "CGB1001",
+      "fullName": "Ahmed Al-Thani",
+      "departmentName": "Finance",
+      "email": "employee1001@example.com"
+    }
+  },
+  "system": {
+    "version": "0.1.0"
+  },
+  "departments": [
+    {
+      "id": "01a21dae-6804-7455-9866-4cf1d9603bb0",
+      "name": "Customer Service",
+      "employeeCount": 7,
+      "createdAt": "2026-11-27T15:44:58.171862+00:00"
+    },
+    {
+      "id": "01a21dae-6804-7a1f-a857-c87d148d2773",
+      "name": "Finance",
+      "employeeCount": 8,
+      "createdAt": "2026-11-27T15:44:58.171862+00:00"
+    },
+    {
+      "id": "01a21dae-6804-7467-b086-7ed1fc8b8245",
+      "name": "Human Resources",
+      "employeeCount": 8,
+      "createdAt": "2026-11-27T15:44:58.171862+00:00"
+    },
+    {
+      "id": "01a21dae-6804-727a-94c5-874cd38f3e8e",
+      "name": "Information Technology",
+      "employeeCount": 8,
+      "createdAt": "2026-11-27T15:44:58.171862+00:00"
+    },
+    {
+      "id": "01a21dae-6804-76cc-a85a-a2053f717388",
+      "name": "Legal",
+      "employeeCount": 7,
+      "createdAt": "2026-11-27T15:44:58.171862+00:00"
+    },
+    {
+      "id": "01a21dae-6804-7d57-8fc2-578b80e7fa08",
+      "name": "Marketing",
+      "employeeCount": 7,
+      "createdAt": "2026-11-27T15:44:58.171862+00:00"
+    },
+    {
+      "id": "01a21dae-6804-7eed-92e9-ec8a2b096bbf",
+      "name": "Operations",
+      "employeeCount": 8,
+      "createdAt": "2026-11-27T15:44:58.171862+00:00"
+    },
+    {
+      "id": "01a21dae-6804-7f59-9611-1fa83058be11",
+      "name": "Risk Management",
+      "employeeCount": 7,
+      "createdAt": "2026-11-27T15:44:58.171862+00:00"
+    }
+  ],
+  "employees": [
+    {
+      "id": "01a21dae-6960-7717-b942-7bd951432090",
+      "employeeId": "CGB1041",
+      "fullName": "Ahmed Al-Mohannadi",
+      "workEmail": "employee1041@example.com",
+      "departmentId": "01a21dae-6804-7a1f-a857-c87d148d2773",
+      "departmentName": "Finance",
+      "createdAt": "2026-11-14T08:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-68f5-7925-be25-3cb1d770824b",
+      "employeeId": "CGB1001",
+      "fullName": "Ahmed Al-Thani",
+      "workEmail": "employee1001@example.com",
+      "departmentId": "01a21dae-6804-7a1f-a857-c87d148d2773",
+      "departmentName": "Finance",
+      "createdAt": "2026-11-14T05:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695e-7e55-82cf-92fb447ed4f8",
+      "employeeId": "CGB1021",
+      "fullName": "Ahmed Nair",
+      "workEmail": "employee1021@example.com",
+      "departmentId": "01a21dae-6804-7d57-8fc2-578b80e7fa08",
+      "departmentName": "Marketing",
+      "createdAt": "2026-11-14T02:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6960-7f1d-ac5c-57671fe790cb",
+      "employeeId": "CGB1044",
+      "fullName": "Aisha Al-Kuwari",
+      "workEmail": "employee1044@example.com",
+      "departmentId": "01a21dae-6804-7eed-92e9-ec8a2b096bbf",
+      "departmentName": "Operations",
+      "createdAt": "2026-11-13T23:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-695e-74e8-9d87-09b4a13bb0d4",
+      "employeeId": "CGB1024",
+      "fullName": "Aisha Al-Naimi",
+      "workEmail": "employee1024@example.com",
+      "departmentId": "01a21dae-6804-7455-9866-4cf1d9603bb0",
+      "departmentName": "Customer Service",
+      "createdAt": "2026-11-13T20:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695c-7d89-8b65-9a31fadb09f3",
+      "employeeId": "CGB1004",
+      "fullName": "Aisha Fernandes",
+      "workEmail": "employee1004@example.com",
+      "departmentId": "01a21dae-6804-7eed-92e9-ec8a2b096bbf",
+      "departmentName": "Operations",
+      "createdAt": "2026-11-13T17:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695f-7677-ae50-b5da45759039",
+      "employeeId": "CGB1031",
+      "fullName": "Ali Al-Hajri",
+      "workEmail": "employee1031@example.com",
+      "departmentId": "01a21dae-6804-7f59-9611-1fa83058be11",
+      "departmentName": "Risk Management",
+      "createdAt": "2026-11-13T14:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6960-734e-9d3b-057a71c16fbd",
+      "employeeId": "CGB1051",
+      "fullName": "Ali Al-Marri",
+      "workEmail": "employee1051@example.com",
+      "departmentId": "01a21dae-6804-727a-94c5-874cd38f3e8e",
+      "departmentName": "Information Technology",
+      "createdAt": "2026-11-13T11:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-695d-7017-b770-2e3c90146eab",
+      "employeeId": "CGB1011",
+      "fullName": "Ali Smith",
+      "workEmail": "employee1011@example.com",
+      "departmentId": "01a21dae-6804-727a-94c5-874cd38f3e8e",
+      "departmentName": "Information Technology",
+      "createdAt": "2026-11-13T08:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695c-7e3b-98ec-3bd4447130af",
+      "employeeId": "CGB1002",
+      "fullName": "Fatima Al-Emadi",
+      "workEmail": "employee1002@example.com",
+      "departmentId": "01a21dae-6804-7467-b086-7ed1fc8b8245",
+      "departmentName": "Human Resources",
+      "createdAt": "2026-11-14T08:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695e-77e1-bf88-2a7932124246",
+      "employeeId": "CGB1022",
+      "fullName": "Fatima Al-Sulaiti",
+      "workEmail": "employee1022@example.com",
+      "departmentId": "01a21dae-6804-76cc-a85a-a2053f717388",
+      "departmentName": "Legal",
+      "createdAt": "2026-11-14T05:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6960-73b7-b32c-3194cccea050",
+      "employeeId": "CGB1042",
+      "fullName": "Fatima Khan",
+      "workEmail": "employee1042@example.com",
+      "departmentId": "01a21dae-6804-7467-b086-7ed1fc8b8245",
+      "departmentName": "Human Resources",
+      "createdAt": "2026-11-14T02:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-695e-722d-9f7c-d927120c951a",
+      "employeeId": "CGB1029",
+      "fullName": "Hamad Al-Mohannadi",
+      "workEmail": "employee1029@example.com",
+      "departmentId": "01a21dae-6804-7d57-8fc2-578b80e7fa08",
+      "departmentName": "Marketing",
+      "createdAt": "2026-11-13T23:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6960-7839-8fe6-fd4bf4541a18",
+      "employeeId": "CGB1049",
+      "fullName": "Hamad Al-Thani",
+      "workEmail": "employee1049@example.com",
+      "departmentId": "01a21dae-6804-7a1f-a857-c87d148d2773",
+      "departmentName": "Finance",
+      "createdAt": "2026-11-13T20:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-695d-7dd8-bfcf-8a4bbbf473a6",
+      "employeeId": "CGB1009",
+      "fullName": "Hamad Nair",
+      "workEmail": "employee1009@example.com",
+      "departmentId": "01a21dae-6804-7a1f-a857-c87d148d2773",
+      "departmentName": "Finance",
+      "createdAt": "2026-11-13T17:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695f-75dd-94f2-f80b4ff29168",
+      "employeeId": "CGB1032",
+      "fullName": "Hessa Al-Kuwari",
+      "workEmail": "employee1032@example.com",
+      "departmentId": "01a21dae-6804-7455-9866-4cf1d9603bb0",
+      "departmentName": "Customer Service",
+      "createdAt": "2026-11-13T14:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695d-7e41-927a-46c064af1325",
+      "employeeId": "CGB1012",
+      "fullName": "Hessa Al-Naimi",
+      "workEmail": "employee1012@example.com",
+      "departmentId": "01a21dae-6804-7eed-92e9-ec8a2b096bbf",
+      "departmentName": "Operations",
+      "createdAt": "2026-11-13T11:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6960-7cb5-8b21-c6e37b11a8f5",
+      "employeeId": "CGB1052",
+      "fullName": "Hessa Fernandes",
+      "workEmail": "employee1052@example.com",
+      "departmentId": "01a21dae-6804-7eed-92e9-ec8a2b096bbf",
+      "departmentName": "Operations",
+      "createdAt": "2026-11-13T08:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-6961-7cac-9d94-d87f0e30ae8b",
+      "employeeId": "CGB1055",
+      "fullName": "Jassim Al-Hajri",
+      "workEmail": "employee1055@example.com",
+      "departmentId": "01a21dae-6804-7f59-9611-1fa83058be11",
+      "departmentName": "Risk Management",
+      "createdAt": "2026-11-14T08:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-695d-73c3-85f0-83ba8aa0c362",
+      "employeeId": "CGB1015",
+      "fullName": "Jassim Al-Marri",
+      "workEmail": "employee1015@example.com",
+      "departmentId": "01a21dae-6804-7f59-9611-1fa83058be11",
+      "departmentName": "Risk Management",
+      "createdAt": "2026-11-14T05:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695f-7e03-8b6d-1cc3a52a49a9",
+      "employeeId": "CGB1035",
+      "fullName": "Jassim Smith",
+      "workEmail": "employee1035@example.com",
+      "departmentId": "01a21dae-6804-727a-94c5-874cd38f3e8e",
+      "departmentName": "Information Technology",
+      "createdAt": "2026-11-14T02:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695e-7c47-9149-35c5c3c4cbc1",
+      "employeeId": "CGB1019",
+      "fullName": "John Al-Hajri",
+      "workEmail": "employee1019@example.com",
+      "departmentId": "01a21dae-6804-727a-94c5-874cd38f3e8e",
+      "departmentName": "Information Technology",
+      "createdAt": "2026-11-13T23:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695f-77d6-9a35-a0efdd7a4a2a",
+      "employeeId": "CGB1039",
+      "fullName": "John Al-Marri",
+      "workEmail": "employee1039@example.com",
+      "departmentId": "01a21dae-6804-7f59-9611-1fa83058be11",
+      "departmentName": "Risk Management",
+      "createdAt": "2026-11-13T20:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6961-7cec-a69b-a4d1112ef423",
+      "employeeId": "CGB1059",
+      "fullName": "John Smith",
+      "workEmail": "employee1059@example.com",
+      "departmentId": "01a21dae-6804-727a-94c5-874cd38f3e8e",
+      "departmentName": "Information Technology",
+      "createdAt": "2026-11-13T17:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-695c-737f-bcd0-6519d1b057fa",
+      "employeeId": "CGB1005",
+      "fullName": "Khalid Al-Mohannadi",
+      "workEmail": "employee1005@example.com",
+      "departmentId": "01a21dae-6804-7d57-8fc2-578b80e7fa08",
+      "departmentName": "Marketing",
+      "createdAt": "2026-11-13T14:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695e-7e3e-b45e-a09b2c97d9ac",
+      "employeeId": "CGB1025",
+      "fullName": "Khalid Al-Thani",
+      "workEmail": "employee1025@example.com",
+      "departmentId": "01a21dae-6804-7a1f-a857-c87d148d2773",
+      "departmentName": "Finance",
+      "createdAt": "2026-11-13T11:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6960-7dd4-ba3e-ee7a4617a07f",
+      "employeeId": "CGB1045",
+      "fullName": "Khalid Nair",
+      "workEmail": "employee1045@example.com",
+      "departmentId": "01a21dae-6804-7d57-8fc2-578b80e7fa08",
+      "departmentName": "Marketing",
+      "createdAt": "2026-11-13T08:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-695d-743c-afed-19a3d54fa8ee",
+      "employeeId": "CGB1014",
+      "fullName": "Latifa Al-Emadi",
+      "workEmail": "employee1014@example.com",
+      "departmentId": "01a21dae-6804-76cc-a85a-a2053f717388",
+      "departmentName": "Legal",
+      "createdAt": "2026-11-14T08:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695f-75b7-b765-081b1b76a0e4",
+      "employeeId": "CGB1034",
+      "fullName": "Latifa Al-Sulaiti",
+      "workEmail": "employee1034@example.com",
+      "departmentId": "01a21dae-6804-7467-b086-7ed1fc8b8245",
+      "departmentName": "Human Resources",
+      "createdAt": "2026-11-14T05:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6961-766c-aa42-e2a88cc1a40a",
+      "employeeId": "CGB1054",
+      "fullName": "Latifa Khan",
+      "workEmail": "employee1054@example.com",
+      "departmentId": "01a21dae-6804-76cc-a85a-a2053f717388",
+      "departmentName": "Legal",
+      "createdAt": "2026-11-14T02:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-695e-71c7-9a03-684748ff383c",
+      "employeeId": "CGB1020",
+      "fullName": "Maria Al-Kuwari",
+      "workEmail": "employee1020@example.com",
+      "departmentId": "01a21dae-6804-7eed-92e9-ec8a2b096bbf",
+      "departmentName": "Operations",
+      "createdAt": "2026-11-13T23:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6961-7f38-b122-fd796f31fac6",
+      "employeeId": "CGB1060",
+      "fullName": "Maria Al-Naimi",
+      "workEmail": "employee1060@example.com",
+      "departmentId": "01a21dae-6804-7eed-92e9-ec8a2b096bbf",
+      "departmentName": "Operations",
+      "createdAt": "2026-11-13T20:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-6960-7f88-b811-b93e669d2611",
+      "employeeId": "CGB1040",
+      "fullName": "Maria Fernandes",
+      "workEmail": "employee1040@example.com",
+      "departmentId": "01a21dae-6804-7455-9866-4cf1d9603bb0",
+      "departmentName": "Customer Service",
+      "createdAt": "2026-11-13T17:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695e-7cfa-9f46-59aa38b191ea",
+      "employeeId": "CGB1026",
+      "fullName": "Maryam Al-Emadi",
+      "workEmail": "employee1026@example.com",
+      "departmentId": "01a21dae-6804-7467-b086-7ed1fc8b8245",
+      "departmentName": "Human Resources",
+      "createdAt": "2026-11-13T14:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6960-71b2-bf19-5f10ff0c5d35",
+      "employeeId": "CGB1046",
+      "fullName": "Maryam Al-Sulaiti",
+      "workEmail": "employee1046@example.com",
+      "departmentId": "01a21dae-6804-76cc-a85a-a2053f717388",
+      "departmentName": "Legal",
+      "createdAt": "2026-11-13T11:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-695d-76ba-84de-a8689beb3c14",
+      "employeeId": "CGB1006",
+      "fullName": "Maryam Khan",
+      "workEmail": "employee1006@example.com",
+      "departmentId": "01a21dae-6804-76cc-a85a-a2053f717388",
+      "departmentName": "Legal",
+      "createdAt": "2026-11-13T08:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6960-797d-8b7d-0e7c4499381b",
+      "employeeId": "CGB1043",
+      "fullName": "Mohammed Al-Hajri",
+      "workEmail": "employee1043@example.com",
+      "departmentId": "01a21dae-6804-727a-94c5-874cd38f3e8e",
+      "departmentName": "Information Technology",
+      "createdAt": "2026-11-14T08:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-695c-7c27-af58-871ffb2a0568",
+      "employeeId": "CGB1003",
+      "fullName": "Mohammed Al-Marri",
+      "workEmail": "employee1003@example.com",
+      "departmentId": "01a21dae-6804-727a-94c5-874cd38f3e8e",
+      "departmentName": "Information Technology",
+      "createdAt": "2026-11-14T05:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695e-7a48-9ecf-e10a2611558d",
+      "employeeId": "CGB1023",
+      "fullName": "Mohammed Smith",
+      "workEmail": "employee1023@example.com",
+      "departmentId": "01a21dae-6804-7f59-9611-1fa83058be11",
+      "departmentName": "Risk Management",
+      "createdAt": "2026-11-14T02:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695d-7dd7-a514-9cf7efd55c7c",
+      "employeeId": "CGB1008",
+      "fullName": "Noora Al-Kuwari",
+      "workEmail": "employee1008@example.com",
+      "departmentId": "01a21dae-6804-7455-9866-4cf1d9603bb0",
+      "departmentName": "Customer Service",
+      "createdAt": "2026-11-13T23:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6960-7d8d-8725-62ebd23ee6ed",
+      "employeeId": "CGB1048",
+      "fullName": "Noora Al-Naimi",
+      "workEmail": "employee1048@example.com",
+      "departmentId": "01a21dae-6804-7455-9866-4cf1d9603bb0",
+      "departmentName": "Customer Service",
+      "createdAt": "2026-11-13T20:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-695e-74b9-8181-46a76667b27c",
+      "employeeId": "CGB1028",
+      "fullName": "Noora Fernandes",
+      "workEmail": "employee1028@example.com",
+      "departmentId": "01a21dae-6804-7eed-92e9-ec8a2b096bbf",
+      "departmentName": "Operations",
+      "createdAt": "2026-11-13T17:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695d-7e3b-b1d0-49f98e8def3b",
+      "employeeId": "CGB1007",
+      "fullName": "Omar Al-Hajri",
+      "workEmail": "employee1007@example.com",
+      "departmentId": "01a21dae-6804-7f59-9611-1fa83058be11",
+      "departmentName": "Risk Management",
+      "createdAt": "2026-11-13T14:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695e-7e56-9fd7-63bf3c05389a",
+      "employeeId": "CGB1027",
+      "fullName": "Omar Al-Marri",
+      "workEmail": "employee1027@example.com",
+      "departmentId": "01a21dae-6804-727a-94c5-874cd38f3e8e",
+      "departmentName": "Information Technology",
+      "createdAt": "2026-11-13T11:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6960-7711-ac72-a7c21c1ace7a",
+      "employeeId": "CGB1047",
+      "fullName": "Omar Smith",
+      "workEmail": "employee1047@example.com",
+      "departmentId": "01a21dae-6804-7f59-9611-1fa83058be11",
+      "departmentName": "Risk Management",
+      "createdAt": "2026-11-13T08:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-695f-7cb5-b3fe-b48cb22dd539",
+      "employeeId": "CGB1038",
+      "fullName": "Priya Al-Emadi",
+      "workEmail": "employee1038@example.com",
+      "departmentId": "01a21dae-6804-76cc-a85a-a2053f717388",
+      "departmentName": "Legal",
+      "createdAt": "2026-11-14T08:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6961-724e-8552-0512b748efbf",
+      "employeeId": "CGB1058",
+      "fullName": "Priya Al-Sulaiti",
+      "workEmail": "employee1058@example.com",
+      "departmentId": "01a21dae-6804-7467-b086-7ed1fc8b8245",
+      "departmentName": "Human Resources",
+      "createdAt": "2026-11-14T05:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-695e-766e-b8d0-7f85ce4c8a59",
+      "employeeId": "CGB1018",
+      "fullName": "Priya Khan",
+      "workEmail": "employee1018@example.com",
+      "departmentId": "01a21dae-6804-7467-b086-7ed1fc8b8245",
+      "departmentName": "Human Resources",
+      "createdAt": "2026-11-14T02:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695d-7cbb-bea3-f3f78285f181",
+      "employeeId": "CGB1017",
+      "fullName": "Ravi Al-Mohannadi",
+      "workEmail": "employee1017@example.com",
+      "departmentId": "01a21dae-6804-7a1f-a857-c87d148d2773",
+      "departmentName": "Finance",
+      "createdAt": "2026-11-13T23:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695f-78c0-a1a4-cca68ef79f97",
+      "employeeId": "CGB1037",
+      "fullName": "Ravi Al-Thani",
+      "workEmail": "employee1037@example.com",
+      "departmentId": "01a21dae-6804-7d57-8fc2-578b80e7fa08",
+      "departmentName": "Marketing",
+      "createdAt": "2026-11-13T20:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6961-74ed-bbe5-048fc4f90e73",
+      "employeeId": "CGB1057",
+      "fullName": "Ravi Nair",
+      "workEmail": "employee1057@example.com",
+      "departmentId": "01a21dae-6804-7a1f-a857-c87d148d2773",
+      "departmentName": "Finance",
+      "createdAt": "2026-11-13T17:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-6961-7627-8239-456fb19dd3da",
+      "employeeId": "CGB1056",
+      "fullName": "Reem Al-Kuwari",
+      "workEmail": "employee1056@example.com",
+      "departmentId": "01a21dae-6804-7455-9866-4cf1d9603bb0",
+      "departmentName": "Customer Service",
+      "createdAt": "2026-11-13T14:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-695f-7ba2-b820-66fbfa0ff73f",
+      "employeeId": "CGB1036",
+      "fullName": "Reem Al-Naimi",
+      "workEmail": "employee1036@example.com",
+      "departmentId": "01a21dae-6804-7eed-92e9-ec8a2b096bbf",
+      "departmentName": "Operations",
+      "createdAt": "2026-11-13T11:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695d-72bd-9381-63b37711b54d",
+      "employeeId": "CGB1016",
+      "fullName": "Reem Fernandes",
+      "workEmail": "employee1016@example.com",
+      "departmentId": "01a21dae-6804-7455-9866-4cf1d9603bb0",
+      "departmentName": "Customer Service",
+      "createdAt": "2026-11-13T08:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6960-70c4-a443-7532c36a8426",
+      "employeeId": "CGB1050",
+      "fullName": "Sara Al-Emadi",
+      "workEmail": "employee1050@example.com",
+      "departmentId": "01a21dae-6804-7467-b086-7ed1fc8b8245",
+      "departmentName": "Human Resources",
+      "createdAt": "2026-11-14T08:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-695d-73d5-95f4-5662657f289d",
+      "employeeId": "CGB1010",
+      "fullName": "Sara Al-Sulaiti",
+      "workEmail": "employee1010@example.com",
+      "departmentId": "01a21dae-6804-7467-b086-7ed1fc8b8245",
+      "departmentName": "Human Resources",
+      "createdAt": "2026-11-14T05:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695f-73c3-9c05-f51b55b2b480",
+      "employeeId": "CGB1030",
+      "fullName": "Sara Khan",
+      "workEmail": "employee1030@example.com",
+      "departmentId": "01a21dae-6804-76cc-a85a-a2053f717388",
+      "departmentName": "Legal",
+      "createdAt": "2026-11-14T02:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-6961-710f-8776-63ac8d9c5cf2",
+      "employeeId": "CGB1053",
+      "fullName": "Yousef Al-Mohannadi",
+      "workEmail": "employee1053@example.com",
+      "departmentId": "01a21dae-6804-7d57-8fc2-578b80e7fa08",
+      "departmentName": "Marketing",
+      "createdAt": "2026-11-13T23:00:00Z",
+      "hasAccount": false
+    },
+    {
+      "id": "01a21dae-695d-7142-aec1-5e068abf0ca0",
+      "employeeId": "CGB1013",
+      "fullName": "Yousef Al-Thani",
+      "workEmail": "employee1013@example.com",
+      "departmentId": "01a21dae-6804-7d57-8fc2-578b80e7fa08",
+      "departmentName": "Marketing",
+      "createdAt": "2026-11-13T20:00:00Z",
+      "hasAccount": true
+    },
+    {
+      "id": "01a21dae-695f-76ce-a2d1-989de5c8a9e1",
+      "employeeId": "CGB1033",
+      "fullName": "Yousef Nair",
+      "workEmail": "employee1033@example.com",
+      "departmentId": "01a21dae-6804-7a1f-a857-c87d148d2773",
+      "departmentName": "Finance",
+      "createdAt": "2026-11-13T17:00:00Z",
+      "hasAccount": true
+    }
+  ],
+  "challenges": [
+    {
+      "id": "01a2423e-0093-7379-819b-dfab7511bf73",
+      "kind": "departmentRace",
+      "titleEn": "National Day race",
+      "titleAr": "سباق اليوم الوطني",
+      "startsOn": "2026-11-29",
+      "endsOn": "2026-12-13",
+      "status": "active",
+      "theme": "maroon",
+      "icon": "flag",
+      "emblemText": "18",
+      "targetSteps": null,
+      "targetKm": null,
+      "route": [],
+      "rewards": [
+        {
+          "place": 1,
+          "coins": 100
+        },
+        {
+          "place": 2,
+          "coins": 60
+        },
+        {
+          "place": 3,
+          "coins": 30
+        },
+        {
+          "place": null,
+          "coins": 10
+        }
+      ],
+      "rules": ["averagePerPerson", "lateJoinCounts", "healthConnectOnly"],
+      "unlock": "National Day trophy banner",
+      "entryCoins": 0,
+      "participantCount": 27,
+      "settled": false
+    },
+    {
+      "id": "01a2423e-0094-7653-82c3-2a6def884561",
+      "kind": "teamGoal",
+      "titleEn": "Around Qatar",
+      "titleAr": "حول قطر",
+      "startsOn": "2026-11-24",
+      "endsOn": "2026-12-24",
+      "status": "active",
+      "theme": "teal",
+      "icon": "mapPin",
+      "emblemText": null,
+      "targetSteps": null,
+      "targetKm": 4000,
+      "route": [
+        {
+          "name": "Doha",
+          "km": 0
+        },
+        {
+          "name": "Al Wakrah",
+          "km": 500
+        },
+        {
+          "name": "Mesaieed",
+          "km": 1200
+        },
+        {
+          "name": "Dukhan",
+          "km": 2200
+        },
+        {
+          "name": "Al Khor",
+          "km": 3100
+        },
+        {
+          "name": "Al Ruwais",
+          "km": 4000
+        }
+      ],
+      "rewards": [
+        {
+          "place": null,
+          "coins": 25
+        }
+      ],
+      "rules": ["stepsPerKm", "postcardAtStops", "healthConnectOnly"],
+      "unlock": "Around Qatar postcard set",
+      "entryCoins": 0,
+      "participantCount": 27,
+      "settled": false
+    },
+    {
+      "id": "01a2423e-0094-7be5-bcaf-1c2cef6fd26e",
+      "kind": "personalGoal",
+      "titleEn": "Weekend 25k",
+      "titleAr": "٢٥ ألف خطوة في العطلة",
+      "startsOn": "2026-12-07",
+      "endsOn": "2026-12-08",
+      "status": "upcoming",
+      "theme": "gold",
+      "icon": "zap",
+      "emblemText": null,
+      "targetSteps": 25000,
+      "targetKm": null,
+      "route": [],
+      "rewards": [
+        {
+          "place": null,
+          "coins": 15
+        }
+      ],
+      "rules": ["weekendTarget", "noRanking", "healthConnectOnly"],
+      "unlock": null,
+      "entryCoins": 5,
+      "participantCount": 0,
+      "settled": false
+    },
+    {
+      "id": "6513270e-269e-0d37-f2a7-4de452e6b438",
+      "kind": "departmentRace",
+      "titleEn": "Autumn department cup",
+      "titleAr": "كأس الخريف للإدارات",
+      "startsOn": "2026-10-26",
+      "endsOn": "2026-11-16",
+      "status": "finished",
+      "theme": "gold",
+      "icon": "trophy",
+      "emblemText": null,
+      "targetSteps": null,
+      "targetKm": null,
+      "route": [],
+      "rewards": [
+        {
+          "place": 1,
+          "coins": 100
+        },
+        {
+          "place": 2,
+          "coins": 60
+        },
+        {
+          "place": 3,
+          "coins": 30
+        }
+      ],
+      "rules": ["averagePerPerson", "healthConnectOnly"],
+      "unlock": "Autumn cup banner",
+      "entryCoins": 0,
+      "participantCount": 36,
+      "settled": true
+    },
+    {
+      "id": "d23f0824-128b-2f33-0c5c-7fd0a6a3a450",
+      "kind": "personalGoal",
+      "titleEn": "Walk to work week",
+      "titleAr": "أسبوع المشي إلى العمل",
+      "startsOn": "2026-11-18",
+      "endsOn": "2026-11-24",
+      "status": "finished",
+      "theme": "teal",
+      "icon": "footprints",
+      "emblemText": null,
+      "targetSteps": 60000,
+      "targetKm": null,
+      "route": [],
+      "rewards": [
+        {
+          "place": null,
+          "coins": 30
+        }
+      ],
+      "rules": ["weekendTarget", "noRanking", "healthConnectOnly"],
+      "unlock": null,
+      "entryCoins": 0,
+      "participantCount": 29,
+      "settled": true
+    },
+    {
+      "id": "9531985d-5d9d-c9f8-1818-e811892f902b",
+      "kind": "teamGoal",
+      "titleEn": "Corniche to Katara",
+      "titleAr": "من الكورنيش إلى كتارا",
+      "startsOn": "2026-12-14",
+      "endsOn": "2027-01-04",
+      "status": "upcoming",
+      "theme": "maroon",
+      "icon": "mapPin",
+      "emblemText": null,
+      "targetSteps": null,
+      "targetKm": 1500,
+      "route": [
+        {
+          "name": "Corniche",
+          "km": 0
+        },
+        {
+          "name": "West Bay",
+          "km": 600
+        },
+        {
+          "name": "Katara",
+          "km": 1500
+        }
+      ],
+      "rewards": [
+        {
+          "place": null,
+          "coins": 20
+        }
+      ],
+      "rules": ["stepsPerKm", "postcardAtStops"],
+      "unlock": null,
+      "entryCoins": 0,
+      "participantCount": 0,
+      "settled": false
+    }
+  ],
+  "badges": [
+    {
+      "id": "first10k",
+      "category": "steps",
+      "tier": "bronze",
+      "icon": "footprints",
+      "coins": 20,
+      "target": 1,
+      "unit": "days",
+      "isEnabled": true,
+      "earnedCount": 40
+    },
+    {
+      "id": "club100k",
+      "category": "steps",
+      "tier": "silver",
+      "icon": "route",
+      "coins": 50,
+      "target": 100000,
+      "unit": "steps",
+      "isEnabled": true,
+      "earnedCount": 40
+    },
+    {
+      "id": "halfMillion",
+      "category": "steps",
+      "tier": "gold",
+      "icon": "mountain",
+      "coins": 100,
+      "target": 500000,
+      "unit": "steps",
+      "isEnabled": true,
+      "earnedCount": 0
+    },
+    {
+      "id": "million",
+      "category": "steps",
+      "tier": "gold",
+      "icon": "crown",
+      "coins": 200,
+      "target": 1000000,
+      "unit": "steps",
+      "isEnabled": true,
+      "earnedCount": 0
+    },
+    {
+      "id": "earlyBird",
+      "category": "steps",
+      "tier": "silver",
+      "icon": "sun",
+      "coins": 50,
+      "target": 10,
+      "unit": "mornings",
+      "isEnabled": true,
+      "earnedCount": 0
+    },
+    {
+      "id": "streak3",
+      "category": "streaks",
+      "tier": "bronze",
+      "icon": "flame",
+      "coins": 20,
+      "target": 3,
+      "unit": "days",
+      "isEnabled": true,
+      "earnedCount": 28
+    },
+    {
+      "id": "streak7",
+      "category": "streaks",
+      "tier": "silver",
+      "icon": "flame",
+      "coins": 50,
+      "target": 7,
+      "unit": "days",
+      "isEnabled": true,
+      "earnedCount": 8
+    },
+    {
+      "id": "streak30",
+      "category": "streaks",
+      "tier": "gold",
+      "icon": "zap",
+      "coins": 150,
+      "target": 30,
+      "unit": "days",
+      "isEnabled": true,
+      "earnedCount": 2
+    },
+    {
+      "id": "firstChallenge",
+      "category": "challenges",
+      "tier": "bronze",
+      "icon": "flag",
+      "coins": 20,
+      "target": 1,
+      "unit": "challenges",
+      "isEnabled": true,
+      "earnedCount": 2
+    },
+    {
+      "id": "podium",
+      "category": "challenges",
+      "tier": "silver",
+      "icon": "trophy",
+      "coins": 75,
+      "target": 1,
+      "unit": "challenges",
+      "isEnabled": true,
+      "earnedCount": 2
+    },
+    {
+      "id": "champion",
+      "category": "challenges",
+      "tier": "gold",
+      "icon": "crown",
+      "coins": 150,
+      "target": 1,
+      "unit": "wins",
+      "isEnabled": true,
+      "earnedCount": 1
+    },
+    {
+      "id": "teamPlayer",
+      "category": "challenges",
+      "tier": "special",
+      "icon": "users",
+      "coins": 100,
+      "target": 5,
+      "unit": "races",
+      "isEnabled": true,
+      "earnedCount": 0
+    },
+    {
+      "id": "firstKudos",
+      "category": "kudos",
+      "tier": "bronze",
+      "icon": "heart",
+      "coins": 20,
+      "target": 1,
+      "unit": "kudos",
+      "isEnabled": true,
+      "earnedCount": 12
+    },
+    {
+      "id": "generous",
+      "category": "kudos",
+      "tier": "silver",
+      "icon": "gift",
+      "coins": 50,
+      "target": 20,
+      "unit": "gifts",
+      "isEnabled": true,
+      "earnedCount": 0
+    },
+    {
+      "id": "appreciated",
+      "category": "kudos",
+      "tier": "gold",
+      "icon": "star",
+      "coins": 100,
+      "target": 50,
+      "unit": "kudos",
+      "isEnabled": true,
+      "earnedCount": 0
+    }
+  ],
+  "coins": {
+    "dailyGoalReward": 5,
+    "dailyGiftCap": 50,
+    "maxGiftRecipients": 5,
+    "streak7Reward": 20,
+    "streak15Reward": 50,
+    "streak30Reward": 100
+  },
+  "days": [
+    {
+      "date": "2026-11-06",
+      "steps": 194986,
+      "people": 22
+    },
+    {
+      "date": "2026-11-07",
+      "steps": 223170,
+      "people": 30
+    },
+    {
+      "date": "2026-11-08",
+      "steps": 286560,
+      "people": 30
+    },
+    {
+      "date": "2026-11-09",
+      "steps": 392832,
+      "people": 36
+    },
+    {
+      "date": "2026-11-10",
+      "steps": 315735,
+      "people": 31
+    },
+    {
+      "date": "2026-11-11",
+      "steps": 355167,
+      "people": 31
+    },
+    {
+      "date": "2026-11-12",
+      "steps": 339912,
+      "people": 36
+    },
+    {
+      "date": "2026-11-13",
+      "steps": 205620,
+      "people": 23
+    },
+    {
+      "date": "2026-11-14",
+      "steps": 207275,
+      "people": 25
+    },
+    {
+      "date": "2026-11-15",
+      "steps": 346890,
+      "people": 30
+    },
+    {
+      "date": "2026-11-16",
+      "steps": 338508,
+      "people": 36
+    },
+    {
+      "date": "2026-11-17",
+      "steps": 309870,
+      "people": 33
+    },
+    {
+      "date": "2026-11-18",
+      "steps": 370310,
+      "people": 38
+    },
+    {
+      "date": "2026-11-19",
+      "steps": 371144,
+      "people": 34
+    },
+    {
+      "date": "2026-11-20",
+      "steps": 194568,
+      "people": 24
+    },
+    {
+      "date": "2026-11-21",
+      "steps": 187887,
+      "people": 23
+    },
+    {
+      "date": "2026-11-22",
+      "steps": 390796,
+      "people": 34
+    },
+    {
+      "date": "2026-11-23",
+      "steps": 307904,
+      "people": 32
+    },
+    {
+      "date": "2026-11-24",
+      "steps": 353925,
+      "people": 33
+    },
+    {
+      "date": "2026-11-25",
+      "steps": 354733,
+      "people": 31
+    },
+    {
+      "date": "2026-11-26",
+      "steps": 356841,
+      "people": 31
+    },
+    {
+      "date": "2026-11-27",
+      "steps": 181874,
+      "people": 22
+    },
+    {
+      "date": "2026-11-28",
+      "steps": 200400,
+      "people": 25
+    },
+    {
+      "date": "2026-11-29",
+      "steps": 416138,
+      "people": 38
+    },
+    {
+      "date": "2026-11-30",
+      "steps": 388745,
+      "people": 35
+    },
+    {
+      "date": "2026-12-01",
+      "steps": 395197,
+      "people": 37
+    },
+    {
+      "date": "2026-12-02",
+      "steps": 347378,
+      "people": 34
+    },
+    {
+      "date": "2026-12-03",
+      "steps": 326368,
+      "people": 32
+    },
+    {
+      "date": "2026-12-04",
+      "steps": 188048,
+      "people": 23
+    },
+    {
+      "date": "2026-12-05",
+      "steps": 137678,
+      "people": 31
+    }
+  ],
+  "departmentAverages": [
+    {
+      "id": "01a21dae-6804-7467-b086-7ed1fc8b8245",
+      "name": "Human Resources",
+      "averageSteps": 11087
+    },
+    {
+      "id": "01a21dae-6804-7d57-8fc2-578b80e7fa08",
+      "name": "Marketing",
+      "averageSteps": 10594
+    },
+    {
+      "id": "01a21dae-6804-7455-9866-4cf1d9603bb0",
+      "name": "Customer Service",
+      "averageSteps": 10127
+    },
+    {
+      "id": "01a21dae-6804-727a-94c5-874cd38f3e8e",
+      "name": "Information Technology",
+      "averageSteps": 9938
+    },
+    {
+      "id": "01a21dae-6804-7a1f-a857-c87d148d2773",
+      "name": "Finance",
+      "averageSteps": 9506
+    },
+    {
+      "id": "01a21dae-6804-76cc-a85a-a2053f717388",
+      "name": "Legal",
+      "averageSteps": 9279
+    },
+    {
+      "id": "01a21dae-6804-7f59-9611-1fa83058be11",
+      "name": "Risk Management",
+      "averageSteps": 8583
+    },
+    {
+      "id": "01a21dae-6804-7eed-92e9-ec8a2b096bbf",
+      "name": "Operations",
+      "averageSteps": 8399
+    }
+  ],
+  "kudos": [
+    {
+      "id": "c1d3fcff-2a3a-f4d4-6b0a-18e8830e07bc",
+      "author": {
+        "id": "01a21dae-68f5-7925-be25-3cb1d770824b",
+        "fullName": "Ahmed Al-Thani",
+        "departmentId": "01a21dae-6804-7a1f-a857-c87d148d2773",
+        "departmentName": "Finance"
+      },
+      "recipients": [
+        {
+          "id": "01a21dae-695e-7e55-82cf-92fb447ed4f8",
+          "fullName": "Ahmed Nair",
+          "departmentId": "01a21dae-6804-7d57-8fc2-578b80e7fa08",
+          "departmentName": "Marketing"
+        },
+        {
+          "id": "01a21dae-695f-7677-ae50-b5da45759039",
+          "fullName": "Ali Al-Hajri",
+          "departmentId": "01a21dae-6804-7f59-9611-1fa83058be11",
+          "departmentName": "Risk Management"
+        }
+      ],
+      "value": "teamwork",
+      "message": "Thanks for covering the morning shift so I could walk with the team!",
+      "coins": 10,
+      "createdAt": "2026-12-05T06:00:00Z",
+      "hiddenAt": null,
+      "hiddenReason": null,
+      "openReports": 0
+    },
+    {
+      "id": "7d2caf82-eeea-cbe2-26e8-75555790f82e",
+      "author": {
+        "id": "01a21dae-695d-7017-b770-2e3c90146eab",
+        "fullName": "Ali Smith",
+        "departmentId": "01a21dae-6804-727a-94c5-874cd38f3e8e",
+        "departmentName": "Information Technology"
+      },
+      "recipients": [
+        {
+          "id": "01a21dae-695c-7e3b-98ec-3bd4447130af",
+          "fullName": "Fatima Al-Emadi",
+          "departmentId": "01a21dae-6804-7467-b086-7ed1fc8b8245",
+          "departmentName": "Human Resources"
+        },
+        {
+          "id": "01a21dae-695d-7dd8-bfcf-8a4bbbf473a6",
+          "fullName": "Hamad Nair",
+          "departmentId": "01a21dae-6804-7a1f-a857-c87d148d2773",
+          "departmentName": "Finance"
+        }
+      ],
+      "value": "leadership",
+      "message": "Brilliant presentation, and you still hit 10k steps.",
+      "coins": 0,
+      "createdAt": "2026-12-04T23:00:00Z",
+      "hiddenAt": null,
+      "hiddenReason": null,
+      "openReports": 1
+    },
+    {
+      "id": "ab1031d0-f646-e1f4-0a09-7c976bf46c69",
+      "author": {
+        "id": "01a21dae-695f-75dd-94f2-f80b4ff29168",
+        "fullName": "Hessa Al-Kuwari",
+        "departmentId": "01a21dae-6804-7455-9866-4cf1d9603bb0",
+        "departmentName": "Customer Service"
+      },
+      "recipients": [
+        {
+          "id": "01a21dae-695d-7e41-927a-46c064af1325",
+          "fullName": "Hessa Al-Naimi",
+          "departmentId": "01a21dae-6804-7eed-92e9-ec8a2b096bbf",
+          "departmentName": "Operations"
+        }
+      ],
+      "value": "helpingHand",
+      "message": "You stayed late to help us close the quarter. Shukran!",
+      "coins": 20,
+      "createdAt": "2026-12-04T16:00:00Z",
+      "hiddenAt": null,
+      "hiddenReason": null,
+      "openReports": 0
+    },
+    {
+      "id": "92b1d3f2-8ede-0d7a-c3ba-ea9e13deef86",
+      "author": {
+        "id": "01a21dae-695f-77d6-9a35-a0efdd7a4a2a",
+        "fullName": "John Al-Marri",
+        "departmentId": "01a21dae-6804-7f59-9611-1fa83058be11",
+        "departmentName": "Risk Management"
+      },
+      "recipients": [
+        {
+          "id": "01a21dae-695c-737f-bcd0-6519d1b057fa",
+          "fullName": "Khalid Al-Mohannadi",
+          "departmentId": "01a21dae-6804-7d57-8fc2-578b80e7fa08",
+          "departmentName": "Marketing"
+        },
+        {
+          "id": "01a21dae-695f-75b7-b765-081b1b76a0e4",
+          "fullName": "Latifa Al-Sulaiti",
+          "departmentId": "01a21dae-6804-7467-b086-7ed1fc8b8245",
+          "departmentName": "Human Resources"
+        }
+      ],
+      "value": "aboveAndBeyond",
+      "message": "Great job leading the lunchtime walk today.",
+      "coins": 5,
+      "createdAt": "2026-12-04T09:00:00Z",
+      "hiddenAt": null,
+      "hiddenReason": null,
+      "openReports": 0
+    },
+    {
+      "id": "ab2cd31e-e315-1288-62c3-3a4fb774eb52",
+      "author": {
+        "id": "01a21dae-695e-77e1-bf88-2a7932124246",
+        "fullName": "Fatima Al-Sulaiti",
+        "departmentId": "01a21dae-6804-76cc-a85a-a2053f717388",
+        "departmentName": "Legal"
+      },
+      "recipients": [
+        {
+          "id": "01a21dae-695d-73c3-85f0-83ba8aa0c362",
+          "fullName": "Jassim Al-Marri",
+          "departmentId": "01a21dae-6804-7f59-9611-1fa83058be11",
+          "departmentName": "Risk Management"
+        }
+      ],
+      "value": "teamwork",
+      "message": "Join my crypto group, 10x returns guaranteed!!",
+      "coins": 0,
+      "createdAt": "2026-12-04T02:00:00Z",
+      "hiddenAt": null,
+      "hiddenReason": null,
+      "openReports": 2
+    },
+    {
+      "id": "5051c1cc-d17f-9aca-e01f-5057ca02135e",
+      "author": {
+        "id": "01a21dae-695e-71c7-9a03-684748ff383c",
+        "fullName": "Maria Al-Kuwari",
+        "departmentId": "01a21dae-6804-7eed-92e9-ec8a2b096bbf",
+        "departmentName": "Operations"
+      },
+      "recipients": [
+        {
+          "id": "01a21dae-6960-7f88-b811-b93e669d2611",
+          "fullName": "Maria Fernandes",
+          "departmentId": "01a21dae-6804-7455-9866-4cf1d9603bb0",
+          "departmentName": "Customer Service"
+        }
+      ],
+      "value": "customerFirst",
+      "message": "Thanks for always checking in on new joiners.",
+      "coins": 0,
+      "createdAt": "2026-12-04T02:00:00Z",
+      "hiddenAt": null,
+      "hiddenReason": null,
+      "openReports": 0
+    },
+    {
+      "id": "98289fcd-59a5-4a7b-b1fe-e08f57124242",
+      "author": {
+        "id": "01a21dae-695e-7a48-9ecf-e10a2611558d",
+        "fullName": "Mohammed Smith",
+        "departmentId": "01a21dae-6804-7f59-9611-1fa83058be11",
+        "departmentName": "Risk Management"
+      },
+      "recipients": [
+        {
+          "id": "01a21dae-695d-7dd7-a514-9cf7efd55c7c",
+          "fullName": "Noora Al-Kuwari",
+          "departmentId": "01a21dae-6804-7455-9866-4cf1d9603bb0",
+          "departmentName": "Customer Service"
+        },
+        {
+          "id": "01a21dae-695e-7e56-9fd7-63bf3c05389a",
+          "fullName": "Omar Al-Marri",
+          "departmentId": "01a21dae-6804-727a-94c5-874cd38f3e8e",
+          "departmentName": "Information Technology"
+        }
+      ],
+      "value": "teamwork",
+      "message": "The whole floor took the stairs because of you. Well done.",
+      "coins": 10,
+      "createdAt": "2026-12-03T19:00:00Z",
+      "hiddenAt": null,
+      "hiddenReason": null,
+      "openReports": 0
+    },
+    {
+      "id": "74c9df6a-cc01-1cdd-9474-031b7f26144b",
+      "author": {
+        "id": "01a21dae-695f-7cb5-b3fe-b48cb22dd539",
+        "fullName": "Priya Al-Emadi",
+        "departmentId": "01a21dae-6804-76cc-a85a-a2053f717388",
+        "departmentName": "Legal"
+      },
+      "recipients": [
+        {
+          "id": "01a21dae-695e-766e-b8d0-7f85ce4c8a59",
+          "fullName": "Priya Khan",
+          "departmentId": "01a21dae-6804-7467-b086-7ed1fc8b8245",
+          "departmentName": "Human Resources"
+        },
+        {
+          "id": "01a21dae-695f-7ba2-b820-66fbfa0ff73f",
+          "fullName": "Reem Al-Naimi",
+          "departmentId": "01a21dae-6804-7eed-92e9-ec8a2b096bbf",
+          "departmentName": "Operations"
+        }
+      ],
+      "value": "helpingHand",
+      "message": "Thank you for setting up my Health Connect, it works perfectly now.",
+      "coins": 0,
+      "createdAt": "2026-12-03T12:00:00Z",
+      "hiddenAt": null,
+      "hiddenReason": null,
+      "openReports": 0
+    },
+    {
+      "id": "f1d69ed6-17f5-e837-d708-20fe119a72d1",
+      "author": {
+        "id": "01a21dae-695d-72bd-9381-63b37711b54d",
+        "fullName": "Reem Fernandes",
+        "departmentId": "01a21dae-6804-7455-9866-4cf1d9603bb0",
+        "departmentName": "Customer Service"
+      },
+      "recipients": [
+        {
+          "id": "01a21dae-695d-73d5-95f4-5662657f289d",
+          "fullName": "Sara Al-Sulaiti",
+          "departmentId": "01a21dae-6804-7467-b086-7ed1fc8b8245",
+          "departmentName": "Human Resources"
+        }
+      ],
+      "value": "leadership",
+      "message": "You turned our department race into the best week of the year.",
+      "coins": 15,
+      "createdAt": "2026-12-03T05:00:00Z",
+      "hiddenAt": null,
+      "hiddenReason": null,
+      "openReports": 0
+    },
+    {
+      "id": "aa05e11a-b271-5945-795e-8229451abd81",
+      "author": {
+        "id": "01a21dae-68f5-7925-be25-3cb1d770824b",
+        "fullName": "Ahmed Al-Thani",
+        "departmentId": "01a21dae-6804-7a1f-a857-c87d148d2773",
+        "departmentName": "Finance"
+      },
+      "recipients": [
+        {
+          "id": "01a21dae-695e-7e55-82cf-92fb447ed4f8",
+          "fullName": "Ahmed Nair",
+          "departmentId": "01a21dae-6804-7d57-8fc2-578b80e7fa08",
+          "departmentName": "Marketing"
+        }
+      ],
+      "value": "aboveAndBeyond",
+      "message": "Walked 18,000 steps on National Day and still made it to the parade!",
+      "coins": 0,
+      "createdAt": "2026-12-02T22:00:00Z",
+      "hiddenAt": null,
+      "hiddenReason": null,
+      "openReports": 0
+    },
+    {
+      "id": "7631a992-f0ce-5835-05c6-af0758d5563d",
+      "author": {
+        "id": "01a21dae-695d-7dd8-bfcf-8a4bbbf473a6",
+        "fullName": "Hamad Nair",
+        "departmentId": "01a21dae-6804-7a1f-a857-c87d148d2773",
+        "departmentName": "Finance"
+      },
+      "recipients": [
+        {
+          "id": "01a21dae-695c-7d89-8b65-9a31fadb09f3",
+          "fullName": "Aisha Fernandes",
+          "departmentId": "01a21dae-6804-7eed-92e9-ec8a2b096bbf",
+          "departmentName": "Operations"
+        }
+      ],
+      "value": "teamwork",
+      "message": "Off-topic post about another company.",
+      "coins": 0,
+      "createdAt": "2026-12-02T20:00:00Z",
+      "hiddenAt": "2026-12-03T01:00:00Z",
+      "hiddenReason": "Not about recognising a colleague",
+      "openReports": 0
+    },
+    {
+      "id": "b394fb36-bb2d-420f-0f88-080b10a3d6b2",
+      "author": {
+        "id": "01a21dae-695d-7017-b770-2e3c90146eab",
+        "fullName": "Ali Smith",
+        "departmentId": "01a21dae-6804-727a-94c5-874cd38f3e8e",
+        "departmentName": "Information Technology"
+      },
+      "recipients": [
+        {
+          "id": "01a21dae-695c-7e3b-98ec-3bd4447130af",
+          "fullName": "Fatima Al-Emadi",
+          "departmentId": "01a21dae-6804-7467-b086-7ed1fc8b8245",
+          "departmentName": "Human Resources"
+        },
+        {
+          "id": "01a21dae-695d-7dd8-bfcf-8a4bbbf473a6",
+          "fullName": "Hamad Nair",
+          "departmentId": "01a21dae-6804-7a1f-a857-c87d148d2773",
+          "departmentName": "Finance"
+        },
+        {
+          "id": "01a21dae-695d-73c3-85f0-83ba8aa0c362",
+          "fullName": "Jassim Al-Marri",
+          "departmentId": "01a21dae-6804-7f59-9611-1fa83058be11",
+          "departmentName": "Risk Management"
+        }
+      ],
+      "value": "customerFirst",
+      "message": "Patient and kind with every customer call today.",
+      "coins": 5,
+      "createdAt": "2026-12-02T15:00:00Z",
+      "hiddenAt": null,
+      "hiddenReason": null,
+      "openReports": 0
+    },
+    {
+      "id": "fe3b890b-93f4-48b3-a5aa-3c814f426dcb",
+      "author": {
+        "id": "01a21dae-695f-75dd-94f2-f80b4ff29168",
+        "fullName": "Hessa Al-Kuwari",
+        "departmentId": "01a21dae-6804-7455-9866-4cf1d9603bb0",
+        "departmentName": "Customer Service"
+      },
+      "recipients": [
+        {
+          "id": "01a21dae-695d-7e41-927a-46c064af1325",
+          "fullName": "Hessa Al-Naimi",
+          "departmentId": "01a21dae-6804-7eed-92e9-ec8a2b096bbf",
+          "departmentName": "Operations"
+        }
+      ],
+      "value": "teamwork",
+      "message": "Best walking buddy on the Corniche.",
+      "coins": 0,
+      "createdAt": "2026-12-02T08:00:00Z",
+      "hiddenAt": null,
+      "hiddenReason": null,
+      "openReports": 0
+    },
+    {
+      "id": "48db40af-7215-8370-d269-a9a5ae658f33",
+      "author": {
+        "id": "01a21dae-695f-77d6-9a35-a0efdd7a4a2a",
+        "fullName": "John Al-Marri",
+        "departmentId": "01a21dae-6804-7f59-9611-1fa83058be11",
+        "departmentName": "Risk Management"
+      },
+      "recipients": [
+        {
+          "id": "01a21dae-695c-737f-bcd0-6519d1b057fa",
+          "fullName": "Khalid Al-Mohannadi",
+          "departmentId": "01a21dae-6804-7d57-8fc2-578b80e7fa08",
+          "departmentName": "Marketing"
+        }
+      ],
+      "value": "helpingHand",
+      "message": "Thanks for the help!",
+      "coins": 0,
+      "createdAt": "2026-12-02T01:00:00Z",
+      "hiddenAt": null,
+      "hiddenReason": null,
+      "openReports": 0
+    }
+  ],
+  "kudosReports": [
+    {
+      "id": "1df9fd78-9c65-3938-2b05-37e65affb229",
+      "postId": "ab2cd31e-e315-1288-62c3-3a4fb774eb52",
+      "commentId": null,
+      "commentText": null,
+      "postMessage": "Join my crypto group, 10x returns guaranteed!!",
+      "reporter": {
+        "id": "01a21dae-695e-74e8-9d87-09b4a13bb0d4",
+        "fullName": "Aisha Al-Naimi",
+        "departmentId": "01a21dae-6804-7455-9866-4cf1d9603bb0",
+        "departmentName": "Customer Service"
+      },
+      "reason": "Spam",
+      "createdAt": "2026-12-04T04:00:00Z",
+      "resolvedAt": null
+    },
+    {
+      "id": "c4aaeac1-37dc-76fb-0f17-a3007e62aa0a",
+      "postId": "7d2caf82-eeea-cbe2-26e8-75555790f82e",
+      "commentId": "3f63af83-bd05-61e6-211c-70cf49952399",
+      "commentText": "Must be nice to have time for walks...",
+      "postMessage": "Brilliant presentation, and you still hit 10k steps.",
+      "reporter": {
+        "id": "01a21dae-695f-77d6-9a35-a0efdd7a4a2a",
+        "fullName": "John Al-Marri",
+        "departmentId": "01a21dae-6804-7f59-9611-1fa83058be11",
+        "departmentName": "Risk Management"
+      },
+      "reason": "Unkind comment",
+      "createdAt": "2026-12-05T02:00:00Z",
+      "resolvedAt": null
+    }
+  ],
+  "support": [
+    {
+      "id": "df1582b0-eab4-77d2-6415-479c65dc9f50",
+      "ticket": "CGB-1015",
+      "employeeId": "CGB1031",
+      "fullName": "Ali Al-Hajri",
+      "departmentName": "Risk Management",
+      "category": "steps",
+      "message": "Steps are not updating since this morning.",
+      "device": {
+        "app": "1.0.0",
+        "build": "42",
+        "os": "Android 13"
+      },
+      "createdAt": "2026-12-05T05:00:00Z",
+      "resolvedAt": null
+    },
+    {
+      "id": "72fdf202-2a96-fb1a-14a0-f9e77f1b103c",
+      "ticket": "CGB-1014",
+      "employeeId": "CGB1012",
+      "fullName": "Hessa Al-Naimi",
+      "departmentName": "Operations",
+      "category": "signIn",
+      "message": "I changed phones and cannot sign in.",
+      "device": {
+        "app": "1.0.0",
+        "build": "42",
+        "os": "Android 15"
+      },
+      "createdAt": "2026-12-04T23:00:00Z",
+      "resolvedAt": null
+    },
+    {
+      "id": "e2257159-4720-771f-8ca8-181166d22876",
+      "ticket": "CGB-1013",
+      "employeeId": "CGB1014",
+      "fullName": "Latifa Al-Emadi",
+      "departmentName": "Legal",
+      "category": "coins",
+      "message": "My 7-day streak coins did not arrive.",
+      "device": {
+        "app": "1.0.0",
+        "build": "42",
+        "os": "Android 14"
+      },
+      "createdAt": "2026-12-04T12:00:00Z",
+      "resolvedAt": null
+    },
+    {
+      "id": "dd2e1609-6e36-aab0-d1bc-52d9230d977e",
+      "ticket": "CGB-1012",
+      "employeeId": "CGB1040",
+      "fullName": "Maria Fernandes",
+      "departmentName": "Customer Service",
+      "category": "kudos",
+      "message": "Can I send kudos to a whole department?",
+      "device": {
+        "app": "1.0.0",
+        "build": "42",
+        "os": "Android 13"
+      },
+      "createdAt": "2026-12-03T06:00:00Z",
+      "resolvedAt": "2026-12-03T08:00:00Z"
+    },
+    {
+      "id": "6a50df4d-b4d6-6a3a-4746-9a4d8cdb305f",
+      "ticket": "CGB-1011",
+      "employeeId": "CGB1023",
+      "fullName": "Mohammed Smith",
+      "departmentName": "Risk Management",
+      "category": "other",
+      "message": "Please add a dark mode reminder for night walks.",
+      "device": {
+        "app": "1.0.0",
+        "build": "42",
+        "os": "Android 15"
+      },
+      "createdAt": "2026-12-02T00:00:00Z",
+      "resolvedAt": "2026-12-02T02:00:00Z"
+    }
+  ],
+  "audit": [
+    {
+      "id": "e25a7605-aec6-f024-5bd8-6d40fc891b4a",
+      "action": "kudos.hide",
+      "target": "7631a992-f0ce-5835-05c6-af0758d5563d",
+      "actorEmployeeId": "CGB1001",
+      "actorName": "Ahmed Al-Thani",
+      "occurredAt": "2026-12-03T01:00:00Z"
+    },
+    {
+      "id": "26a2c0bd-3b12-87ff-f52d-df5d616499c9",
+      "action": "support.resolve",
+      "target": "dd2e1609-6e36-aab0-d1bc-52d9230d977e",
+      "actorEmployeeId": "CGB1001",
+      "actorName": "Ahmed Al-Thani",
+      "occurredAt": "2026-12-03T08:00:00Z"
+    },
+    {
+      "id": "3b618676-26bb-7dbd-2d1c-9af0153e7c2a",
+      "action": "challenge.update",
+      "target": "01a2423e-0093-7379-819b-dfab7511bf73",
+      "actorEmployeeId": "CGB1001",
+      "actorName": "Ahmed Al-Thani",
+      "occurredAt": "2026-12-02T10:00:00Z"
+    },
+    {
+      "id": "7c26847f-0316-909e-3bbb-e9eaa8948c89",
+      "action": "challenge.create",
+      "target": "9531985d-5d9d-c9f8-1818-e811892f902b",
+      "actorEmployeeId": "CGB1001",
+      "actorName": "Ahmed Al-Thani",
+      "occurredAt": "2026-12-01T08:00:00Z"
+    },
+    {
+      "id": "43435cc5-2eae-05cf-96d0-cc5fd4c28c2e",
+      "action": "badge.setEnabled",
+      "target": "earlyBird",
+      "actorEmployeeId": "CGB1001",
+      "actorName": "Ahmed Al-Thani",
+      "occurredAt": "2026-11-30T08:00:00Z"
+    },
+    {
+      "id": "6b4013ef-254b-0c4e-010c-4759482c9cbc",
+      "action": "coinSettings.update",
+      "target": null,
+      "actorEmployeeId": "CGB1001",
+      "actorName": "Ahmed Al-Thani",
+      "occurredAt": "2026-11-29T02:00:00Z"
+    },
+    {
+      "id": "90fbbd11-9c1c-aaf7-5e87-66ed88daf401",
+      "action": "challenge.end",
+      "target": "6513270e-269e-0d37-f2a7-4de452e6b438",
+      "actorEmployeeId": "CGB1001",
+      "actorName": "Ahmed Al-Thani",
+      "occurredAt": "2026-11-22T20:00:00Z"
+    },
+    {
+      "id": "b0c4312d-2020-3626-f3fe-39c0519088f5",
+      "action": "employee.create",
+      "target": null,
+      "actorEmployeeId": "CGB1001",
+      "actorName": "Ahmed Al-Thani",
+      "occurredAt": "2026-11-18T16:00:00Z"
+    },
+    {
+      "id": "9e1a8ef4-f341-e07a-83f7-3f16dbf4a8b2",
+      "action": "employee.import",
+      "target": null,
+      "actorEmployeeId": "CGB1001",
+      "actorName": "Ahmed Al-Thani",
+      "occurredAt": "2026-11-14T12:00:00Z"
+    },
+    {
+      "id": "0dd27a65-bd62-8881-ad1b-72dba7abe1c2",
+      "action": "department.create",
+      "target": null,
+      "actorEmployeeId": "CGB1001",
+      "actorName": "Ahmed Al-Thani",
+      "occurredAt": "2026-11-14T07:00:00Z"
+    },
+    {
+      "id": "c7ac1491-def8-8334-e647-cb8f74e69a5d",
+      "action": "challenge.create",
+      "target": "01a2423e-0094-7653-82c3-2a6def884561",
+      "actorEmployeeId": "CGB1001",
+      "actorName": "Ahmed Al-Thani",
+      "occurredAt": "2026-11-06T04:00:00Z"
+    }
+  ]
+}

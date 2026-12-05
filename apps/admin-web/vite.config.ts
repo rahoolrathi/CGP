@@ -3,9 +3,13 @@ import { defineConfig, loadEnv } from 'vite';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', 'VITE_');
+  // `vite build --mode demo`: a client demo that runs on sample data with no backend (src/demo).
+  const demo = mode === 'demo';
 
   return {
     plugins: [react()],
+    base: demo ? './' : '/',
+    define: demo ? { 'import.meta.env.VITE_DEMO': JSON.stringify('1') } : {},
     server: {
       port: 5173,
       proxy: {
@@ -14,6 +18,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       sourcemap: false,
+      outDir: demo ? 'dist-demo' : 'dist',
     },
   };
 });
