@@ -36,6 +36,14 @@ let state: SessionState = {
 };
 const listeners = new Set<() => void>();
 
+/**
+ * Health Connect setup right after sign-in: 'fresh' until Home has looked at it,
+ * 'asking' while its permission dialog is open, 'store' while the person is away installing it
+ * from the Play Store. Other prompts (notifications) wait so the two never overlap.
+ */
+export type HealthSetup = 'none' | 'fresh' | 'asking' | 'store';
+let healthSetup: HealthSetup = 'none';
+
 function set(patch: Partial<SessionState>) {
   state = { ...state, ...patch };
   listeners.forEach((listener) => listener());
@@ -49,11 +57,21 @@ export const sessionActions = {
 
   signedIn(employee: SessionEmployee) {
     preferences.set('currentEmployee', JSON.stringify(employeeSchema.parse(employee)));
+    healthSetup = 'fresh';
     set({ employee, onboarded: true });
+  },
+
+  healthSetup(): HealthSetup {
+    return healthSetup;
+  },
+
+  setHealthSetup(next: HealthSetup) {
+    healthSetup = next;
   },
 
   signOut() {
     preferences.remove('currentEmployee');
+    healthSetup = 'none';
     set({ employee: null });
   },
 };

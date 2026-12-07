@@ -1951,5 +1951,11 @@
         "body": "Badges, water, settings and help."
       }
     }
+  },
+  "push": {
+    "channels": {
+      "announcements": "Announcements",
+      "general": "General"
+    }
   }
 }

@@ -24,3 +24,7 @@ appsettings.*.local.json
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Firebase: client config stays local; service-account keys never go in the repo
+apps/mobile/google-services.json
+*firebase-adminsdk*.json

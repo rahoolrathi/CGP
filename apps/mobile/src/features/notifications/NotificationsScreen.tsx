@@ -109,8 +109,9 @@ export function NotificationsScreen() {
   const dark = scheme === 'dark';
   const insets = useSafeAreaInsets();
   const { items, status, filter, prefs } = useNotificationsState();
-  // Settings opens this screen with ?prefs=1 to go straight to notification settings.
-  const params = useLocalSearchParams<{ prefs?: string }>();
+  // Settings opens this screen with ?prefs=1 to go straight to notification settings;
+  // a tapped announcement push opens it with ?announcement=<id>.
+  const params = useLocalSearchParams<{ prefs?: string; announcement?: string }>();
   const [prefsOpen, setPrefsOpen] = useState(params.prefs === '1');
   const [notice, setNotice] = useState<UndoNotice | null>(null);
   const [announcement, setAnnouncement] = useState<AnnouncementView | null>(null);
@@ -211,6 +212,23 @@ export function NotificationsScreen() {
     const to = destination(n);
     if (to) router.push(to);
   };
+
+  // Opens the announcement a push was tapped for, once its notification has loaded.
+  const [pushed, setPushed] = useState(params.announcement);
+  const [fromPush, setFromPush] = useState<AppNotification | null>(null);
+  const pushedItem = pushed
+    ? items.find((x) => x.type === 'announcement' && x.targetId === pushed)
+    : undefined;
+  if (pushedItem) {
+    setPushed(undefined);
+    setFromPush(pushedItem);
+    setAnnouncement(announcementFrom(pushedItem));
+  }
+  useEffect(() => {
+    if (!fromPush) return;
+    if (!fromPush.read) void notificationsActions.markRead([fromPush.id]);
+    if (fromPush.targetId) void announcementsActions.markRead(fromPush.targetId);
+  }, [fromPush]);
 
   const remove = (n: AppNotification) => {
     notificationsActions.remove(n.id);
