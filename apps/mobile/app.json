@@ -44,7 +44,10 @@
           "backgroundColor": "#8A1538",
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
-          "dark": { "backgroundColor": "#5E0E26", "image": "./assets/splash-icon.png" }
+          "dark": {
+            "backgroundColor": "#5E0E26",
+            "image": "./assets/splash-icon.png"
+          }
         }
       ],
       [
@@ -57,7 +60,8 @@
             "usesCleartextTraffic": false
           }
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true

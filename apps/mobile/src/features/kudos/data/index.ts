@@ -1,5 +1,4 @@
 import { getCurrentEmployee, perEmployee } from '../../identity/currentEmployee';
-import { FakeKudosRepository } from './FakeKudosRepository';
 import { HttpKudosRepository } from './HttpKudosRepository';
 import type { KudosRepository } from './KudosRepository';
 import type { Colleague } from './model';
@@ -15,16 +14,8 @@ export function currentColleague(): Colleague {
   };
 }
 
-/**
- * Picks the Kudos data source. Fake data is the default until the backend ships;
- * set EXPO_PUBLIC_KUDOS_SOURCE=api to use the real endpoints. No screen code changes.
- */
-function createRepository(): KudosRepository {
-  if (process.env.EXPO_PUBLIC_KUDOS_SOURCE === 'api') return new HttpKudosRepository();
-  return new FakeKudosRepository(currentColleague());
-}
-
-export const kudosRepository: KudosRepository = perEmployee(createRepository);
+/** The API, rebuilt per signed-in employee so cached state never leaks between accounts. */
+export const kudosRepository: KudosRepository = perEmployee(() => new HttpKudosRepository());
 
 export * from './model';
 export { newIdempotencyKey, type KudosRepository } from './KudosRepository';

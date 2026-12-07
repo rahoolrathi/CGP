@@ -8,7 +8,7 @@ import type {
 
 /**
  * Everything the Rankings screen needs from a data source.
- * `FakeRankingsRepository` implements it in memory today; `HttpRankingsRepository` calls the API.
+ * `HttpRankingsRepository` implements it against the API.
  * All calls are reads: rankings are computed by a scheduled job on the server.
  */
 export interface RankingsRepository {

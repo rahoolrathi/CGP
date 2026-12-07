@@ -2,7 +2,7 @@ import type { CollectResult, HistoryDay, HistorySummary } from './model';
 
 /**
  * Everything the History screen needs from a data source.
- * `FakeHistoryRepository` implements it in memory today; `HttpHistoryRepository` calls the API.
+ * `HttpHistoryRepository` implements it against the API.
  */
 export interface HistoryRepository {
   /** Streak, milestones, goals and coin balance. */

@@ -12,7 +12,7 @@ import type {
 
 /**
  * Everything the Kudos screens need from a data source.
- * `FakeKudosRepository` implements it in memory today; `HttpKudosRepository` will call the API.
+ * `HttpKudosRepository` implements it against the API.
  * Calls that move coins take an idempotency key so a retry never gives coins twice.
  */
 export interface KudosRepository {
