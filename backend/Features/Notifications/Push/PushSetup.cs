@@ -16,7 +16,18 @@ public static class PushSetup
 
     public static IServiceCollection AddPush(this IServiceCollection services, IConfiguration configuration)
     {
-        var credential = ReadCredential(configuration);
+        GoogleCredential? credential;
+        try
+        {
+            credential = ReadCredential(configuration);
+        }
+        catch (Exception ex) when (ex is FormatException or InvalidOperationException or ArgumentException or Newtonsoft.Json.JsonException)
+        {
+            // A malformed key must not take the API down: run without push and say so (never log the key).
+            Serilog.Log.Warning("Firebase credentials could not be read ({Error}); push notifications are off", ex.GetType().Name);
+            credential = null;
+        }
+
         if (credential is null)
         {
             services.AddSingleton<IPushSender, NoPushSender>();
