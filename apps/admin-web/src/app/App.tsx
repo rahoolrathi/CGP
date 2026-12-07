@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { SignInPage } from '../features/auth/SignInPage';
 import { StepUpDialog } from '../features/auth/StepUpDialog';
 import { useSession, useSignedOutHandler } from '../features/auth/authApi';
+import { AnnouncementsPage } from '../features/announcements/AnnouncementsPage';
 import { AuditPage } from '../features/audit/AuditPage';
 import { BadgesPage } from '../features/badges/BadgesPage';
 import { ChallengesPage } from '../features/challenges/ChallengesPage';
@@ -23,6 +24,7 @@ const pages: Record<Route, ComponentType> = {
   employees: EmployeesPage,
   departments: DepartmentsPage,
   challenges: ChallengesPage,
+  announcements: AnnouncementsPage,
   badges: BadgesPage,
   kudos: KudosPage,
   coins: CoinSettingsPage,

@@ -5,6 +5,7 @@ export const routes = [
   'employees',
   'departments',
   'challenges',
+  'announcements',
   'badges',
   'kudos',
   'coins',

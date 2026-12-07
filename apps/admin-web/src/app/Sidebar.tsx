@@ -10,6 +10,7 @@ const icons: Record<Route, IconName> = {
   employees: 'users',
   departments: 'building',
   challenges: 'flag',
+  announcements: 'megaphone',
   badges: 'award',
   kudos: 'clap',
   coins: 'coins',

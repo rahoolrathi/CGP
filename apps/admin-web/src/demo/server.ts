@@ -262,6 +262,157 @@ function challengeRoutes(method: string, parts: string[], body: Json) {
   return problem(404, 'not_found');
 }
 
+type DemoAnnouncement = {
+  id: string;
+  titleEn: string;
+  titleAr: string;
+  bodyEn: string;
+  bodyAr: string;
+  departmentIds: string[];
+  pinned: boolean;
+  sendPush: boolean;
+  publishAt: string;
+  visibleUntil: string;
+  publishedAt: string | null;
+  endedAt: string | null;
+  recipientCount: number;
+  readCount: number;
+  createdAt: string;
+};
+
+const dayOffset = (days: number) =>
+  new Date(Date.parse(`${qatarToday()}T00:00:00Z`) + days * DAY).toISOString().slice(0, 10);
+const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+
+let announcements: DemoAnnouncement[] = [
+  {
+    id: id(),
+    titleEn: 'Ramadan walking hours',
+    titleAr: 'ساعات المشي في رمضان',
+    bodyEn: 'Evening walks move to 8 PM, after iftar.',
+    bodyAr: 'تنتقل مسيرات المساء إلى الساعة 8 مساءً بعد الإفطار.',
+    departmentIds: [],
+    pinned: true,
+    sendPush: true,
+    publishAt: new Date(Date.parse(`${dayOffset(3)}T06:00:00Z`)).toISOString(),
+    visibleUntil: dayOffset(10),
+    publishedAt: null,
+    endedAt: null,
+    recipientCount: 0,
+    readCount: 0,
+    createdAt: hoursAgo(5),
+  },
+  {
+    id: id(),
+    titleEn: 'Finance step-off results',
+    titleAr: 'نتائج تحدي المالية',
+    bodyEn: 'Thank you all for taking part. See the rankings in the app.',
+    bodyAr: 'شكراً لمشاركتكم جميعاً. شاهدوا الترتيب في التطبيق.',
+    departmentIds: db.departments.filter((d) => d.name === 'Finance').map((d) => d.id),
+    pinned: false,
+    sendPush: true,
+    publishAt: hoursAgo(50),
+    visibleUntil: dayOffset(4),
+    publishedAt: hoursAgo(50),
+    endedAt: null,
+    recipientCount: 11,
+    readCount: 9,
+    createdAt: hoursAgo(50),
+  },
+  {
+    id: id(),
+    titleEn: 'App update: water reminders',
+    titleAr: 'تحديث التطبيق: تذكير شرب الماء',
+    bodyEn: 'Set your daily water goal and get gentle reminders.',
+    bodyAr: 'حدد هدفك اليومي لشرب الماء واحصل على تذكيرات لطيفة.',
+    departmentIds: [],
+    pinned: true,
+    sendPush: false,
+    publishAt: hoursAgo(24 * 6),
+    visibleUntil: dayOffset(-1),
+    publishedAt: hoursAgo(24 * 6),
+    endedAt: null,
+    recipientCount: 84,
+    readCount: 56,
+    createdAt: hoursAgo(24 * 6),
+  },
+];
+
+function announcementView(a: DemoAnnouncement) {
+  const today = qatarToday();
+  const status =
+    a.endedAt || a.visibleUntil < today ? 'ended' : a.publishedAt ? 'live' : 'scheduled';
+  return {
+    id: a.id,
+    titleEn: a.titleEn,
+    titleAr: a.titleAr,
+    bodyEn: a.bodyEn,
+    bodyAr: a.bodyAr,
+    departmentIds: a.departmentIds,
+    pinned: a.pinned,
+    sendPush: a.sendPush,
+    publishAt: a.publishAt,
+    visibleUntil: a.visibleUntil,
+    publishedAt: a.publishedAt,
+    recipientCount: a.recipientCount,
+    readCount: a.readCount,
+    createdAt: a.createdAt,
+    status,
+  };
+}
+
+function announcementRoutes(method: string, parts: string[], body: Json) {
+  if (method === 'GET') {
+    return ok(
+      [...announcements]
+        .sort((a, b) => b.publishAt.localeCompare(a.publishAt))
+        .map(announcementView),
+    );
+  }
+  if (method === 'POST' && parts.length === 0) {
+    const departmentIds = (body.departmentIds as string[] | undefined) ?? [];
+    const publishAt = (body.publishAt as string | null) ?? now();
+    const sendNow = Date.parse(publishAt) <= Date.now();
+    const audience = db.employees.filter(
+      (e) => e.hasAccount && (departmentIds.length === 0 || departmentIds.includes(e.departmentId)),
+    ).length;
+    const created: DemoAnnouncement = {
+      id: id(),
+      titleEn: String(body.titleEn),
+      titleAr: String(body.titleAr),
+      bodyEn: String(body.bodyEn),
+      bodyAr: String(body.bodyAr),
+      departmentIds,
+      pinned: Boolean(body.pinned),
+      sendPush: Boolean(body.sendPush),
+      publishAt,
+      visibleUntil: String(body.visibleUntil),
+      publishedAt: sendNow ? now() : null,
+      endedAt: null,
+      recipientCount: sendNow ? audience : 0,
+      readCount: 0,
+      createdAt: now(),
+    };
+    announcements.push(created);
+    audit('announcement.create', created.id);
+    return ok(announcementView(created));
+  }
+  const found = announcements.find((a) => a.id === parts[0]);
+  if (!found) return problem(404, 'not_found');
+  if (method === 'POST' && parts[1] === 'end') {
+    found.endedAt = now();
+    audit('announcement.end', found.id);
+    return ok(announcementView(found));
+  }
+  if (method === 'DELETE') {
+    if (needsStepUp()) return problem(403, 'stepUpRequired');
+    announcements = announcements.filter((a) => a !== found);
+    audit('announcement.delete', found.id);
+    return ok();
+  }
+  return problem(404, 'not_found');
+}
+
 function kudosRoutes(method: string, parts: string[], query: URLSearchParams, body: Json) {
   if (parts[0] === 'reports') {
     if (method === 'GET') return ok(page(db.kudosReports.filter((r) => !r.resolvedAt)));
@@ -373,6 +524,8 @@ function route(method: string, path: string, body: Json): Response {
         : ok(dashboard());
     case 'challenges':
       return challengeRoutes(method, rest, body);
+    case 'announcements':
+      return announcementRoutes(method, rest, body);
     case 'badges': {
       if (method === 'GET') return ok(db.badges);
       const badge = db.badges.find((b) => b.id === decodeURIComponent(rest[0] ?? ''));
