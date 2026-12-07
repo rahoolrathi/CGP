@@ -24,6 +24,8 @@ import { notificationsActions, UNDO_MS, useNotificationsState } from './data/not
 import { NotificationRow, type RowTone } from './ui/NotificationRow';
 import { Bone, Skeleton } from '../../shared/ui/Skeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
+import { AnnouncementSheet, type AnnouncementView } from '../announcements/AnnouncementSheet';
+import { announcementsActions } from '../announcements/data/announcementsStore';
 
 const QATAR_OFFSET_MS = 3 * 60 * 60 * 1000;
 const qatarDay = (ms: number) => new Date(ms + QATAR_OFFSET_MS).toISOString().slice(0, 10);
@@ -85,6 +87,21 @@ function destination(n: AppNotification): Href | null {
   }
 }
 
+/** The announcement as it was sent, from the notification's own copy of the text. */
+function announcementFrom(n: AppNotification): AnnouncementView {
+  const text = (key: string) => {
+    const value = n.params[key];
+    return typeof value === 'string' ? value : '';
+  };
+  return {
+    titleEn: text('titleEn'),
+    titleAr: text('titleAr'),
+    bodyEn: text('bodyEn'),
+    bodyAr: text('bodyAr'),
+    publishedAt: n.createdAt,
+  };
+}
+
 export function NotificationsScreen() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
@@ -96,6 +113,7 @@ export function NotificationsScreen() {
   const params = useLocalSearchParams<{ prefs?: string }>();
   const [prefsOpen, setPrefsOpen] = useState(params.prefs === '1');
   const [notice, setNotice] = useState<UndoNotice | null>(null);
+  const [announcement, setAnnouncement] = useState<AnnouncementView | null>(null);
   const show = useCallback((text: string, undo?: () => void) => {
     setNotice({ text, undo, key: Date.now() });
   }, []);
@@ -136,7 +154,11 @@ export function NotificationsScreen() {
         params.badge = i18n.exists(key) ? t(key) : '';
       }
       if (n.type === 'announcement') {
-        return { title: params.title ?? '', body: params.body ?? '' };
+        const ar = lang.startsWith('ar');
+        return {
+          title: (ar ? params.titleAr : params.titleEn) ?? params.title ?? '',
+          body: (ar ? params.bodyAr : params.bodyEn) ?? params.body ?? '',
+        };
       }
       const bodyKey = `notifications.types.${n.type}.body`;
       return {
@@ -144,7 +166,7 @@ export function NotificationsScreen() {
         body: i18n.exists(bodyKey) ? t(bodyKey, params) : '',
       };
     },
-    [format, i18n, t],
+    [format, i18n, lang, t],
   );
 
   // Fixed when the screen opens, so the groups do not shift while it is on screen.
@@ -181,6 +203,11 @@ export function NotificationsScreen() {
 
   const open = (n: AppNotification) => {
     if (!n.read) void notificationsActions.markRead([n.id]);
+    if (n.type === 'announcement') {
+      setAnnouncement(announcementFrom(n));
+      if (n.targetId) void announcementsActions.markRead(n.targetId);
+      return;
+    }
     const to = destination(n);
     if (to) router.push(to);
   };
@@ -469,6 +496,8 @@ export function NotificationsScreen() {
           </Skeleton>
         )}
       </BottomSheet>
+
+      <AnnouncementSheet announcement={announcement} onClose={() => setAnnouncement(null)} />
 
       <UndoBar
         notice={notice}

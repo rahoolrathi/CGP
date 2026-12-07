@@ -1852,6 +1852,35 @@
       }
     }
   },
+  "announcements": {
+    "everyone": "الجميع",
+    "yourDepartment": "قسمك",
+    "new": "جديد",
+    "openHint": "يفتح الإعلان كاملاً",
+    "hide": "إخفاء",
+    "gotIt": "حسناً",
+    "ago": {
+      "now": "الآن",
+      "minutes_zero": "قبل {{count}} دقيقة",
+      "minutes_one": "قبل دقيقة",
+      "minutes_two": "قبل دقيقتين",
+      "minutes_few": "قبل {{count}} دقائق",
+      "minutes_many": "قبل {{count}} دقيقة",
+      "minutes_other": "قبل {{count}} دقيقة",
+      "hours_zero": "قبل {{count}} ساعة",
+      "hours_one": "قبل ساعة",
+      "hours_two": "قبل ساعتين",
+      "hours_few": "قبل {{count}} ساعات",
+      "hours_many": "قبل {{count}} ساعة",
+      "hours_other": "قبل {{count}} ساعة",
+      "days_zero": "قبل {{count}} يوم",
+      "days_one": "قبل يوم",
+      "days_two": "قبل يومين",
+      "days_few": "قبل {{count}} أيام",
+      "days_many": "قبل {{count}} يوماً",
+      "days_other": "قبل {{count}} يوم"
+    }
+  },
   "help": {
     "title": "المساعدة",
     "search": "ابحث في المساعدة",

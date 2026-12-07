@@ -1752,6 +1752,23 @@
       }
     }
   },
+  "announcements": {
+    "everyone": "Everyone",
+    "yourDepartment": "Your department",
+    "new": "New",
+    "openHint": "Opens the full announcement",
+    "hide": "Hide",
+    "gotIt": "Got it",
+    "ago": {
+      "now": "Just now",
+      "minutes_one": "{{count}} min ago",
+      "minutes_other": "{{count}} min ago",
+      "hours_one": "{{count}} h ago",
+      "hours_other": "{{count}} h ago",
+      "days_one": "{{count}} day ago",
+      "days_other": "{{count}} days ago"
+    }
+  },
   "help": {
     "title": "Help",
     "search": "Search help",

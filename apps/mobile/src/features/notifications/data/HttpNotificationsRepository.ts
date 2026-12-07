@@ -24,7 +24,7 @@ const item = z.object({
   type: z.enum(notificationTypes),
   createdAt: z.string().max(40),
   read: z.boolean(),
-  params: z.record(z.string().max(40), z.union([z.string().max(200), z.number()])),
+  params: z.record(z.string().max(40), z.union([z.string().max(600), z.number()])),
   actorInitials: z.string().max(3).nullable(),
   coins: z.number().int().nonnegative().nullable(),
   targetId: id.nullable(),

@@ -22,6 +22,9 @@ import { profileActions, useProfileState } from '../profile/data/profileStore';
 import { WaterTile } from '../water/WaterTile';
 import { tourActions } from '../tour/tourStore';
 import { Bone, Skeleton } from '../../shared/ui/Skeleton';
+import { AnnouncementCard } from '../announcements/AnnouncementCard';
+import { AnnouncementSheet } from '../announcements/AnnouncementSheet';
+import { announcementsActions, useAnnouncements } from '../announcements/data/announcementsStore';
 
 const DEFAULT_DAILY_GOAL = 10_000;
 
@@ -52,6 +55,10 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
       ? `#${profile.stats.rank.toLocaleString(i18n.language)}`
       : '—';
   const [refreshing, setRefreshing] = useState(false);
+  const announcements = useAnnouncements();
+  const pinned = announcements.items.find((a) => a.pinned && !a.dismissed);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const opened = announcements.items.find((a) => a.id === openId) ?? null;
   const now = useNow();
   const bottomClearance = useTabBarClearance();
   const insets = useSafeAreaInsets();
@@ -68,7 +75,13 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
 
   useEffect(() => {
     void profileActions.load();
+    void announcementsActions.load();
   }, []);
+
+  const openAnnouncement = (id: string) => {
+    setOpenId(id);
+    void announcementsActions.markRead(id);
+  };
 
   // First launch: once Home has its real layout, offer the guided tour (shown once).
   const homeReady = health !== 'checking' || today !== undefined;
@@ -145,7 +158,7 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      await refresh();
+      await Promise.all([refresh(), announcementsActions.load()]);
     } finally {
       setRefreshing(false);
     }
@@ -200,6 +213,14 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
             ringLabel={t('home.ringLabel', { steps: format(steps), goal: format(goal) })}
           />
         </HomeHero>
+
+        {pinned && (
+          <AnnouncementCard
+            announcement={pinned}
+            onOpen={() => openAnnouncement(pinned.id)}
+            onHide={() => void announcementsActions.dismiss(pinned.id)}
+          />
+        )}
 
         {health !== 'ready' && health !== 'checking' && (
           <NoticeCard
@@ -262,6 +283,7 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
           </View>
         )}
       </Animated.ScrollView>
+      <AnnouncementSheet announcement={opened} onClose={() => setOpenId(null)} />
       <Animated.View
         pointerEvents="none"
         style={[
