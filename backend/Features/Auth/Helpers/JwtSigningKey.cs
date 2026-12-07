@@ -4,7 +4,11 @@ using Serilog;
 
 namespace CgbSteps.Api.Features.Auth.Helpers;
 
-/// <summary>The ES256 key for access tokens, from JWT_SIGNING_KEY (an EC P-256 private key in PEM).</summary>
+/// <summary>
+/// The ES256 key for access tokens, from JWT_SIGNING_KEY: an EC P-256 private key in PEM (real or escaped
+/// line breaks, optionally quoted), or the whole PEM base64-encoded on one line for hosts that only take
+/// single-line variables.
+/// </summary>
 public sealed class JwtSigningKey
 {
     public const string ConfigKey = "JWT_SIGNING_KEY";
@@ -22,7 +26,7 @@ public sealed class JwtSigningKey
 
     public static JwtSigningKey Load(IConfiguration configuration, IHostEnvironment environment)
     {
-        var pem = configuration[ConfigKey]?.Replace("\\n", "\n", StringComparison.Ordinal);
+        var pem = ReadPem(configuration[ConfigKey]);
         var ecdsa = ECDsa.Create();
 
         if (!string.IsNullOrWhiteSpace(pem))
@@ -41,5 +45,28 @@ public sealed class JwtSigningKey
         }
 
         return new JwtSigningKey(ecdsa);
+    }
+
+    private static string? ReadPem(string? value)
+    {
+        var text = value?.Trim().Trim('"', '\'').Trim();
+        if (string.IsNullOrEmpty(text))
+        {
+            return null;
+        }
+
+        if (!text.Contains("-----BEGIN", StringComparison.Ordinal))
+        {
+            try
+            {
+                text = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(text));
+            }
+            catch (FormatException)
+            {
+                throw new InvalidOperationException($"{ConfigKey} is neither a PEM key nor base64 of one.");
+            }
+        }
+
+        return text.Replace("\\n", "\n", StringComparison.Ordinal);
     }
 }
