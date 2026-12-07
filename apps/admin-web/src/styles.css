@@ -2417,3 +2417,22 @@ fieldset {
 .link:hover {
   text-decoration: underline;
 }
+
+/* Signed-up status with the number of phones signed in. */
+.cell-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.device-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

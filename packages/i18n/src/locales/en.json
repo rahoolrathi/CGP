@@ -223,7 +223,9 @@
         "label": "Status",
         "joined": "Signed up",
         "pending": "Not yet"
-      }
+      },
+      "devices_one": "Signed in on {{count}} phone",
+      "devices_other": "Signed in on {{count}} phones"
     },
     "signIn": {
       "title": "Admin sign in",

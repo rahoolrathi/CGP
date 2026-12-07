@@ -12,6 +12,8 @@ const employeeSchema = z.object({
   departmentName: z.string(),
   createdAt: z.string(),
   hasAccount: z.boolean(),
+  /** Phones signed in right now. */
+  activeDevices: z.number().int().nonnegative().default(0),
 });
 
 const employeePageSchema = z.object({

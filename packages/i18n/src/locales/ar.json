@@ -223,7 +223,13 @@
         "label": "الحالة",
         "joined": "مسجّل",
         "pending": "لم يسجّل"
-      }
+      },
+      "devices_one": "مسجّل الدخول على هاتف واحد",
+      "devices_other": "مسجّل الدخول على {{count}} هاتف",
+      "devices_zero": "مسجّل الدخول على {{count}} هاتف",
+      "devices_two": "مسجّل الدخول على هاتفين",
+      "devices_few": "مسجّل الدخول على {{count}} هواتف",
+      "devices_many": "مسجّل الدخول على {{count}} هاتفًا"
     },
     "signIn": {
       "title": "دخول المسؤول",

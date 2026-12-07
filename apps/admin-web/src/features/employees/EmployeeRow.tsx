@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../lib/format';
 import { Chip, IconButton } from '../../ui/common';
+import { Icon } from '../../ui/Icon';
 import { useFeedback } from '../../ui/feedback';
 import { DepartmentTile, Person } from '../../ui/people';
 import { DepartmentSelect } from './DepartmentSelect';
@@ -67,7 +68,19 @@ export function EmployeeRow({
       </td>
       <td>
         {employee.hasAccount ? (
-          <Chip tone="success">{t('admin.employees.status.joined')}</Chip>
+          <span className="cell-status">
+            <Chip tone="success">{t('admin.employees.status.joined')}</Chip>
+            {employee.activeDevices > 0 ? (
+              <span
+                className="device-count"
+                title={t('admin.employees.devices', { count: employee.activeDevices })}
+                aria-label={t('admin.employees.devices', { count: employee.activeDevices })}
+              >
+                <Icon name="phone" size={14} />
+                {employee.activeDevices}
+              </span>
+            ) : null}
+          </span>
         ) : (
           <Chip tone="neutral">{t('admin.employees.status.pending')}</Chip>
         )}

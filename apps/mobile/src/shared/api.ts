@@ -1,7 +1,19 @@
+import { Platform } from 'react-native';
 import type { z } from 'zod';
 import { getAccessToken, tokenResponseSchema, type TokenResponse } from './authTokens';
 
 const baseUrl = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:5080').replace(/\/$/, '');
+
+/** Shown in the employee's device list and counted for admins, e.g. "Realme RMX3263, Android 11"; ASCII only, as HTTP headers require. */
+const deviceName = ((): string => {
+  if (Platform.OS === 'android') {
+    const { Brand, Model, Release } = Platform.constants;
+    const brand = Brand.charAt(0).toUpperCase() + Brand.slice(1);
+    return `${Model.toLowerCase().startsWith(Brand.toLowerCase()) ? Model : `${brand} ${Model}`}, Android ${Release}`;
+  }
+  if (Platform.OS === 'ios') return `iPhone, iOS ${String(Platform.Version)}`;
+  return Platform.OS;
+})().replace(/[^\x20-\x7E]/g, '');
 
 export class ApiError extends Error {
   constructor(
@@ -43,6 +55,7 @@ function send(
     method,
     headers: {
       Accept: 'application/json',
+      'X-Device-Name': deviceName,
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       ...(options.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
