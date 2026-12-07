@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CgbSteps.Api.Features.Employees.Repositories;
 
-public sealed class EmployeeRepository(AppDbContext db) : IEmployeeRepository
+public sealed class EmployeeRepository(AppDbContext db, TimeProvider clock) : IEmployeeRepository
 {
     public async Task<PagedResponse<EmployeeResponse>> ListAsync(
         EmployeeListQuery query,
@@ -31,6 +31,7 @@ public sealed class EmployeeRepository(AppDbContext db) : IEmployeeRepository
                 || EF.Functions.ILike(e.WorkEmail, pattern, LikeHelper.EscapeCharacter));
         }
 
+        var now = clock.GetUtcNow();
         var total = await employees.CountAsync(cancellationToken);
         var items = await employees
             .OrderBy(e => e.FullName)
@@ -39,20 +40,27 @@ public sealed class EmployeeRepository(AppDbContext db) : IEmployeeRepository
             .Take(query.PageSize)
             .Select(e => new EmployeeResponse(
                 e.Id, e.EmployeeId, e.FullName, e.WorkEmail, e.DepartmentId, e.Department.Name, e.CreatedAt,
-                db.Accounts.Any(a => a.EmployeeId == e.Id)))
+                db.Accounts.Any(a => a.EmployeeId == e.Id),
+                db.Devices.Count(d => d.Account.EmployeeId == e.Id && !d.IsAdminSession && d.RevokedAt == null
+                    && db.RefreshTokens.Any(t => t.DeviceId == d.Id && t.UsedAt == null && t.ExpiresAt > now))))
             .ToListAsync(cancellationToken);
 
         return new PagedResponse<EmployeeResponse>(items, query.Page, query.PageSize, total);
     }
 
-    public Task<EmployeeResponse?> GetResponseByIdAsync(Guid id, CancellationToken cancellationToken) =>
-        db.Employees
+    public Task<EmployeeResponse?> GetResponseByIdAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        return db.Employees
             .AsNoTracking()
             .Where(e => e.Id == id)
             .Select(e => new EmployeeResponse(
                 e.Id, e.EmployeeId, e.FullName, e.WorkEmail, e.DepartmentId, e.Department.Name, e.CreatedAt,
-                db.Accounts.Any(a => a.EmployeeId == e.Id)))
+                db.Accounts.Any(a => a.EmployeeId == e.Id),
+                db.Devices.Count(d => d.Account.EmployeeId == e.Id && !d.IsAdminSession && d.RevokedAt == null
+                    && db.RefreshTokens.Any(t => t.DeviceId == d.Id && t.UsedAt == null && t.ExpiresAt > now))))
             .FirstOrDefaultAsync(cancellationToken);
+    }
 
     public Task<Employee?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
         db.Employees.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);

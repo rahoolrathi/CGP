@@ -62,6 +62,11 @@ public sealed class AuthRepository(AppDbContext db) : IAuthRepository
             .Where(d => d.AccountId == accountId && d.RevokedAt == null && d.Id != keepDeviceId)
             .ExecuteUpdateAsync(s => s.SetProperty(d => d.RevokedAt, now), cancellationToken);
 
+    public Task ClearPushTokenAsync(string token, Guid exceptDeviceId, CancellationToken cancellationToken) =>
+        db.Devices
+            .Where(d => d.PushToken == token && d.Id != exceptDeviceId)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.PushToken, (string?)null), cancellationToken);
+
     public void Add(object entity) => db.Add(entity);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);

@@ -32,4 +32,6 @@ public interface IAuthService
     Task<IReadOnlyList<DeviceResponse>> ListDevicesAsync(Guid employeeId, Guid currentDeviceId, CancellationToken cancellationToken);
 
     Task RemoveDeviceAsync(Guid employeeId, Guid deviceId, CancellationToken cancellationToken);
+
+    Task SetPushTokenAsync(Guid deviceId, string? token, string? language, CancellationToken cancellationToken);
 }

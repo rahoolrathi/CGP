@@ -4,6 +4,7 @@ namespace CgbSteps.Api.Features.Auth.Entities;
 public sealed class Device
 {
     public const int NameMaxLength = 80;
+    public const int PushTokenMaxLength = 512;
 
     private Device()
     {
@@ -29,6 +30,12 @@ public sealed class Device
     /// <summary>Last time a TOTP code was entered in this session; destructive admin actions need a recent one.</summary>
     public DateTimeOffset? StepUpAt { get; private set; }
 
+    /// <summary>The phone's FCM registration token, set by the app once notifications are allowed.</summary>
+    public string? PushToken { get; private set; }
+
+    /// <summary>"en" or "ar": the language push texts are sent in for this phone.</summary>
+    public string? PushLanguage { get; private set; }
+
     public static Device Create(Guid accountId, string name, DateTimeOffset now, bool isAdminSession = false) => new()
     {
         AccountId = accountId,
@@ -42,5 +49,15 @@ public sealed class Device
 
     public void Touch(DateTimeOffset now) => LastActiveAt = now;
 
-    public void Revoke(DateTimeOffset now) => RevokedAt ??= now;
+    public void Revoke(DateTimeOffset now)
+    {
+        RevokedAt ??= now;
+        PushToken = null;
+    }
+
+    public void SetPush(string? token, string? language)
+    {
+        PushToken = token;
+        PushLanguage = token is null ? null : language;
+    }
 }

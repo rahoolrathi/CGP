@@ -38,6 +38,7 @@ internal static class ServiceCollectionExtensions
         services.AddTransient<DatabaseMigrator>();
         services.AddScoped<DevDataSeeder>();
         services.AddScoped<DevDemoSeeder>();
+        services.AddScoped<DevDataCleaner>();
 
         return services;
     }

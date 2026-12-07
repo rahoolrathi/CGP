@@ -171,6 +171,117 @@ namespace CgbSteps.Api.Migrations
                     b.ToTable("daily_activities", (string)null);
                 });
 
+            modelBuilder.Entity("CgbSteps.Api.Features.Announcements.Entities.Announcement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("BodyAr")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
+                        .HasColumnName("body_ar");
+
+                    b.Property<string>("BodyEn")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
+                        .HasColumnName("body_en");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.PrimitiveCollection<List<Guid>>("DepartmentIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("department_ids");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<bool>("Pinned")
+                        .HasColumnType("boolean")
+                        .HasColumnName("pinned");
+
+                    b.Property<DateTimeOffset>("PublishAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("publish_at");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<int>("RecipientCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("recipient_count");
+
+                    b.Property<bool>("SendPush")
+                        .HasColumnType("boolean")
+                        .HasColumnName("send_push");
+
+                    b.Property<string>("TitleAr")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("title_ar");
+
+                    b.Property<string>("TitleEn")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("title_en");
+
+                    b.Property<DateOnly>("VisibleUntil")
+                        .HasColumnType("date")
+                        .HasColumnName("visible_until");
+
+                    b.HasKey("Id")
+                        .HasName("pk_announcements");
+
+                    b.HasIndex("VisibleUntil")
+                        .HasDatabaseName("ix_announcements_visible_until");
+
+                    b.HasIndex("PublishedAt", "PublishAt")
+                        .HasDatabaseName("ix_announcements_published_at_publish_at");
+
+                    b.ToTable("announcements", (string)null);
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Announcements.Entities.AnnouncementReceipt", b =>
+                {
+                    b.Property<Guid>("AnnouncementId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("announcement_id");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("employee_id");
+
+                    b.Property<DateTimeOffset?>("DismissedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("dismissed_at");
+
+                    b.Property<DateTimeOffset?>("ReadAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("read_at");
+
+                    b.HasKey("AnnouncementId", "EmployeeId")
+                        .HasName("pk_announcement_receipts");
+
+                    b.HasIndex("EmployeeId")
+                        .HasDatabaseName("ix_announcement_receipts_employee_id");
+
+                    b.ToTable("announcement_receipts", (string)null);
+                });
+
             modelBuilder.Entity("CgbSteps.Api.Features.Auth.Entities.Account", b =>
                 {
                     b.Property<Guid>("Id")
@@ -279,6 +390,16 @@ namespace CgbSteps.Api.Migrations
                         .HasColumnType("character varying(80)")
                         .HasColumnName("name");
 
+                    b.Property<string>("PushLanguage")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("push_language");
+
+                    b.Property<string>("PushToken")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("push_token");
+
                     b.Property<DateTimeOffset?>("RevokedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("revoked_at");
@@ -292,6 +413,9 @@ namespace CgbSteps.Api.Migrations
 
                     b.HasIndex("AccountId")
                         .HasDatabaseName("ix_devices_account_id");
+
+                    b.HasIndex("PushToken")
+                        .HasDatabaseName("ix_devices_push_token");
 
                     b.ToTable("devices", (string)null);
                 });
@@ -1868,6 +1992,23 @@ namespace CgbSteps.Api.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_daily_activities_employees_employee_id");
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Announcements.Entities.AnnouncementReceipt", b =>
+                {
+                    b.HasOne("CgbSteps.Api.Features.Announcements.Entities.Announcement", null)
+                        .WithMany()
+                        .HasForeignKey("AnnouncementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_announcement_receipts_announcements_announcement_id");
+
+                    b.HasOne("CgbSteps.Api.Features.Employees.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_announcement_receipts_employees_employee_id");
                 });
 
             modelBuilder.Entity("CgbSteps.Api.Features.Auth.Entities.Account", b =>

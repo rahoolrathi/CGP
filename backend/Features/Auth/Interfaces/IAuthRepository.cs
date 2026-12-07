@@ -35,4 +35,6 @@ public interface IAuthRepository
     void Add(object entity);
 
     Task SaveChangesAsync(CancellationToken cancellationToken);
+
+    Task ClearPushTokenAsync(string token, Guid exceptDeviceId, CancellationToken cancellationToken);
 }

@@ -24,6 +24,8 @@ internal static class AuthExtensions
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<MakeAdminCommand>();
+        services.AddMemoryCache();
+        services.AddSingleton<DeviceSessionGuard>();
         services.AddSingleton(sp => MfaSecretProtector.Load(configuration, environment, sp.GetRequiredService<ILogger<MfaSecretProtector>>()));
         services.AddScoped<AdminMfaService>();
         services.AddSingleton<IEmailSender, LogEmailSender>();
@@ -47,7 +49,11 @@ internal static class AuthExtensions
                 RoleClaimType = AuthClaims.Role,
                 ClockSkew = TimeSpan.FromSeconds(30),
             };
-            options.Events = new() { OnMessageReceived = ReadTokenFromHubQueryOrCookie };
+            options.Events = new()
+            {
+                OnMessageReceived = ReadTokenFromHubQueryOrCookie,
+                OnTokenValidated = context => context.HttpContext.RequestServices.GetRequiredService<DeviceSessionGuard>().ValidateAsync(context),
+            };
         });
 
         services.AddAuthorizationBuilder()

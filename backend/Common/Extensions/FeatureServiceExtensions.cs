@@ -1,5 +1,6 @@
 using CgbSteps.Api.Common.Jobs;
 using CgbSteps.Api.Features.Activity.Services;
+using CgbSteps.Api.Features.Announcements.Services;
 using CgbSteps.Api.Features.Badges.Interfaces;
 using CgbSteps.Api.Features.Badges.Services;
 using CgbSteps.Api.Features.Challenges.Services;
@@ -48,10 +49,15 @@ internal static class FeatureServiceExtensions
         services.AddScoped<WaterService>();
         services.AddScoped<SupportService>();
 
+        services.AddScoped<AnnouncementService>();
+        services.AddScoped<AdminAnnouncementService>();
+        services.AddScoped<AnnouncementDelivery>();
+
         services.AddHostedService<BadgeJob>();
         services.AddHostedService<RankingJob>();
         services.AddHostedService<ChallengeJob>();
         services.AddHostedService<MaintenanceJob>();
+        services.AddHostedService<AnnouncementJob>();
         return services;
     }
 }

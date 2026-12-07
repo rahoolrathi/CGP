@@ -14,6 +14,7 @@ public sealed partial class AuthService(
     IEmailSender email,
     IBreachedPasswordChecker breached,
     TimeProvider clock,
+    DeviceSessionGuard sessionGuard,
     ILogger<AuthService> logger) : IAuthService
 {
     private static readonly TimeSpan ResendAfter = TimeSpan.FromSeconds(30);
@@ -209,6 +210,7 @@ public sealed partial class AuthService(
         var device = await auth.FindDeviceAsync(deviceId, cancellationToken);
         device?.Revoke(clock.GetUtcNow());
         await auth.SaveChangesAsync(cancellationToken);
+        sessionGuard.Forget(deviceId);
     }
 
     public async Task SignOutAsync(string refreshToken, CancellationToken cancellationToken)
@@ -233,6 +235,26 @@ public sealed partial class AuthService(
         }
 
         device.Revoke(clock.GetUtcNow());
+        await auth.SaveChangesAsync(cancellationToken);
+        sessionGuard.Forget(deviceId);
+    }
+
+    public async Task SetPushTokenAsync(Guid deviceId, string? token, string? language, CancellationToken cancellationToken)
+    {
+        var device = await auth.FindDeviceAsync(deviceId, cancellationToken);
+        if (device is null || device.RevokedAt is not null)
+        {
+            throw AppException.NotFound(AppConstants.ErrorCodes.DeviceNotFound);
+        }
+
+        if (token is not null)
+        {
+            // A phone keeps its token across sign-outs and reinstalls: it belongs only to the session using it now,
+            // so another account's old session on the same phone never gets this person's pushes.
+            await auth.ClearPushTokenAsync(token, deviceId, cancellationToken);
+        }
+
+        device.SetPush(token, language);
         await auth.SaveChangesAsync(cancellationToken);
     }
 

@@ -2,6 +2,7 @@ using System.Globalization;
 using CgbSteps.Api.Common.Data;
 using CgbSteps.Api.Common.Extensions;
 using CgbSteps.Api.Features.Auth.Services;
+using CgbSteps.Api.Features.Notifications.Push;
 using Serilog;
 
 // Load settings from backend/.env (if the file exists) into environment variables.
@@ -21,6 +22,7 @@ try
         .AddRepositories()
         .AddAppServices()
         .AddFeatures()
+        .AddPush(builder.Configuration)
         .AddApiInfrastructure(builder.Configuration)
         .AddAuth(builder.Configuration, builder.Environment);
 
@@ -37,6 +39,13 @@ try
         await using var scope = app.Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<DevDataSeeder>().SeedAsync(CancellationToken.None);
         await scope.ServiceProvider.GetRequiredService<DevDemoSeeder>().SeedAsync(CancellationToken.None);
+        return 0;
+    }
+
+    if (args.Contains("clean-data"))
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<DevDataCleaner>().RunAsync(args.Contains("--confirm"), CancellationToken.None);
         return 0;
     }
 

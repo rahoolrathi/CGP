@@ -11,6 +11,9 @@ public sealed class DeviceConfiguration : IEntityTypeConfiguration<Device>
         builder.HasKey(d => d.Id);
         builder.Property(d => d.Name).HasMaxLength(Device.NameMaxLength).IsRequired();
         builder.HasIndex(d => d.AccountId);
+        builder.Property(d => d.PushToken).HasMaxLength(Device.PushTokenMaxLength);
+        builder.Property(d => d.PushLanguage).HasMaxLength(2);
+        builder.HasIndex(d => d.PushToken);
 
         builder.HasOne(d => d.Account)
             .WithMany()
