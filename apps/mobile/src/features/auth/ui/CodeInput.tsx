@@ -1,5 +1,5 @@
 import { radius, typography } from '@cgb/ui-tokens';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Animated,
@@ -51,13 +51,14 @@ export function CodeInput({ value, onChange, state }: CodeInputProps) {
     <Pressable onPress={() => input.current?.focus()} accessible={false} style={styles.wrap}>
       <Animated.View style={[styles.row, { transform: [{ translateX: shake }] }]}>
         {Array.from({ length: CODE_LENGTH }, (_, i) => (
-          <Box
-            key={i}
-            char={value[i] ?? ''}
-            active={focused && i === value.length && state === 'idle'}
-            state={state}
-            gapBefore={i === CODE_LENGTH / 2}
-          />
+          <Fragment key={i}>
+            {i === CODE_LENGTH / 2 ? <View style={styles.groupGap} /> : null}
+            <Box
+              char={value[i] ?? ''}
+              active={focused && i === value.length && state === 'idle'}
+              state={state}
+            />
+          </Fragment>
         ))}
       </Animated.View>
       <TextInput
@@ -79,17 +80,7 @@ export function CodeInput({ value, onChange, state }: CodeInputProps) {
   );
 }
 
-function Box({
-  char,
-  active,
-  state,
-  gapBefore,
-}: {
-  char: string;
-  active: boolean;
-  state: CodeState;
-  gapBefore: boolean;
-}) {
+function Box({ char, active, state }: { char: string; active: boolean; state: CodeState }) {
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
   const [pop] = useState(() => new Animated.Value(1));
@@ -132,7 +123,6 @@ function Box({
     <View
       style={[
         styles.box,
-        gapBefore && styles.gap,
         {
           borderColor: border,
           backgroundColor: char || active ? colors.surface : colors.background,
@@ -162,16 +152,20 @@ function Box({
 
 const styles = StyleSheet.create({
   wrap: { alignSelf: 'stretch' },
-  row: { flexDirection: 'row', justifyContent: 'center', gap: 8, direction: 'ltr' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, direction: 'ltr' },
+  // flex (not a fixed width) so 6 boxes plus the group gap always fit the screen, with a cap so
+  // they don't balloon on a tablet; aspectRatio keeps each box's shape as it shrinks or grows.
   box: {
-    width: 46,
-    height: 58,
+    flex: 1,
+    minWidth: 0,
+    maxWidth: 46,
+    aspectRatio: 46 / 58,
     borderRadius: radius.md + 2,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  gap: { marginStart: 10 },
+  groupGap: { width: 10 },
   char: { fontSize: 26, fontWeight: typography.weight.heavy, fontVariant: ['tabular-nums'] },
   caret: { width: 2, height: 26, borderRadius: 1 },
   dot: { width: 6, height: 6, borderRadius: 3 },

@@ -14,7 +14,9 @@ import {
   type TextInputInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { connectivity } from '../../shared/network/connectivity';
 import { useTheme } from '../../shared/theme/ThemeProvider';
+import { withMinDelay } from '../../shared/withMinDelay';
 import { Confetti } from '../../shared/ui/Confetti';
 import { Icon, type IconName } from '../../shared/ui/Icon';
 import { ProgressRing } from '../../shared/ui/ProgressRing';
@@ -92,6 +94,11 @@ export function CodeFlowScreen({ purpose }: { purpose: VerificationPurpose }) {
     setShakeKey((key) => key + 1);
   };
 
+  // Skips the inline message when offline: the bottom banner already says so.
+  const failNetwork = () => {
+    if (connectivity.isOnline()) fail(t('auth.errors.network'));
+  };
+
   const back = useCallback(() => {
     setError(null);
     if (step === 'details' || step === 'done') {
@@ -119,7 +126,7 @@ export function CodeFlowScreen({ purpose }: { purpose: VerificationPurpose }) {
     setError(null);
     try {
       // Same answer whether or not the details match a roster entry: no account enumeration.
-      await authRepository.sendCode(purpose, employeeId.trim(), email.trim());
+      await withMinDelay(authRepository.sendCode(purpose, employeeId.trim(), email.trim()));
       setCode('');
       setCodeState('idle');
       setWrongTries(0);
@@ -127,7 +134,7 @@ export function CodeFlowScreen({ purpose }: { purpose: VerificationPurpose }) {
       setExpiresAt(Date.now() + CODE_LIFETIME_SECONDS * 1000);
       setStep('code');
     } catch {
-      fail(t('auth.errors.network'));
+      failNetwork();
     } finally {
       setBusy(false);
     }
@@ -144,11 +151,8 @@ export function CodeFlowScreen({ purpose }: { purpose: VerificationPurpose }) {
     setCodeState('verifying');
     setError(null);
     try {
-      const result = await authRepository.verifyCode(
-        purpose,
-        employeeId.trim(),
-        email.trim(),
-        value,
+      const result = await withMinDelay(
+        authRepository.verifyCode(purpose, employeeId.trim(), email.trim(), value),
       );
       setTicket(result.ticket);
       setPassword('');
@@ -161,7 +165,7 @@ export function CodeFlowScreen({ purpose }: { purpose: VerificationPurpose }) {
       if (caught instanceof AuthError && caught.code === 'wrongCode') {
         setWrongTries((n) => n + 1);
       } else {
-        fail(t('auth.errors.network'));
+        failNetwork();
       }
     }
   };
@@ -172,9 +176,9 @@ export function CodeFlowScreen({ purpose }: { purpose: VerificationPurpose }) {
     setError(null);
     try {
       if (reset) {
-        await authRepository.resetPassword(ticket, password);
+        await withMinDelay(authRepository.resetPassword(ticket, password));
       } else {
-        const result = await authRepository.createAccount(ticket, password);
+        const result = await withMinDelay(authRepository.createAccount(ticket, password));
         setEmployee(result.employee);
       }
       setPassword('');
@@ -186,7 +190,7 @@ export function CodeFlowScreen({ purpose }: { purpose: VerificationPurpose }) {
         setStep('details');
         fail(t('auth.code.startAgain'));
       } else {
-        fail(t('auth.errors.network'));
+        failNetwork();
       }
     } finally {
       setBusy(false);

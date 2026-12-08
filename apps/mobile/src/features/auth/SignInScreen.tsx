@@ -13,7 +13,9 @@ import {
   type TextInputInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { connectivity } from '../../shared/network/connectivity';
 import { useTheme } from '../../shared/theme/ThemeProvider';
+import { withMinDelay } from '../../shared/withMinDelay';
 import { BrandMark } from '../../shared/ui/BrandMark';
 import { AuthError, authRepository } from './data';
 import { sessionActions } from './data/session';
@@ -55,15 +57,19 @@ export function SignInScreen() {
     setBusy(true);
     setError(null);
     try {
-      const { employee } = await authRepository.signIn(employeeId.trim(), password);
+      const { employee } = await withMinDelay(authRepository.signIn(employeeId.trim(), password));
       sessionActions.signedIn(employee);
     } catch (caught) {
       setPassword('');
       setShakeKey((key) => key + 1);
       if (caught instanceof AuthError && caught.code === 'locked') {
         setLockedUntil(Date.now() + caught.retryAfterSeconds * 1000);
+      } else if (caught instanceof AuthError && caught.code === 'invalid') {
+        setError('invalid');
+      } else if (!connectivity.isOnline()) {
+        // The bottom banner already says there's no connection; no need to say it twice.
       } else {
-        setError(caught instanceof AuthError && caught.code === 'invalid' ? 'invalid' : 'network');
+        setError('network');
       }
     } finally {
       setBusy(false);
