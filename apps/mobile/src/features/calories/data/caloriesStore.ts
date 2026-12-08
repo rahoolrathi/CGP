@@ -1,0 +1,130 @@
+import { useSyncExternalStore } from 'react';
+import { newIdempotencyKey } from '../../../shared/idempotency';
+import {
+  caloriesRepository,
+  totalKcal,
+  type CalorieEntry,
+  type CalorieKind,
+  type CalorieOverview,
+  type CalorieSettings,
+} from './index';
+
+export interface CaloriesState {
+  data: CalorieOverview | null;
+  status: 'loading' | 'ready' | 'error';
+}
+
+let state: CaloriesState = { data: null, status: 'loading' };
+const listeners = new Set<() => void>();
+
+function set(patch: Partial<CaloriesState>) {
+  state = { ...state, ...patch };
+  listeners.forEach((listener) => listener());
+}
+
+/** Keeps today's bar in the week chart in step with the entries. */
+function withEntries(data: CalorieOverview, entries: CalorieEntry[]): CalorieOverview {
+  const kcal = totalKcal(entries);
+  return {
+    ...data,
+    entries,
+    week: data.week.map((d) => (d.date === data.date ? { ...d, kcal } : d)),
+  };
+}
+
+function update(change: (data: CalorieOverview) => CalorieOverview) {
+  const now = state.data;
+  if (now) set({ data: change(now) });
+}
+
+export const caloriesActions = {
+  async load(force = false) {
+    if (!force && state.status === 'ready') return;
+    if (!state.data) set({ status: 'loading' });
+    try {
+      set({ data: await caloriesRepository.overview(), status: 'ready' });
+    } catch {
+      set({ status: state.data ? 'ready' : 'error' });
+    }
+  },
+
+  /** Shows the food at once; rolls back if the server refuses. */
+  async add(kcal: number, kind: CalorieKind): Promise<CalorieEntry | null> {
+    const data = state.data;
+    if (!data) return null;
+    const localKey = `local-${Date.now()}`;
+    const temp: CalorieEntry = { id: localKey, kcal, kind, at: new Date().toISOString(), localKey };
+    set({ data: withEntries(data, [...data.entries, temp]) });
+    try {
+      const saved = { ...(await caloriesRepository.add(kcal, kind, newIdempotencyKey())), localKey };
+      update((now) =>
+        withEntries(
+          now,
+          now.entries.map((e) => (e.id === temp.id ? saved : e)),
+        ),
+      );
+      return saved;
+    } catch {
+      update((now) =>
+        withEntries(
+          now,
+          now.entries.filter((e) => e.id !== temp.id),
+        ),
+      );
+      return null;
+    }
+  },
+
+  async remove(entryId: string): Promise<boolean> {
+    const data = state.data;
+    const entry = data?.entries.find((e) => e.id === entryId);
+    if (!data || !entry) return false;
+    set({
+      data: withEntries(
+        data,
+        data.entries.filter((e) => e.id !== entryId),
+      ),
+    });
+    try {
+      await caloriesRepository.remove(entryId);
+      return true;
+    } catch {
+      update((now) =>
+        withEntries(
+          now,
+          [...now.entries, entry].sort((a, b) => a.at.localeCompare(b.at)),
+        ),
+      );
+      return false;
+    }
+  },
+
+  async saveSettings(patch: Partial<CalorieSettings>): Promise<boolean> {
+    const data = state.data;
+    if (!data) return false;
+    const before = data.settings;
+    const apply = (settings: CalorieSettings) =>
+      update((now) => ({
+        ...now,
+        settings,
+        week: now.week.map((d) => (d.date === now.date ? { ...d, goalKcal: settings.goalKcal } : d)),
+      }));
+    apply({ ...before, ...patch });
+    try {
+      apply(await caloriesRepository.saveSettings(patch));
+      return true;
+    } catch {
+      apply(before);
+      return false;
+    }
+  },
+};
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+export function useCaloriesState(): CaloriesState {
+  return useSyncExternalStore(subscribe, () => state);
+}

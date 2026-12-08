@@ -894,6 +894,64 @@ namespace CgbSteps.Api.Migrations
                     b.ToTable("employee_badges", (string)null);
                 });
 
+            modelBuilder.Entity("CgbSteps.Api.Features.Calories.Entities.CalorieEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("employee_id");
+
+                    b.Property<int>("Kcal")
+                        .HasColumnType("integer")
+                        .HasColumnName("kcal");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.HasKey("Id")
+                        .HasName("pk_calorie_entries");
+
+                    b.HasIndex("EmployeeId", "Date")
+                        .HasDatabaseName("ix_calorie_entries_employee_id_date");
+
+                    b.ToTable("calorie_entries", (string)null);
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Calories.Entities.CalorieSettings", b =>
+                {
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("employee_id");
+
+                    b.Property<int>("GoalKcal")
+                        .HasColumnType("integer")
+                        .HasColumnName("goal_kcal");
+
+                    b.Property<bool>("Reminders")
+                        .HasColumnType("boolean")
+                        .HasColumnName("reminders");
+
+                    b.HasKey("EmployeeId")
+                        .HasName("pk_calorie_settings");
+
+                    b.ToTable("calorie_settings", (string)null);
+                });
+
             modelBuilder.Entity("CgbSteps.Api.Features.Challenges.Entities.Challenge", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2106,6 +2164,26 @@ namespace CgbSteps.Api.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_employee_badges_employees_employee_id");
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Calories.Entities.CalorieEntry", b =>
+                {
+                    b.HasOne("CgbSteps.Api.Features.Employees.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_calorie_entries_employees_employee_id");
+                });
+
+            modelBuilder.Entity("CgbSteps.Api.Features.Calories.Entities.CalorieSettings", b =>
+                {
+                    b.HasOne("CgbSteps.Api.Features.Employees.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_calorie_settings_employees_employee_id");
                 });
 
             modelBuilder.Entity("CgbSteps.Api.Features.Challenges.Entities.ChallengeParticipant", b =>

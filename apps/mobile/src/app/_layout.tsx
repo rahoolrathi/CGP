@@ -45,6 +45,7 @@ function ThemedStack() {
           <Stack.Screen name="profile" />
           <Stack.Screen name="profile/edit" />
           <Stack.Screen name="water" />
+          <Stack.Screen name="calories" />
           <Stack.Screen name="badges" />
           <Stack.Screen name="settings" />
           <Stack.Screen name="challenges/[id]" />

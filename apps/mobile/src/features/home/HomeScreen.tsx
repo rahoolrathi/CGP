@@ -19,6 +19,7 @@ import { StatPill } from './StatPill';
 import { useCountUp } from './useCountUp';
 import { WeekBars, type WeekDay } from './WeekBars';
 import { profileActions, useProfileState } from '../profile/data/profileStore';
+import { CaloriesTile } from '../calories/CaloriesTile';
 import { WaterTile } from '../water/WaterTile';
 import { tourActions } from '../tour/tourStore';
 import { Bone, Skeleton } from '../../shared/ui/Skeleton';
@@ -258,13 +259,7 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
               label={t('home.metrics.active')}
               style={cardStyle}
             />
-            <Tile
-              icon="flame"
-              value={format(today?.caloriesKcal ?? 0)}
-              unit={t('home.units.kcal')}
-              label={t('home.metrics.calories')}
-              style={cardStyle}
-            />
+            <CaloriesTile style={cardStyle} />
             <WaterTile style={cardStyle} />
           </View>
         )}

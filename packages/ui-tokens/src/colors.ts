@@ -23,6 +23,13 @@ export const palette = {
   water400: '#6FB6F0',
   water500: '#2A74C0',
   water700: '#1F4E79',
+  ember100: '#FDEBD8',
+  ember200: '#F8D3B4',
+  ember300: '#F6B37A',
+  ember400: '#F08A3C',
+  ember500: '#D9621A',
+  ember600: '#B4500A',
+  ember700: '#8A3D08',
   success: '#2E7D4F',
   danger: '#C62828',
 } as const;

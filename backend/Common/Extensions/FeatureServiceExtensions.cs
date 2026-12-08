@@ -12,6 +12,7 @@ using CgbSteps.Api.Features.Notifications.Services;
 using CgbSteps.Api.Features.Profile.Services;
 using CgbSteps.Api.Features.Rankings.Services;
 using CgbSteps.Api.Features.Support.Services;
+using CgbSteps.Api.Features.Calories.Services;
 using CgbSteps.Api.Features.Water.Services;
 
 namespace CgbSteps.Api.Common.Extensions;
@@ -47,6 +48,7 @@ internal static class FeatureServiceExtensions
         services.AddScoped<IBadgeMetricSource, KudosBadgeMetrics>();
 
         services.AddScoped<WaterService>();
+        services.AddScoped<CalorieService>();
         services.AddScoped<SupportService>();
 
         services.AddScoped<AnnouncementService>();
