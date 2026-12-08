@@ -58,7 +58,9 @@ const profile = z.object({
       }),
     )
     .max(20),
+  photoUrl: z.string().max(2_000).nullable(),
 });
+const photoResponse = z.object({ photoUrl: z.string().max(2_000).nullable() });
 const empty = z.unknown();
 
 async function call<T>(run: () => Promise<T>): Promise<T> {
@@ -86,5 +88,16 @@ export class HttpProfileRepository implements ProfileRepository {
 
   async removeDevice(deviceId: string) {
     await call(() => apiRequest('DELETE', `/me/devices/${encodeURIComponent(deviceId)}`, empty));
+  }
+
+  async setPhoto(base64: string, contentType: string) {
+    const result = await call(() =>
+      apiRequest('PUT', '/me/profile/photo', photoResponse, { base64, contentType }),
+    );
+    return result.photoUrl;
+  }
+
+  async removePhoto() {
+    await call(() => apiRequest('DELETE', '/me/profile/photo', empty));
   }
 }

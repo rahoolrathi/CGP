@@ -53,6 +53,28 @@ export const profileActions = {
     }
   },
 
+  /** Returns false if the upload failed; nothing changes on screen then. */
+  async setPhoto(base64: string, contentType: string): Promise<boolean> {
+    try {
+      patchProfile({ photoUrl: await profileRepository.setPhoto(base64, contentType) });
+      return true;
+    } catch {
+      return false;
+    }
+  },
+
+  async removePhoto(): Promise<boolean> {
+    const before = state.profile?.photoUrl ?? null;
+    patchProfile({ photoUrl: null });
+    try {
+      await profileRepository.removePhoto();
+      return true;
+    } catch {
+      patchProfile({ photoUrl: before });
+      return false;
+    }
+  },
+
   async removeDevice(deviceId: string): Promise<boolean> {
     try {
       await profileRepository.removeDevice(deviceId);

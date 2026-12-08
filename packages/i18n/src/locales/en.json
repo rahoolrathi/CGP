@@ -1548,6 +1548,15 @@
   },
   "profile": {
     "edit": "Edit profile",
+    "photo": {
+      "choose": "Choose photo",
+      "remove": "Remove photo",
+      "updated": "Photo updated",
+      "removed": "Photo removed",
+      "failed": "Couldn't update your photo",
+      "tooLarge": "That photo is too large",
+      "noAccess": "Allow photo access in your phone settings to choose one"
+    },
     "week": "This week",
     "goal": "Daily goal",
     "goalLess": "Lower goal",

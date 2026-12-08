@@ -61,6 +61,8 @@ export interface Profile {
   settings: ProfileSettings;
   stats: ProfileStats;
   devices: Device[];
+  /** A short-lived signed URL; null when no photo is set. Re-fetch the profile once it expires. */
+  photoUrl: string | null;
 }
 
 export const GOAL_MIN = 2_000;

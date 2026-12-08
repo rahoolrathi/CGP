@@ -2,7 +2,7 @@ import { radius, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { qatarToday } from '../../shared/dates';
 import { ScreenHeader } from '../../shared/navigation/ScreenHeader';
@@ -130,9 +130,13 @@ export function ProfileScreen() {
               color={colors.coin}
             >
               <View style={[styles.avatar, { backgroundColor: colors.primaryMuted }]}>
-                <Text style={[styles.initials, { color: colors.primary }]}>
-                  {initialsOf(employee.fullName)}
-                </Text>
+                {profile?.photoUrl ? (
+                  <Image source={{ uri: profile.photoUrl }} style={styles.avatarPhoto} />
+                ) : (
+                  <Text style={[styles.initials, { color: colors.primary }]}>
+                    {initialsOf(employee.fullName)}
+                  </Text>
+                )}
               </View>
             </ProgressRing>
             <View style={[styles.pctTag, { backgroundColor: colors.coin }]}>
@@ -493,7 +497,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
+  avatarPhoto: { width: '100%', height: '100%' },
   initials: { fontSize: 28, fontWeight: typography.weight.heavy },
   pctTag: {
     position: 'absolute',

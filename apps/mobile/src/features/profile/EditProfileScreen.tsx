@@ -2,7 +2,7 @@ import { radius, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { qatarToday } from '../../shared/dates';
 import { ScreenHeader } from '../../shared/navigation/ScreenHeader';
@@ -32,6 +32,7 @@ import { profileActions, useProfileState } from './data/profileStore';
 import { Row, Section, Segmented, Stepper } from './ui/controls';
 import { DateWheelSheet } from './ui/DateWheelSheet';
 import { activityBars, BmiGauge, interestIcons, LevelBars } from './ui/health';
+import { PhotoEditSheet } from './ui/PhotoEditSheet';
 
 const EMPTY: ProfileDetails = {
   nationality: null,
@@ -54,6 +55,7 @@ export function EditProfileScreen() {
   const [loaded, setLoaded] = useState(!!profile);
   const [sheet, setSheet] = useState<'nationality' | 'dob' | null>(null);
   const [saving, setSaving] = useState(false);
+  const [photoSheet, setPhotoSheet] = useState(false);
 
   useEffect(() => {
     void profileActions.load();
@@ -108,19 +110,33 @@ export function EditProfileScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={[styles.top, { backgroundColor: colors.surface, boxShadow: shadow }]}>
-          <ProgressRing
-            size={84}
-            stroke={4}
-            progress={done.share}
-            track={colors.surfaceMuted}
-            color={colors.coin}
-          >
-            <View style={[styles.avatar, { backgroundColor: colors.primaryMuted }]}>
-              <Text style={[styles.initials, { color: colors.primary }]}>
-                {initialsOf(employee.fullName)}
-              </Text>
+          <Pressable onPress={() => setPhotoSheet(true)} accessibilityRole="button">
+            <ProgressRing
+              size={84}
+              stroke={4}
+              progress={done.share}
+              track={colors.surfaceMuted}
+              color={colors.coin}
+            >
+              <View style={[styles.avatar, { backgroundColor: colors.primaryMuted }]}>
+                {profile?.photoUrl ? (
+                  <Image source={{ uri: profile.photoUrl }} style={styles.avatarPhoto} />
+                ) : (
+                  <Text style={[styles.initials, { color: colors.primary }]}>
+                    {initialsOf(employee.fullName)}
+                  </Text>
+                )}
+              </View>
+            </ProgressRing>
+            <View
+              style={[
+                styles.editBadge,
+                { backgroundColor: colors.primary, borderColor: colors.surface },
+              ]}
+            >
+              <Icon name="pencil" size={13} color="#FFFFFF" />
             </View>
-          </ProgressRing>
+          </Pressable>
           <View style={styles.topText}>
             <View style={styles.pctRow}>
               <Text
@@ -342,6 +358,12 @@ export function EditProfileScreen() {
           setSheet(null);
         }}
       />
+      <PhotoEditSheet
+        visible={photoSheet}
+        onClose={() => setPhotoSheet(false)}
+        hasPhoto={!!profile?.photoUrl}
+        onToast={toast.show}
+      />
       <Toast
         message={toast.message}
         id={toast.id}
@@ -377,6 +399,19 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  avatarPhoto: { width: '100%', height: '100%' },
+  editBadge: {
+    position: 'absolute',
+    bottom: -2,
+    end: -2,
+    width: 24,
+    height: 24,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
   },
   initials: { fontSize: 24, fontWeight: typography.weight.heavy },
   topText: { flex: 1, gap: 8 },
