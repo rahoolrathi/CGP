@@ -31,6 +31,7 @@ import {
   type VerificationPurpose,
 } from './data';
 import { checkPassword, isEmployeeId, isWorkEmail, maskEmail } from './data/password';
+import { useWorkEmailDomain } from './data/workEmailDomain';
 import { sessionActions, type SessionEmployee } from './data/session';
 import { AuthField, RevealButton } from './ui/AuthField';
 import { BrandBackdrop } from './ui/BrandBackdrop';
@@ -84,7 +85,8 @@ export function CodeFlowScreen({ purpose }: { purpose: VerificationPurpose }) {
   const resendLeft = useSecondsLeft(resendAt);
   const expiresLeft = useSecondsLeft(expiresAt);
   const idOk = isEmployeeId(employeeId);
-  const emailOk = isWorkEmail(email);
+  const workDomain = useWorkEmailDomain();
+  const emailOk = isWorkEmail(email, workDomain);
   const emailWarn = email.includes('@') && email.includes('.') && !emailOk;
   const check = checkPassword(password, confirm);
   const outOfTries = wrongTries >= MAX_CODE_TRIES;
@@ -262,7 +264,7 @@ export function CodeFlowScreen({ purpose }: { purpose: VerificationPurpose }) {
                   onChangeText={(value) => setEmployeeId(value.toUpperCase().trim())}
                   autoCapitalize="characters"
                   autoCorrect={false}
-                  maxLength={12}
+                  maxLength={20}
                   returnKeyType="next"
                   onSubmitEditing={() => emailRef.current?.focus()}
                   valid={idOk}
@@ -285,7 +287,11 @@ export function CodeFlowScreen({ purpose }: { purpose: VerificationPurpose }) {
                   invalid={emailWarn}
                 />
                 {emailWarn ? (
-                  <Hint icon="alert" tone={colors.danger} text={t('auth.fields.useWorkEmail')} />
+                  <Hint
+                    icon="alert"
+                    tone={colors.danger}
+                    text={t('auth.fields.useWorkEmail', { domain: workDomain })}
+                  />
                 ) : null}
                 <PrimaryButton
                   label={t('auth.code.send')}

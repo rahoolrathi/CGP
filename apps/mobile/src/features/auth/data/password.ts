@@ -48,11 +48,18 @@ export function checkPassword(password: string, confirm: string): PasswordCheck 
   };
 }
 
-export const isEmployeeId = (value: string) => /^CGB\d{4}$/.test(value.trim().toUpperCase());
-export const isWorkEmail = (value: string) => /^[^\s@]+@cgb\.qa$/i.test(value.trim());
+/** Same rule as the server: letters, digits and dashes, up to 20. */
+export const isEmployeeId = (value: string) => /^[A-Za-z0-9-]{1,20}$/.test(value.trim());
 
-/** a•••d@cgb.qa */
+/** name@domain, where domain comes from the backend (see workEmailDomain.ts). */
+export function isWorkEmail(value: string, domain: string): boolean {
+  const email = value.trim().toLowerCase();
+  const at = email.lastIndexOf('@');
+  return at > 0 && !/\s/.test(email) && email.slice(at + 1) === domain.toLowerCase();
+}
+
+/** a•••d@cgb.gov.qa */
 export function maskEmail(email: string): string {
-  const [local = '', domain = 'cgb.qa'] = email.trim().split('@');
+  const [local = '', domain = ''] = email.trim().split('@');
   return `${local.slice(0, 1)}•••${local.slice(-1)}@${domain}`;
 }

@@ -28,7 +28,17 @@ internal static class AuthExtensions
         services.AddSingleton<DeviceSessionGuard>();
         services.AddSingleton(sp => MfaSecretProtector.Load(configuration, environment, sp.GetRequiredService<ILogger<MfaSecretProtector>>()));
         services.AddScoped<AdminMfaService>();
-        services.AddSingleton<IEmailSender, LogEmailSender>();
+        services.AddSingleton<WorkEmailPolicy>();
+        if (SmtpSettings.Load(configuration) is { } smtp)
+        {
+            services.AddSingleton(smtp);
+            services.AddSingleton<IEmailSender, SmtpEmailSender>();
+        }
+        else
+        {
+            services.AddSingleton<IEmailSender, LogEmailSender>();
+        }
+
         services.AddHttpClient<IBreachedPasswordChecker, PwnedPasswordsChecker>(http =>
         {
             http.BaseAddress = new Uri(configuration["PwnedPasswords:BaseUrl"] ?? "https://api.pwnedpasswords.com/");

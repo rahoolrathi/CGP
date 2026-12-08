@@ -1452,7 +1452,7 @@
       "newPassword": "New password",
       "confirm": "Confirm password",
       "workEmail": "Work email",
-      "useWorkEmail": "Use your @cgb.qa email",
+      "useWorkEmail": "Use your @{{domain}} email",
       "show": "Show password",
       "hide": "Hide password"
     },

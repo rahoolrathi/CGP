@@ -13,6 +13,7 @@ public sealed partial class AuthService(
     IAuthRepository auth,
     ITokenService tokens,
     IEmailSender email,
+    WorkEmailPolicy workEmail,
     IBreachedPasswordChecker breached,
     TimeProvider clock,
     DeviceSessionGuard sessionGuard,
@@ -73,7 +74,7 @@ public sealed partial class AuthService(
         var now = clock.GetUtcNow();
         var purpose = ParsePurpose(request.Purpose);
         var employee = await auth.FindEmployeeAsync(EmployeeRules.NormalizeEmployeeId(request.EmployeeId), cancellationToken);
-        if (employee is null || employee.WorkEmail != EmployeeRules.NormalizeEmail(request.Email))
+        if (employee is null || !workEmail.Matches(employee.WorkEmail, request.Email))
         {
             return;
         }
@@ -97,7 +98,7 @@ public sealed partial class AuthService(
         auth.Add(VerificationCode.Create(id, employee.Id, purpose, HashCode(id, code), now));
         await auth.SaveChangesAsync(cancellationToken);
 
-        await email.SendCodeAsync(employee.EmployeeId, employee.WorkEmail, purpose, code, cancellationToken);
+        await email.SendCodeAsync(employee.EmployeeId, workEmail.AddressFor(employee.WorkEmail), purpose, code, cancellationToken);
     }
 
     public async Task<TicketResponse> VerifyCodeAsync(VerifyCodeRequest request, CancellationToken cancellationToken)
@@ -105,7 +106,7 @@ public sealed partial class AuthService(
         var now = clock.GetUtcNow();
         var purpose = ParsePurpose(request.Purpose);
         var employee = await auth.FindEmployeeAsync(EmployeeRules.NormalizeEmployeeId(request.EmployeeId), cancellationToken);
-        if (employee is null || employee.WorkEmail != EmployeeRules.NormalizeEmail(request.Email))
+        if (employee is null || !workEmail.Matches(employee.WorkEmail, request.Email))
         {
             throw WrongCode;
         }
