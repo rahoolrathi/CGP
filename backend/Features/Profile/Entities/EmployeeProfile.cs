@@ -30,6 +30,9 @@ public sealed class EmployeeProfile
     /// <summary>Rankings and kudos never show this employee's step counts.</summary>
     public bool HideSteps { get; private set; }
 
+    /// <summary>Set when a photo was uploaded, to tell apart "no photo" from a photo at a known object key.</summary>
+    public DateTimeOffset? PhotoUpdatedAt { get; private set; }
+
     public DateTimeOffset UpdatedAt { get; private set; }
 
     public static EmployeeProfile Create(Guid employeeId) => new() { EmployeeId = employeeId };
@@ -50,6 +53,18 @@ public sealed class EmployeeProfile
     {
         DailyGoal = dailyGoal ?? DailyGoal;
         HideSteps = hideSteps ?? HideSteps;
+        UpdatedAt = now;
+    }
+
+    public void SetPhoto(DateTimeOffset now)
+    {
+        PhotoUpdatedAt = now;
+        UpdatedAt = now;
+    }
+
+    public void ClearPhoto(DateTimeOffset now)
+    {
+        PhotoUpdatedAt = null;
         UpdatedAt = now;
     }
 }

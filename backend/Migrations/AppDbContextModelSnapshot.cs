@@ -1735,6 +1735,10 @@ namespace CgbSteps.Api.Migrations
                         .HasColumnType("character varying(2)")
                         .HasColumnName("nationality");
 
+                    b.Property<DateTimeOffset?>("PhotoUpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("photo_updated_at");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");

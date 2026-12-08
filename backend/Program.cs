@@ -1,6 +1,8 @@
 using System.Globalization;
 using CgbSteps.Api.Common.Data;
 using CgbSteps.Api.Common.Extensions;
+using CgbSteps.Api.Common.Storage;
+using CgbSteps.Api.Features.Auth.Helpers;
 using CgbSteps.Api.Features.Auth.Services;
 using CgbSteps.Api.Features.Notifications.Push;
 using Serilog;
@@ -14,6 +16,22 @@ Log.Logger = new LoggerConfiguration()
 
 try
 {
+    // Prints the hash for a new password: dotnet run -- hash-password
+    if (args.Contains("hash-password"))
+    {
+        Console.Write("New password: ");
+        var password = Console.ReadLine();
+
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            Console.WriteLine("Password cannot be empty.");
+            return 1;
+        }
+
+        Console.WriteLine(PasswordHasher.Hash(password));
+        return 0;
+    }
+
     var builder = WebApplication.CreateBuilder(args);
 
     builder.AddLogging();
@@ -23,6 +41,7 @@ try
         .AddAppServices()
         .AddFeatures()
         .AddPush(builder.Configuration)
+        .AddPhotoStorage(builder.Configuration)
         .AddApiInfrastructure(builder.Configuration)
         .AddAuth(builder.Configuration, builder.Environment);
 

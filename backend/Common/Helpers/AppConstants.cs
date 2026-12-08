@@ -31,6 +31,8 @@ public static class AppConstants
 
         public const string FileMissing = "file_missing";
         public const string FileTooLarge = "file_too_large";
+        public const string PhotoInvalid = "photo_invalid";
+        public const string PhotoUnavailable = "photo_unavailable";
         public const string CsvHeaderInvalid = "csv_header_invalid";
         public const string CsvTooManyRows = "csv_too_many_rows";
         public const string InvalidEmployeeId = "invalid_employee_id";
