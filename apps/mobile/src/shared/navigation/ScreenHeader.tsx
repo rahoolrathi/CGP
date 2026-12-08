@@ -9,12 +9,25 @@ import { Icon } from '../ui/Icon';
 import { PressableScale } from '../ui/PressableScale';
 
 /** Header for pushed screens (opened from the menu): back button, title, optional end item. */
-export function ScreenHeader({ title, end }: { title: string; end?: ReactNode }) {
+export function ScreenHeader({
+  title,
+  end,
+  onBack,
+}: {
+  title: string;
+  end?: ReactNode;
+  /** Runs first; return true to stay on the screen (e.g. go back to today instead). */
+  onBack?: () => boolean;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const goBack = () => {
+    if (onBack?.()) return;
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
 
   return (
     <View

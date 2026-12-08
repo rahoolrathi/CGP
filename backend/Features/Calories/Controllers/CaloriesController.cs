@@ -13,6 +13,16 @@ public sealed class CaloriesController(CalorieService calories) : ControllerBase
     [HttpGet]
     public Task<CalorieOverview> Overview(CancellationToken cancellationToken) => calories.OverviewAsync(User.GetEmployeeId(), cancellationToken);
 
+    /// <summary>A past day's log (Asia/Qatar day, yyyy-MM-dd).</summary>
+    [HttpGet("days/{date}")]
+    public Task<CalorieDayDetail> Day(DateOnly date, CancellationToken cancellationToken) =>
+        calories.DayAsync(User.GetEmployeeId(), date, cancellationToken);
+
+    /// <summary>Daily totals for a week or month view; at most 42 days.</summary>
+    [HttpGet("history")]
+    public Task<IReadOnlyList<CalorieDay>> History([FromQuery] DateOnly from, [FromQuery] DateOnly to, CancellationToken cancellationToken) =>
+        calories.HistoryAsync(User.GetEmployeeId(), from, to, cancellationToken);
+
     [HttpPost("entries")]
     [Idempotent]
     public Task<CalorieEntryDto> Add(AddCaloriesRequest request, CancellationToken cancellationToken) =>

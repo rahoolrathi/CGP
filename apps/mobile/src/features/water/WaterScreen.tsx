@@ -14,13 +14,43 @@ import { PrimaryButton } from '../auth/ui/PrimaryButton';
 import { suggestedWaterMl } from '../profile/data';
 import { profileActions, useProfileState } from '../profile/data/profileStore';
 import { Section, Stepper, Toggle, Row } from '../profile/ui/controls';
-import { AMOUNT_RANGE, GOAL_RANGE, QUICK_AMOUNTS, totalMl, type WaterEntry } from './data';
+import {
+  AMOUNT_RANGE,
+  GOAL_RANGE,
+  QUICK_AMOUNTS,
+  totalMl,
+  waterRepository,
+  type WaterEntry,
+} from './data';
 import { waterActions, useWaterState } from './data/waterStore';
 import { Bottle } from './ui/Bottle';
 import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
+import { formatDay } from '../../shared/dates';
+import { DayBar } from '../../shared/tracker/DayBar';
+import {
+  HistoryCard,
+  type TrackedDay,
+  type TrackerPalette,
+} from '../../shared/tracker/HistoryCard';
+import { useCachedLoad, useDayBrowser } from '../../shared/tracker/useDayBrowser';
 
 const iconFor = (ml: number): IconName => (ml <= 150 ? 'cup' : ml <= 300 ? 'glass' : 'bottle');
+
+const loadDay = (date: string) => waterRepository.day(date);
+const loadHistory = async (from: string, to: string): Promise<TrackedDay[]> =>
+  (await waterRepository.history(from, to)).map((d) => ({
+    date: d.date,
+    value: d.ml,
+    goal: d.goalMl,
+  }));
+const TINT: TrackerPalette = {
+  strong: palette.water500,
+  mid: palette.water400,
+  soft: '#C9DFF3',
+  line: palette.water300,
+  ink: palette.water700,
+};
 
 export function WaterScreen() {
   const { t, i18n } = useTranslation();
@@ -33,6 +63,8 @@ export function WaterScreen() {
   const [sheet, setSheet] = useState<'amount' | 'goal' | null>(null);
   const [sheetValue, setSheetValue] = useState(0);
   const [notice, setNotice] = useState<UndoNotice | null>(null);
+  const browser = useDayBrowser(data?.date);
+  const past = useCachedLoad(browser.isToday ? null : browser.date, loadDay);
 
   useEffect(() => {
     void waterActions.load();
@@ -44,6 +76,7 @@ export function WaterScreen() {
   const header = (
     <ScreenHeader
       title={t('water.title')}
+      onBack={browser.handleBack}
       end={
         <PressableScale
           onPress={() => {
@@ -82,11 +115,13 @@ export function WaterScreen() {
     );
   }
 
-  const goal = data.settings.goalMl;
-  const drank = totalMl(data.entries);
+  const isToday = browser.isToday;
+  const date = browser.date ?? data.date;
+  const todayMl = totalMl(data.entries);
+  const goal = isToday ? data.settings.goalMl : (past.data?.goalMl ?? data.settings.goalMl);
+  const drank = isToday ? todayMl : (past.data?.ml ?? 0);
   const left = Math.max(goal - drank, 0);
   const reached = drank >= goal;
-  const weekHit = data.week.filter((d) => d.ml >= d.goalMl).length;
   const suggested = suggestedWaterMl(profile?.details.weightKg ?? null);
 
   const add = async (ml: number) => {
@@ -110,8 +145,10 @@ export function WaterScreen() {
     showNotice(ok ? t('water.removed', { ml: format(entry.ml) }) : t('auth.errors.network'));
   };
 
-  const entries = [...data.entries].reverse();
-  const maxWeek = Math.max(goal * 1.2, ...data.week.map((d) => d.ml));
+  const entries = [...(isToday ? data.entries : (past.data?.entries ?? []))].reverse();
+  const dayTitle = isToday
+    ? t('water.today')
+    : formatDay(date, i18n.language, { weekday: 'long', day: 'numeric', month: 'long' });
   const isGoalSheet = sheet === 'goal';
   const range = isGoalSheet ? GOAL_RANGE : AMOUNT_RANGE;
 
@@ -122,6 +159,16 @@ export function WaterScreen() {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
         showsVerticalScrollIndicator={false}
       >
+        <DayBar
+          date={date}
+          today={data.date}
+          canGoBack={browser.canGoBack}
+          canGoForward={browser.canGoForward}
+          onStep={browser.step}
+          onToday={browser.backToToday}
+          accent={scheme === 'dark' ? palette.water300 : palette.water700}
+          accentSoft={scheme === 'dark' ? colors.surfaceMuted : palette.water100}
+        />
         <View style={[styles.hero, { backgroundColor: colors.surface, boxShadow: shadow }]}>
           <Bottle
             fill={drank / goal}
@@ -168,7 +215,7 @@ export function WaterScreen() {
                     { color: scheme === 'dark' ? palette.water300 : palette.water700 },
                   ]}
                 >
-                  {t('water.toGo')}
+                  {isToday ? t('water.toGo') : t('tracker.shortBy')}
                 </Text>
                 <Text
                   style={[
@@ -178,17 +225,19 @@ export function WaterScreen() {
                 >
                   {`${format(left)} ${t('water.ml')}`}
                 </Text>
-                <Text
-                  style={[
-                    styles.toGoSub,
-                    { color: scheme === 'dark' ? colors.textSecondary : palette.water500 },
-                  ]}
-                >
-                  {t('water.glasses', { count: Math.ceil(left / 250) })}
-                </Text>
+                {isToday ? (
+                  <Text
+                    style={[
+                      styles.toGoSub,
+                      { color: scheme === 'dark' ? colors.textSecondary : palette.water500 },
+                    ]}
+                  >
+                    {t('water.glasses', { count: Math.ceil(left / 250) })}
+                  </Text>
+                ) : null}
               </View>
             )}
-            {data.streak > 0 ? (
+            {isToday && data.streak > 0 ? (
               <View style={styles.streak}>
                 <Icon name="flame" color="#B4500A" size={16} />
                 <Text style={[styles.streakText, { color: colors.textSecondary }]}>
@@ -205,41 +254,55 @@ export function WaterScreen() {
           />
         </View>
 
-        <View style={styles.quick}>
-          {QUICK_AMOUNTS.map((ml) => (
+        {isToday ? (
+          <View style={styles.quick}>
+            {QUICK_AMOUNTS.map((ml) => (
+              <QuickButton
+                key={ml}
+                icon={iconFor(ml)}
+                label={`${ml} ${t('water.ml')}`}
+                a11y={t('water.addAmount', { ml })}
+                onPress={() => void add(ml)}
+              />
+            ))}
             <QuickButton
-              key={ml}
-              icon={iconFor(ml)}
-              label={`${ml} ${t('water.ml')}`}
-              a11y={t('water.addAmount', { ml })}
-              onPress={() => void add(ml)}
+              icon="plus"
+              label={t('water.other')}
+              a11y={t('water.addOther')}
+              dashed
+              onPress={() => {
+                setSheetValue(330);
+                setSheet('amount');
+              }}
             />
-          ))}
-          <QuickButton
-            icon="plus"
-            label={t('water.other')}
-            a11y={t('water.addOther')}
-            dashed
-            onPress={() => {
-              setSheetValue(330);
-              setSheet('amount');
-            }}
-          />
-        </View>
+          </View>
+        ) : null}
 
         <Section
-          title={t('water.today')}
+          title={dayTitle}
           aside={
             <Text style={[styles.count, { color: colors.textSecondary }]}>
               {format(entries.length)}
             </Text>
           }
         >
-          {entries.length === 0 ? (
+          {!isToday && past.status === 'error' ? (
+            <ErrorState compact message={t('tracker.loadError')} onRetry={past.retry} />
+          ) : !isToday && past.status === 'loading' ? (
+            <Skeleton>
+              {[0, 1].map((i) => (
+                <View key={i} style={styles.skEntry}>
+                  <Bone w={36} h={36} r={12} />
+                  <Bone w="30%" h={13} style={styles.skLines} />
+                  <Bone w={48} h={11} />
+                </View>
+              ))}
+            </Skeleton>
+          ) : entries.length === 0 ? (
             <View style={styles.empty}>
               <Icon name="droplet" color={colors.textSecondary} size={18} />
               <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
-                {t('water.empty')}
+                {isToday ? t('water.empty') : t('tracker.nothingLogged')}
               </Text>
             </View>
           ) : (
@@ -271,78 +334,34 @@ export function WaterScreen() {
                     minute: '2-digit',
                   })}
                 </Text>
-                <PressableScale
-                  onPress={() => void remove(entry)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('water.remove', { ml: entry.ml })}
-                  style={styles.entryRemove}
-                >
-                  <Icon name="close" color={colors.textSecondary} size={16} strokeWidth={2.4} />
-                </PressableScale>
+                {isToday ? (
+                  <PressableScale
+                    onPress={() => void remove(entry)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('water.remove', { ml: entry.ml })}
+                    style={styles.entryRemove}
+                  >
+                    <Icon name="close" color={colors.textSecondary} size={16} strokeWidth={2.4} />
+                  </PressableScale>
+                ) : (
+                  <View style={styles.entryEnd} />
+                )}
               </View>
             ))
           )}
         </Section>
 
-        <Section
-          title={t('water.week')}
-          aside={<Text style={[styles.count, { color: colors.success }]}>{`${weekHit}/7`}</Text>}
-        >
-          <View
-            style={styles.chart}
-            accessible
-            accessibilityLabel={t('water.weekA11y', { count: weekHit })}
-          >
-            <View
-              style={[
-                styles.goalLine,
-                { bottom: (goal / maxWeek) * 84, borderColor: palette.water300 },
-              ]}
-            />
-            {data.week.map((d) => {
-              const today = d.date === data.date;
-              return (
-                <View key={d.date} style={styles.barCol}>
-                  <View
-                    style={[
-                      styles.weekBar,
-                      {
-                        height: Math.max((d.ml / maxWeek) * 84, 6),
-                        backgroundColor: today
-                          ? palette.water500
-                          : d.ml >= d.goalMl
-                            ? palette.water400
-                            : scheme === 'dark'
-                              ? colors.surfaceMuted
-                              : '#C9DFF3',
-                      },
-                    ]}
-                  />
-                </View>
-              );
-            })}
-          </View>
-          <View style={styles.days}>
-            {data.week.map((d) => (
-              <Text
-                key={d.date}
-                style={[
-                  styles.day,
-                  {
-                    color: d.date === data.date ? colors.textPrimary : colors.textSecondary,
-                    fontWeight:
-                      d.date === data.date ? typography.weight.heavy : typography.weight.semibold,
-                  },
-                ]}
-              >
-                {new Date(`${d.date}T00:00:00Z`).toLocaleDateString(i18n.language, {
-                  weekday: 'narrow',
-                  timeZone: 'UTC',
-                })}
-              </Text>
-            ))}
-          </View>
-        </Section>
+        <HistoryCard
+          today={data.date}
+          selected={date}
+          todayValue={todayMl}
+          goal={data.settings.goalMl}
+          load={loadHistory}
+          onPick={browser.goTo}
+          format={format}
+          unit={t('water.ml')}
+          tint={TINT}
+        />
 
         <Section>
           <Row
@@ -596,12 +615,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   entryRemove: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  chart: { height: 84, flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
-  goalLine: { position: 'absolute', left: 0, right: 0, borderTopWidth: 1.5, borderStyle: 'dashed' },
-  barCol: { flex: 1, alignItems: 'center' },
-  weekBar: { width: '100%', maxWidth: 26, borderRadius: 8 },
-  days: { flexDirection: 'row', gap: 10 },
-  day: { flex: 1, textAlign: 'center', fontSize: 12 },
+  entryEnd: { width: 4 },
   sheet: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, gap: spacing.lg },
   suggest: {
     alignSelf: 'center',

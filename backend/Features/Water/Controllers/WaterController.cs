@@ -13,6 +13,16 @@ public sealed class WaterController(WaterService water) : ControllerBase
     [HttpGet]
     public Task<WaterOverview> Overview(CancellationToken cancellationToken) => water.OverviewAsync(User.GetEmployeeId(), cancellationToken);
 
+    /// <summary>A past day's log (Asia/Qatar day, yyyy-MM-dd).</summary>
+    [HttpGet("days/{date}")]
+    public Task<WaterDayDetail> Day(DateOnly date, CancellationToken cancellationToken) =>
+        water.DayAsync(User.GetEmployeeId(), date, cancellationToken);
+
+    /// <summary>Daily totals for a week or month view; at most 42 days.</summary>
+    [HttpGet("history")]
+    public Task<IReadOnlyList<WaterDay>> History([FromQuery] DateOnly from, [FromQuery] DateOnly to, CancellationToken cancellationToken) =>
+        water.HistoryAsync(User.GetEmployeeId(), from, to, cancellationToken);
+
     [HttpPost("entries")]
     [Idempotent]
     public Task<WaterEntryDto> Add(AddWaterRequest request, CancellationToken cancellationToken) =>

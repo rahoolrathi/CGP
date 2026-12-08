@@ -1736,6 +1736,23 @@
     "a11y": "{{kcal}} of {{goal}} calories, {{percent}} percent",
     "loadError": "Couldn't load your calories."
   },
+  "tracker": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "backToToday": "Back to today",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "history": "History",
+    "week": "Week",
+    "month": "Month",
+    "previousPeriod": "Previous",
+    "nextPeriod": "Next",
+    "goalDays": "Goal days",
+    "average": "Daily average",
+    "shortBy": "Short by",
+    "nothingLogged": "Nothing logged this day",
+    "loadError": "Couldn't load this day"
+  },
   "notifications": {
     "title": "Notifications",
     "markAll": "Mark all as read",

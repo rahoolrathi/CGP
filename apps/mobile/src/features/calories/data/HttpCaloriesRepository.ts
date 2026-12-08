@@ -1,12 +1,7 @@
 import { z } from 'zod';
 import { apiRequest } from '../../../shared/api';
 import type { CaloriesRepository } from './CaloriesRepository';
-import {
-  CaloriesError,
-  GOAL_RANGE,
-  type CalorieKind,
-  type CalorieSettings,
-} from './model';
+import { CaloriesError, GOAL_RANGE, type CalorieKind, type CalorieSettings } from './model';
 
 /*
  * API contract (under /api/v1, JSON, RFC 7807 errors with a `code`):
@@ -14,6 +9,8 @@ import {
  *   POST   /calories/entries       { kcal, kind } (Idempotency-Key) -> CalorieEntry
  *   DELETE /calories/entries/{id}  -> 204 (today's entries only)
  *   PATCH  /calories/settings      Partial<CalorieSettings> -> CalorieSettings
+ *   GET    /calories/days/{date}   -> CalorieDayDetail (last year only)
+ *   GET    /calories/history?from&to -> CalorieDay[] (at most 42 days)
  */
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -28,18 +25,16 @@ const settings = z.object({
   goalKcal: z.number().int().min(1_000).max(GOAL_RANGE.max),
   reminders: z.boolean(),
 });
+const calorieDay = z.object({
+  date: day,
+  kcal: z.number().int().nonnegative(),
+  goalKcal: z.number().int().positive(),
+});
+const dayDetail = calorieDay.extend({ entries: z.array(entry).max(100) });
 const overview = z.object({
   date: day,
   entries: z.array(entry).max(100),
-  week: z
-    .array(
-      z.object({
-        date: day,
-        kcal: z.number().int().nonnegative(),
-        goalKcal: z.number().int().positive(),
-      }),
-    )
-    .max(7),
+  week: z.array(calorieDay).max(7),
   settings,
   streak: z.number().int().nonnegative(),
 });
@@ -68,6 +63,15 @@ export class HttpCaloriesRepository implements CaloriesRepository {
     await call(() =>
       apiRequest('DELETE', `/calories/entries/${encodeURIComponent(entryId)}`, empty),
     );
+  }
+
+  day(date: string) {
+    return call(() => apiRequest('GET', `/calories/days/${day.parse(date)}`, dayDetail));
+  }
+
+  history(from: string, to: string) {
+    const query = `from=${day.parse(from)}&to=${day.parse(to)}`;
+    return call(() => apiRequest('GET', `/calories/history?${query}`, z.array(calorieDay).max(42)));
   }
 
   saveSettings(patch: Partial<CalorieSettings>) {

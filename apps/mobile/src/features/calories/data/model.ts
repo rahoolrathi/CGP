@@ -17,6 +17,14 @@ export interface CalorieDay {
   goalKcal: number;
 }
 
+/** One day's log, for browsing past days. */
+export interface CalorieDayDetail {
+  date: string;
+  kcal: number;
+  goalKcal: number;
+  entries: CalorieEntry[];
+}
+
 export interface CalorieSettings {
   goalKcal: number;
   reminders: boolean;

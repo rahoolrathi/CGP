@@ -10,6 +10,8 @@ namespace CgbSteps.Api.Features.Calories.Services;
 /// <summary>Calories eaten today (Asia/Qatar). The week and streak use the current goal.</summary>
 public sealed class CalorieService(AppDbContext db, TimeProvider clock)
 {
+    private const int HistoryDays = 366;
+    private const int MaxHistorySpan = 42;
     private const int MaxEntriesPerDay = 100;
     private const int StreakLookbackDays = 365;
 
@@ -97,6 +99,52 @@ public sealed class CalorieService(AppDbContext db, TimeProvider clock)
     private async Task<CalorieSettings> SettingsAsync(Guid me, CancellationToken cancellationToken) =>
         await db.Set<CalorieSettings>().AsNoTracking().FirstOrDefaultAsync(s => s.EmployeeId == me, cancellationToken)
         ?? new CalorieSettings { EmployeeId = me };
+
+    /// <summary>One day's log and total. Only the last year can be browsed.</summary>
+    public async Task<CalorieDayDetail> DayAsync(Guid me, DateOnly date, CancellationToken cancellationToken)
+    {
+        var today = Today();
+        if (date > today || date < today.AddDays(-HistoryDays))
+        {
+            throw AppException.NotFound(AppConstants.ErrorCodes.NotFoundCamel);
+        }
+
+        var entries = await db.Set<CalorieEntry>().AsNoTracking()
+            .Where(e => e.EmployeeId == me && e.Date == date)
+            .OrderBy(e => e.At)
+            .Select(e => new CalorieEntryDto(e.Id.ToString(), e.Kcal, e.Kind, e.At))
+            .ToListAsync(cancellationToken);
+        var settings = await SettingsAsync(me, cancellationToken);
+        return new CalorieDayDetail(date, entries.Sum(e => e.Kcal), settings.GoalKcal, entries);
+    }
+
+    /// <summary>Daily totals from <paramref name="from"/> to <paramref name="to"/>, zero-filled, at most 42 days (a month grid).</summary>
+    public async Task<IReadOnlyList<CalorieDay>> HistoryAsync(Guid me, DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    {
+        if (from > to || to.DayNumber - from.DayNumber >= MaxHistorySpan)
+        {
+            throw AppException.BadRequest(AppConstants.ErrorCodes.BadRequest);
+        }
+
+        var today = Today();
+        var first = from < today.AddDays(-HistoryDays) ? today.AddDays(-HistoryDays) : from;
+        var last = to > today ? today : to;
+        if (first > last)
+        {
+            return [];
+        }
+
+        var totals = await db.Set<CalorieEntry>().AsNoTracking()
+            .Where(e => e.EmployeeId == me && e.Date >= first && e.Date <= last)
+            .GroupBy(e => e.Date)
+            .Select(g => new { Date = g.Key, Total = g.Sum(e => e.Kcal) })
+            .ToDictionaryAsync(x => x.Date, x => x.Total, cancellationToken);
+        var goal = (await SettingsAsync(me, cancellationToken)).GoalKcal;
+        return Enumerable.Range(0, last.DayNumber - first.DayNumber + 1)
+            .Select(i => first.AddDays(i))
+            .Select(d => new CalorieDay(d, totals.GetValueOrDefault(d), goal))
+            .ToList();
+    }
 
     private DateOnly Today() => QatarTimeHelper.ToQatarDate(clock.GetUtcNow());
 }

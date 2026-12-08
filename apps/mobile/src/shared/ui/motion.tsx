@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, type StyleProp, type ViewStyle } from 'react-native';
-import { useReduceMotion } from '../../../shared/useReduceMotion';
+import { useReduceMotion } from '../useReduceMotion';
 
 /** Fades and lifts its content in once, on mount. Static with reduce motion. */
 export function FadeUp({

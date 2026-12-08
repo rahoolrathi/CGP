@@ -56,7 +56,10 @@ export const caloriesActions = {
     const temp: CalorieEntry = { id: localKey, kcal, kind, at: new Date().toISOString(), localKey };
     set({ data: withEntries(data, [...data.entries, temp]) });
     try {
-      const saved = { ...(await caloriesRepository.add(kcal, kind, newIdempotencyKey())), localKey };
+      const saved = {
+        ...(await caloriesRepository.add(kcal, kind, newIdempotencyKey())),
+        localKey,
+      };
       update((now) =>
         withEntries(
           now,
@@ -107,7 +110,9 @@ export const caloriesActions = {
       update((now) => ({
         ...now,
         settings,
-        week: now.week.map((d) => (d.date === now.date ? { ...d, goalKcal: settings.goalKcal } : d)),
+        week: now.week.map((d) =>
+          d.date === now.date ? { ...d, goalKcal: settings.goalKcal } : d,
+        ),
       }));
     apply({ ...before, ...patch });
     try {

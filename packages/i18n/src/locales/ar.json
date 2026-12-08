@@ -1840,6 +1840,23 @@
     "a11y": "{{kcal}} من {{goal}} سعرة، {{percent}} بالمئة",
     "loadError": "تعذّر تحميل سجل السعرات."
   },
+  "tracker": {
+    "today": "اليوم",
+    "yesterday": "أمس",
+    "backToToday": "العودة إلى اليوم",
+    "previousDay": "اليوم السابق",
+    "nextDay": "اليوم التالي",
+    "history": "السجل",
+    "week": "أسبوع",
+    "month": "شهر",
+    "previousPeriod": "السابق",
+    "nextPeriod": "التالي",
+    "goalDays": "أيام تحقيق الهدف",
+    "average": "المعدل اليومي",
+    "shortBy": "المتبقي",
+    "nothingLogged": "لم يُسجَّل شيء في هذا اليوم",
+    "loadError": "تعذّر تحميل هذا اليوم"
+  },
   "notifications": {
     "title": "الإشعارات",
     "markAll": "تعليم الكل كمقروء",

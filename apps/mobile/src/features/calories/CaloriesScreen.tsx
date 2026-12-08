@@ -21,13 +21,22 @@ import {
   GOAL_RANGE,
   QUICK_ADDS,
   QUICK_CHIPS,
+  caloriesRepository,
   totalKcal,
   type CalorieEntry,
   type CalorieKind,
 } from './data';
+import { formatDay } from '../../shared/dates';
+import { DayBar } from '../../shared/tracker/DayBar';
+import {
+  HistoryCard,
+  type TrackedDay,
+  type TrackerPalette,
+} from '../../shared/tracker/HistoryCard';
+import { useCachedLoad, useDayBrowser } from '../../shared/tracker/useDayBrowser';
 import { caloriesActions, useCaloriesState } from './data/caloriesStore';
 import { CalorieRing } from './ui/CalorieRing';
-import { FadeUp, GrowBar } from './ui/motion';
+import { FadeUp } from '../../shared/ui/motion';
 import { useCountUp } from './ui/useCountUp';
 
 const ICONS: Record<CalorieKind, IconName> = {
@@ -37,7 +46,21 @@ const ICONS: Record<CalorieKind, IconName> = {
   other: 'flame',
 };
 const GOAL_CHIPS = [1_800, 2_000, 2_200, 2_500] as const;
-const CHART = 84;
+
+const loadDay = (date: string) => caloriesRepository.day(date);
+const loadHistory = async (from: string, to: string): Promise<TrackedDay[]> =>
+  (await caloriesRepository.history(from, to)).map((d) => ({
+    date: d.date,
+    value: d.kcal,
+    goal: d.goalKcal,
+  }));
+const TINT: TrackerPalette = {
+  strong: palette.ember500,
+  mid: palette.ember400,
+  soft: palette.ember200,
+  line: palette.ember300,
+  ink: palette.ember700,
+};
 
 export function CaloriesScreen() {
   const { t, i18n } = useTranslation();
@@ -52,6 +75,9 @@ export function CaloriesScreen() {
   );
   const [sheetValue, setSheetValue] = useState(250);
   const [notice, setNotice] = useState<UndoNotice | null>(null);
+  const browser = useDayBrowser(data?.date);
+  const past = useCachedLoad(browser.isToday ? null : browser.date, loadDay);
+  const isToday = browser.isToday;
 
   useEffect(() => {
     // Always refresh: the day may have rolled over since the Home tile loaded it.
@@ -62,7 +88,8 @@ export function CaloriesScreen() {
   const ink = dark ? palette.ember300 : palette.ember700;
   const soft = dark ? colors.surfaceMuted : palette.ember100;
   const format = (n: number) => n.toLocaleString(i18n.language);
-  const eaten = data ? totalKcal(data.entries) : 0;
+  const todayKcal = data ? totalKcal(data.entries) : 0;
+  const eaten = isToday ? todayKcal : (past.data?.kcal ?? 0);
   const shown = useCountUp(eaten);
 
   const showNotice = useCallback((text: string, undo?: () => void) => {
@@ -72,6 +99,7 @@ export function CaloriesScreen() {
   const header = (
     <ScreenHeader
       title={t('calories.title')}
+      onBack={browser.handleBack}
       end={
         <PressableScale
           onPress={() => {
@@ -107,10 +135,10 @@ export function CaloriesScreen() {
     );
   }
 
-  const goal = data.settings.goalKcal;
+  const date = browser.date ?? data.date;
+  const goal = isToday ? data.settings.goalKcal : (past.data?.goalKcal ?? data.settings.goalKcal);
   const left = Math.max(goal - eaten, 0);
   const reached = eaten >= goal;
-  const weekHit = data.week.filter((d) => d.kcal >= d.goalKcal).length;
   const shadow = dark ? undefined : '0 6px 20px rgba(180, 80, 10, 0.08)';
   const a11y = t('calories.a11y', {
     kcal: format(eaten),
@@ -127,21 +155,24 @@ export function CaloriesScreen() {
     }
     const hit = before < goal && before + kcal >= goal;
     if (hit) setBurst((n) => n + 1);
-    showNotice(hit ? t('calories.goalReached') : t('calories.added', { kcal: format(kcal) }), () => {
-      void caloriesActions.remove(saved.id);
-      setNotice(null);
-    });
+    showNotice(
+      hit ? t('calories.goalReached') : t('calories.added', { kcal: format(kcal) }),
+      () => {
+        void caloriesActions.remove(saved.id);
+        setNotice(null);
+      },
+    );
   };
 
   const remove = async (entry: CalorieEntry) => {
     const ok = await caloriesActions.remove(entry.id);
-    showNotice(
-      ok ? t('calories.removed', { kcal: format(entry.kcal) }) : t('auth.errors.network'),
-    );
+    showNotice(ok ? t('calories.removed', { kcal: format(entry.kcal) }) : t('auth.errors.network'));
   };
 
-  const entries = [...data.entries].reverse();
-  const maxWeek = Math.max(goal * 1.2, ...data.week.map((d) => d.kcal));
+  const entries = [...(isToday ? data.entries : (past.data?.entries ?? []))].reverse();
+  const dayTitle = isToday
+    ? t('calories.today')
+    : formatDay(date, i18n.language, { weekday: 'long', day: 'numeric', month: 'long' });
   const isGoalSheet = sheet === 'goal';
   const range = isGoalSheet ? GOAL_RANGE : AMOUNT_RANGE;
   const chips = isGoalSheet ? GOAL_CHIPS : QUICK_CHIPS;
@@ -153,6 +184,16 @@ export function CaloriesScreen() {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
         showsVerticalScrollIndicator={false}
       >
+        <DayBar
+          date={date}
+          today={data.date}
+          canGoBack={browser.canGoBack}
+          canGoForward={browser.canGoForward}
+          onStep={browser.step}
+          onToday={browser.backToToday}
+          accent={ink}
+          accentSoft={soft}
+        />
         <FadeUp style={[styles.hero, { backgroundColor: colors.surface, boxShadow: shadow }]}>
           <CalorieRing progress={shown / goal} reached={reached} label={a11y}>
             <Text style={[styles.percent, { color: colors.textPrimary }]}>
@@ -194,7 +235,9 @@ export function CaloriesScreen() {
               </Pop>
             ) : (
               <View style={[styles.chip, { backgroundColor: soft }]}>
-                <Text style={[styles.toGoLabel, { color: ink }]}>{t('calories.toGo')}</Text>
+                <Text style={[styles.toGoLabel, { color: ink }]}>
+                  {isToday ? t('calories.toGo') : t('tracker.shortBy')}
+                </Text>
                 <Text
                   style={[styles.toGoValue, { color: ink }]}
                   numberOfLines={1}
@@ -204,7 +247,7 @@ export function CaloriesScreen() {
                 </Text>
               </View>
             )}
-            {data.streak > 0 ? (
+            {isToday && data.streak > 0 ? (
               <View style={styles.streak}>
                 <Icon name="flame" color={palette.ember600} size={16} />
                 <Text style={[styles.streakText, { color: colors.textSecondary }]}>
@@ -221,42 +264,56 @@ export function CaloriesScreen() {
           />
         </FadeUp>
 
-        <FadeUp delay={80} style={styles.quick}>
-          {QUICK_ADDS.map((q) => (
+        {isToday ? (
+          <FadeUp delay={80} style={styles.quick}>
+            {QUICK_ADDS.map((q) => (
+              <QuickButton
+                key={q.kind}
+                icon={ICONS[q.kind]}
+                label={format(q.kcal)}
+                a11y={t('calories.addAmount', { kcal: q.kcal })}
+                onPress={() => void add(q.kcal, q.kind)}
+              />
+            ))}
             <QuickButton
-              key={q.kind}
-              icon={ICONS[q.kind]}
-              label={format(q.kcal)}
-              a11y={t('calories.addAmount', { kcal: q.kcal })}
-              onPress={() => void add(q.kcal, q.kind)}
+              icon="plus"
+              label={t('calories.other')}
+              a11y={t('calories.addOther')}
+              dashed
+              onPress={() => {
+                setSheetValue(250);
+                setSheet('amount');
+              }}
             />
-          ))}
-          <QuickButton
-            icon="plus"
-            label={t('calories.other')}
-            a11y={t('calories.addOther')}
-            dashed
-            onPress={() => {
-              setSheetValue(250);
-              setSheet('amount');
-            }}
-          />
-        </FadeUp>
+          </FadeUp>
+        ) : null}
 
         <FadeUp delay={140}>
           <Section
-            title={t('calories.today')}
+            title={dayTitle}
             aside={
               <Text style={[styles.count, { color: colors.textSecondary }]}>
                 {format(entries.length)}
               </Text>
             }
           >
-            {entries.length === 0 ? (
+            {!isToday && past.status === 'error' ? (
+              <ErrorState compact message={t('tracker.loadError')} onRetry={past.retry} />
+            ) : !isToday && past.status === 'loading' ? (
+              <Skeleton>
+                {[0, 1].map((i) => (
+                  <View key={i} style={styles.skEntry}>
+                    <Bone w={36} h={36} r={12} />
+                    <Bone w="30%" h={13} style={styles.skLines} />
+                    <Bone w={48} h={11} />
+                  </View>
+                ))}
+              </Skeleton>
+            ) : entries.length === 0 ? (
               <View style={styles.empty}>
                 <Icon name="flame" color={colors.textSecondary} size={18} />
                 <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
-                  {t('calories.empty')}
+                  {isToday ? t('calories.empty') : t('tracker.nothingLogged')}
                 </Text>
               </View>
             ) : (
@@ -271,7 +328,7 @@ export function CaloriesScreen() {
                   })}
                   label={`${format(entry.kcal)} ${t('calories.kcal')}`}
                   removeLabel={t('calories.remove', { kcal: entry.kcal })}
-                  onRemove={() => void remove(entry)}
+                  onRemove={isToday ? () => void remove(entry) : undefined}
                 />
               ))
             )}
@@ -279,70 +336,17 @@ export function CaloriesScreen() {
         </FadeUp>
 
         <FadeUp delay={200}>
-          <Section
-            title={t('calories.week')}
-            aside={<Text style={[styles.count, { color: colors.success }]}>{`${weekHit}/7`}</Text>}
-          >
-            <View
-              style={styles.chart}
-              accessible
-              accessibilityLabel={t('calories.weekA11y', { count: weekHit })}
-            >
-              <View
-                style={[
-                  styles.goalLine,
-                  { bottom: (goal / maxWeek) * CHART, borderColor: palette.ember300 },
-                ]}
-              />
-              {data.week.map((d, i) => {
-                const today = d.date === data.date;
-                return (
-                  <View key={d.date} style={styles.barCol}>
-                    <GrowBar
-                      index={i}
-                      style={[
-                        styles.weekBar,
-                        {
-                          height: Math.max((d.kcal / maxWeek) * CHART, 6),
-                          backgroundColor: today
-                            ? reached
-                              ? palette.gold500
-                              : palette.ember500
-                            : d.kcal >= d.goalKcal
-                              ? palette.ember400
-                              : dark
-                                ? colors.surfaceMuted
-                                : palette.ember200,
-                        },
-                      ]}
-                    />
-                  </View>
-                );
-              })}
-            </View>
-            <View style={styles.days}>
-              {data.week.map((d) => {
-                const today = d.date === data.date;
-                return (
-                  <Text
-                    key={d.date}
-                    style={[
-                      styles.day,
-                      {
-                        color: today ? colors.textPrimary : colors.textSecondary,
-                        fontWeight: today ? typography.weight.heavy : typography.weight.semibold,
-                      },
-                    ]}
-                  >
-                    {new Date(`${d.date}T00:00:00Z`).toLocaleDateString(i18n.language, {
-                      weekday: 'narrow',
-                      timeZone: 'UTC',
-                    })}
-                  </Text>
-                );
-              })}
-            </View>
-          </Section>
+          <HistoryCard
+            today={data.date}
+            selected={date}
+            todayValue={todayKcal}
+            goal={data.settings.goalKcal}
+            load={loadHistory}
+            onPick={browser.goTo}
+            format={format}
+            unit={t('calories.kcal')}
+            tint={TINT}
+          />
         </FadeUp>
 
         <FadeUp delay={260}>
@@ -350,7 +354,9 @@ export function CaloriesScreen() {
             <Row
               icon="bell"
               label={t('calories.reminders')}
-              value={data.settings.reminders ? t('calories.remindersOn') : t('calories.remindersOff')}
+              value={
+                data.settings.reminders ? t('calories.remindersOn') : t('calories.remindersOff')
+              }
               end={
                 <Toggle
                   value={data.settings.reminders}
@@ -462,7 +468,8 @@ function EntryRow({
   time: string;
   label: string;
   removeLabel: string;
-  onRemove: () => void;
+  /** Left out on past days, which are read-only. */
+  onRemove?: () => void;
 }) {
   const { colors, scheme } = useTheme();
   const reduceMotion = useReduceMotion();
@@ -489,7 +496,9 @@ function EntryRow({
         divider && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
         {
           opacity: enter,
-          transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [-10, 0] }) }],
+          transform: [
+            { translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [-10, 0] }) },
+          ],
         },
       ]}
     >
@@ -503,14 +512,18 @@ function EntryRow({
       </View>
       <Text style={[styles.entryKcal, { color: colors.textPrimary }]}>{label}</Text>
       <Text style={[styles.entryTime, { color: colors.textSecondary }]}>{time}</Text>
-      <PressableScale
-        onPress={onRemove}
-        accessibilityRole="button"
-        accessibilityLabel={removeLabel}
-        style={styles.entryRemove}
-      >
-        <Icon name="close" color={colors.textSecondary} size={16} strokeWidth={2.4} />
-      </PressableScale>
+      {onRemove ? (
+        <PressableScale
+          onPress={onRemove}
+          accessibilityRole="button"
+          accessibilityLabel={removeLabel}
+          style={styles.entryRemove}
+        >
+          <Icon name="close" color={colors.textSecondary} size={16} strokeWidth={2.4} />
+        </PressableScale>
+      ) : (
+        <View style={styles.entryEnd} />
+      )}
     </Animated.View>
   );
 }
@@ -683,12 +696,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   entryRemove: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  chart: { height: CHART, flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
-  goalLine: { position: 'absolute', left: 0, right: 0, borderTopWidth: 1.5, borderStyle: 'dashed' },
-  barCol: { flex: 1, alignItems: 'center' },
-  weekBar: { width: '100%', maxWidth: 26, borderRadius: 8 },
-  days: { flexDirection: 'row', gap: 10 },
-  day: { flex: 1, textAlign: 'center', fontSize: 12 },
+  entryEnd: { width: 4 },
   sheet: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, gap: spacing.lg },
   chips: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm },
   pick: {

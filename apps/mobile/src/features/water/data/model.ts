@@ -12,6 +12,14 @@ export interface WaterDay {
   goalMl: number;
 }
 
+/** One day's log, for browsing past days. */
+export interface WaterDayDetail {
+  date: string;
+  ml: number;
+  goalMl: number;
+  entries: WaterEntry[];
+}
+
 export interface WaterSettings {
   goalMl: number;
   /** Gentle reminders every two hours between 9:00 and 21:00 Qatar time. */

@@ -8,6 +8,9 @@ public sealed record WaterDay(DateOnly Date, int Ml, int GoalMl);
 
 public sealed record WaterSettingsDto(int GoalMl, bool Reminders);
 
+/// <summary>One past (or today's) day with its log, for browsing history.</summary>
+public sealed record WaterDayDetail(DateOnly Date, int Ml, int GoalMl, IReadOnlyList<WaterEntryDto> Entries);
+
 public sealed record WaterOverview(DateOnly Date, IReadOnlyList<WaterEntryDto> Entries, IReadOnlyList<WaterDay> Week, WaterSettingsDto Settings, int Streak);
 
 public sealed record AddWaterRequest([Range(50, 1_500)] int Ml);

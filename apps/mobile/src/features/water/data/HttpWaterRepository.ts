@@ -9,6 +9,8 @@ import { AMOUNT_RANGE, GOAL_RANGE, WaterError, type WaterSettings } from './mode
  *   POST   /water/entries        { ml } (Idempotency-Key) -> WaterEntry
  *   DELETE /water/entries/{id}   -> 204 (today's entries only)
  *   PATCH  /water/settings       Partial<WaterSettings> -> WaterSettings
+ *   GET    /water/days/{date}    -> WaterDayDetail (last year only)
+ *   GET    /water/history?from&to -> WaterDay[] (at most 42 days)
  */
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -21,18 +23,16 @@ const settings = z.object({
   goalMl: z.number().int().min(GOAL_RANGE.min).max(GOAL_RANGE.max),
   reminders: z.boolean(),
 });
+const waterDay = z.object({
+  date: day,
+  ml: z.number().int().nonnegative(),
+  goalMl: z.number().int().positive(),
+});
+const dayDetail = waterDay.extend({ entries: z.array(entry).max(200) });
 const overview = z.object({
   date: day,
   entries: z.array(entry).max(200),
-  week: z
-    .array(
-      z.object({
-        date: day,
-        ml: z.number().int().nonnegative(),
-        goalMl: z.number().int().positive(),
-      }),
-    )
-    .max(7),
+  week: z.array(waterDay).max(7),
   settings,
   streak: z.number().int().nonnegative(),
 });
@@ -57,6 +57,15 @@ export class HttpWaterRepository implements WaterRepository {
 
   async remove(entryId: string) {
     await call(() => apiRequest('DELETE', `/water/entries/${encodeURIComponent(entryId)}`, empty));
+  }
+
+  day(date: string) {
+    return call(() => apiRequest('GET', `/water/days/${day.parse(date)}`, dayDetail));
+  }
+
+  history(from: string, to: string) {
+    const query = `from=${day.parse(from)}&to=${day.parse(to)}`;
+    return call(() => apiRequest('GET', `/water/history?${query}`, z.array(waterDay).max(42)));
   }
 
   saveSettings(patch: Partial<WaterSettings>) {
