@@ -44,10 +44,16 @@ async function register(language: string, token?: string) {
   if (!allowed) return;
   const fcmToken = token ?? (await Notifications.getDevicePushTokenAsync()).data;
   if (typeof fcmToken !== 'string') return;
-  await apiRequest('PUT', '/me/devices/current/push', z.unknown(), {
-    token: fcmToken,
-    language: language.startsWith('ar') ? 'ar' : 'en',
-  });
+  await apiRequest(
+    'PUT',
+    '/me/devices/current/push',
+    z.unknown(),
+    {
+      token: fcmToken,
+      language: language.startsWith('ar') ? 'ar' : 'en',
+    },
+    { background: true },
+  );
 }
 
 function open(response: Notifications.NotificationResponse) {

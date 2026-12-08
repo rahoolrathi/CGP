@@ -1,12 +1,13 @@
-import { palette, spacing, typography } from '@cgb/ui-tokens';
+import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { BottomSheet } from '../../../shared/ui/BottomSheet';
 import { Icon, type IconName } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
+import { Spinner } from '../../../shared/ui/Spinner';
 import { profileActions } from '../data/profileStore';
 
 /** Max side after the crop, to keep the upload small; the server also enforces a 5 MB cap. */
@@ -19,26 +20,36 @@ interface PhotoEditSheetProps {
   onToast: (message: string) => void;
 }
 
-/** A sheet with "Choose photo" and, once one is set, "Remove photo". */
+/** "Take photo", "Choose photo" and, once one is set, "Remove photo". */
 export function PhotoEditSheet({ visible, onClose, hasPhoto, onToast }: PhotoEditSheetProps) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
 
-  const choose = async () => {
-    const granted = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  const choose = async (source: 'camera' | 'library') => {
+    const granted =
+      source === 'camera'
+        ? await ImagePicker.requestCameraPermissionsAsync()
+        : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!granted.granted) {
       onClose();
-      onToast(t('profile.photo.noAccess'));
+      onToast(t(source === 'camera' ? 'profile.photo.noCamera' : 'profile.photo.noAccess'));
       return;
     }
 
-    const picked = await ImagePicker.launchImageLibraryAsync({
+    const options: ImagePicker.ImagePickerOptions = {
       mediaTypes: ['images'],
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.6,
       base64: true,
-    });
+    };
+    const picked =
+      source === 'camera'
+        ? await ImagePicker.launchCameraAsync({
+            ...options,
+            cameraType: ImagePicker.CameraType.front,
+          })
+        : await ImagePicker.launchImageLibraryAsync(options);
     if (picked.canceled) return;
 
     const asset = picked.assets[0];
@@ -74,11 +85,20 @@ export function PhotoEditSheet({ visible, onClose, hasPhoto, onToast }: PhotoEdi
     <BottomSheet visible={visible} onClose={busy ? () => undefined : onClose}>
       {busy ? (
         <View style={styles.busy}>
-          <ActivityIndicator />
+          <Spinner color={palette.maroon500} size={28} />
         </View>
       ) : (
         <View style={styles.list}>
-          <Action icon="pencil" label={t('profile.photo.choose')} onPress={() => void choose()} />
+          <Action
+            icon="camera"
+            label={t('profile.photo.take')}
+            onPress={() => void choose('camera')}
+          />
+          <Action
+            icon="file"
+            label={t('profile.photo.choose')}
+            onPress={() => void choose('library')}
+          />
           {hasPhoto ? (
             <Action
               icon="trash"
@@ -105,23 +125,37 @@ function Action({
   onPress: () => void;
 }) {
   const { colors } = useTheme();
-  const tint = danger ? palette.danger : colors.textPrimary;
+  const tint = danger ? colors.danger : colors.textPrimary;
   return (
-    <PressableScale style={styles.row} onPress={onPress}>
-      <Icon name={icon} size={20} color={tint} />
+    <PressableScale style={styles.row} onPress={onPress} accessibilityRole="button">
+      <View
+        style={[
+          styles.rowIcon,
+          { backgroundColor: danger ? 'rgba(198,40,40,0.1)' : colors.primaryMuted },
+        ]}
+      >
+        <Icon name={icon} size={20} color={danger ? colors.danger : colors.primary} />
+      </View>
       <Text style={[styles.rowText, { color: tint }]}>{label}</Text>
     </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { gap: spacing.xs, paddingBottom: spacing.sm },
+  list: { gap: spacing.xs, paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingVertical: spacing.md,
-    minHeight: 48,
+    paddingVertical: spacing.sm,
+    minHeight: 56,
+  },
+  rowIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   rowText: { fontSize: 16, fontWeight: typography.weight.semibold },
   busy: { paddingVertical: spacing.xl, alignItems: 'center' },

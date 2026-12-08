@@ -1514,7 +1514,20 @@
     },
     "errors": {
       "invalid": "Employee ID or password is incorrect",
-      "network": "Couldn't connect. Try again."
+      "network": "Couldn't connect. Try again.",
+      "biometric": "Your password changed. Sign in with it once to use your fingerprint again."
+    },
+    "biometric": {
+      "prompt": "Sign in to CGB Steps",
+      "signIn": "Sign in with fingerprint",
+      "offerTitle": "Sign in with your fingerprint",
+      "offerBody": "Next time, just touch the sensor. No password to type.",
+      "confirmBody": "Enter your password once to link it to your fingerprint.",
+      "turnOn": "Turn on",
+      "notNow": "Not now",
+      "setting": "Fingerprint sign-in",
+      "turnedOn": "Fingerprint sign-in is on",
+      "turnedOff": "Fingerprint sign-in is off"
     }
   },
   "onboarding": {
@@ -1555,7 +1568,10 @@
       "removed": "Photo removed",
       "failed": "Couldn't update your photo",
       "tooLarge": "That photo is too large",
-      "noAccess": "Allow photo access in your phone settings to choose one"
+      "noAccess": "Allow photo access in your phone settings to choose one",
+      "take": "Take photo",
+      "change": "Change profile photo",
+      "noCamera": "Allow camera access in your phone settings to take one"
     },
     "week": "This week",
     "goal": "Daily goal",
@@ -1929,7 +1945,10 @@
     "offline": "No internet connection",
     "back": "Back online",
     "offlineTitle": "You're offline",
-    "offlineBody": "Check your Wi-Fi or mobile data. We'll reload as soon as you're back."
+    "offlineBody": "Check your Wi-Fi or mobile data. We'll reload as soon as you're back.",
+    "sheetBody": "Check your Wi-Fi or mobile data, then try again.",
+    "backBody": "You're connected. Carry on where you left off.",
+    "openSettings": "Network settings"
   },
   "tour": {
     "welcome": "Welcome to CGB Steps",

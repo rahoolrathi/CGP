@@ -15,11 +15,15 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { connectivity } from '../../shared/network/connectivity';
 import { useTheme } from '../../shared/theme/ThemeProvider';
+import { Icon } from '../../shared/ui/Icon';
+import { PressableScale } from '../../shared/ui/PressableScale';
 import { withMinDelay } from '../../shared/withMinDelay';
 import { BrandMark } from '../../shared/ui/BrandMark';
 import { AuthError, authRepository } from './data';
-import { sessionActions } from './data/session';
+import { biometric } from './data/biometric';
+import { sessionActions, type SessionEmployee } from './data/session';
 import { AuthField, RevealButton } from './ui/AuthField';
+import { BiometricOfferSheet } from './ui/BiometricSheets';
 import { BrandBackdrop } from './ui/BrandBackdrop';
 import { ErrorBanner, Floating, HeroChip, HeroRing, LanguagePill } from './ui/parts';
 import { PrimaryButton } from './ui/PrimaryButton';
@@ -41,39 +45,95 @@ export function SignInScreen() {
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const passwordRef = useRef<TextInputInstance>(null);
-  const [employeeId, setEmployeeId] = useState('');
+  // Fingerprint sign-in is set up on this phone for this employee.
+  const [bioId, setBioId] = useState(() => (biometric.supported() ? biometric.employeeId() : null));
+  const [offer, setOffer] = useState<{ employee: SessionEmployee; password: string } | null>(null);
+  const [enabling, setEnabling] = useState(false);
+  const [employeeId, setEmployeeId] = useState(() => bioId ?? '');
   const [password, setPassword] = useState('');
   const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<'invalid' | 'network' | null>(null);
+  const [error, setError] = useState<'invalid' | 'network' | 'biometric' | null>(null);
   const [shakeKey, setShakeKey] = useState(0);
   const [lockedUntil, setLockedUntil] = useState(0);
   const lockLeft = useCountdown(lockedUntil);
   const locked = lockLeft > 0;
   const ready = employeeId.trim().length > 0 && password.length > 0 && !locked;
 
-  const submit = async () => {
-    if (!ready || busy) return;
+  /** After a password sign-in, offer the fingerprint once if this phone can read one. */
+  const finish = async (employee: SessionEmployee, typed: string | null) => {
+    if (bioId && bioId !== employee.employeeId) {
+      // Someone else signed in on this phone: their fingerprint must not open this account.
+      await biometric.disable();
+      setBioId(null);
+    }
+    const ask =
+      typed !== null &&
+      biometric.supported() &&
+      biometric.employeeId() !== employee.employeeId &&
+      !biometric.wasOffered(employee.employeeId);
+    if (ask) setOffer({ employee, password: typed });
+    else sessionActions.signedIn(employee);
+  };
+
+  const signInWith = async (id: string, secret: string, viaFingerprint: boolean) => {
     setBusy(true);
     setError(null);
     try {
-      const { employee } = await withMinDelay(authRepository.signIn(employeeId.trim(), password));
-      sessionActions.signedIn(employee);
+      const { employee } = await withMinDelay(authRepository.signIn(id, secret));
+      await finish(employee, viaFingerprint ? null : secret);
     } catch (caught) {
-      setPassword('');
-      setShakeKey((key) => key + 1);
       if (caught instanceof AuthError && caught.code === 'locked') {
+        setShakeKey((key) => key + 1);
         setLockedUntil(Date.now() + caught.retryAfterSeconds * 1000);
       } else if (caught instanceof AuthError && caught.code === 'invalid') {
-        setError('invalid');
-      } else if (!connectivity.isOnline()) {
-        // The bottom banner already says there's no connection; no need to say it twice.
-      } else {
+        setShakeKey((key) => key + 1);
+        if (viaFingerprint) {
+          // The password changed somewhere else: the stored one is stale.
+          await biometric.disable(true);
+          setBioId(null);
+          setError('biometric');
+        } else {
+          setPassword('');
+          setError('invalid');
+        }
+      } else if (connectivity.isOnline()) {
         setError('network');
       }
+      // Offline: the "No internet" sheet explains it, and the typed password is kept.
     } finally {
       setBusy(false);
     }
+  };
+
+  const submit = () => {
+    if (!ready || busy) return;
+    void signInWith(employeeId.trim(), password, false);
+  };
+
+  const fingerprint = async () => {
+    if (!bioId || busy || locked) return;
+    const secret = await biometric.unlock(t('auth.biometric.prompt'));
+    if (secret) await signInWith(bioId, secret, true);
+  };
+
+  const enableFingerprint = async () => {
+    if (!offer) return;
+    setEnabling(true);
+    const on = await biometric.enable(
+      offer.employee.employeeId,
+      offer.password,
+      t('auth.biometric.prompt'),
+    );
+    setEnabling(false);
+    if (!on) return;
+    sessionActions.signedIn(offer.employee);
+  };
+
+  const skipFingerprint = () => {
+    if (!offer || enabling) return;
+    biometric.markOffered(offer.employee.employeeId);
+    sessionActions.signedIn(offer.employee);
   };
 
   const mm = String(Math.floor(lockLeft / 60)).padStart(2, '0');
@@ -181,7 +241,7 @@ export function SignInScreen() {
               autoComplete="current-password"
               textContentType="password"
               returnKeyType="go"
-              onSubmitEditing={() => void submit()}
+              onSubmitEditing={submit}
               invalid={!!error && !locked}
               trailing={
                 <RevealButton
@@ -203,13 +263,34 @@ export function SignInScreen() {
               </Text>
             </Pressable>
 
-            <PrimaryButton
-              label={t('auth.signIn.cta')}
-              icon="arrowRight"
-              onPress={() => void submit()}
-              disabled={!ready}
-              busy={busy}
-            />
+            <View style={styles.ctaRow}>
+              <View style={styles.cta}>
+                <PrimaryButton
+                  label={t('auth.signIn.cta')}
+                  icon="arrowRight"
+                  onPress={submit}
+                  disabled={!ready}
+                  busy={busy}
+                />
+              </View>
+              {bioId ? (
+                <PressableScale
+                  onPress={() => void fingerprint()}
+                  disabled={busy || locked}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('auth.biometric.signIn')}
+                  style={[
+                    styles.fingerprint,
+                    {
+                      backgroundColor: colors.primaryMuted,
+                      opacity: busy || locked ? 0.5 : 1,
+                    },
+                  ]}
+                >
+                  <Icon name="fingerprint" color={colors.primary} size={28} strokeWidth={2} />
+                </PressableScale>
+              ) : null}
+            </View>
           </View>
 
           <View style={styles.footer}>
@@ -229,6 +310,12 @@ export function SignInScreen() {
           </View>
         </View>
       </ScrollView>
+      <BiometricOfferSheet
+        visible={offer !== null}
+        busy={enabling}
+        onEnable={() => void enableFingerprint()}
+        onSkip={skipFingerprint}
+      />
     </KeyboardAvoidingView>
   );
 }
@@ -245,6 +332,15 @@ const styles = StyleSheet.create({
     fontWeight: typography.weight.heavy,
     letterSpacing: -0.4,
     textAlign: 'left',
+  },
+  ctaRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  cta: { flex: 1 },
+  fingerprint: {
+    width: 56,
+    height: 56,
+    borderRadius: radius.lg - 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   forgot: { alignSelf: 'flex-end', minHeight: 40, justifyContent: 'center', marginVertical: -6 },
   link: { fontSize: 14, fontWeight: typography.weight.bold },

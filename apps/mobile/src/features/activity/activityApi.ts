@@ -15,9 +15,15 @@ export type ActivityDay = z.infer<typeof activityDaySchema>;
 
 /** Saves daily totals. The server replaces days it already has, so retrying is safe. */
 export function syncActivity(employeeId: string, days: DayTotals[]) {
-  return apiRequest('PUT', `/employees/${employeeId}/activity`, z.array(activityDaySchema), {
-    days,
-  });
+  return apiRequest(
+    'PUT',
+    `/employees/${employeeId}/activity`,
+    z.array(activityDaySchema),
+    {
+      days,
+    },
+    { background: true },
+  );
 }
 
 export function getActivity(employeeId: string) {

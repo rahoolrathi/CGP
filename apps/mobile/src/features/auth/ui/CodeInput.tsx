@@ -152,7 +152,14 @@ function Box({ char, active, state }: { char: string; active: boolean; state: Co
 
 const styles = StyleSheet.create({
   wrap: { alignSelf: 'stretch' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, direction: 'ltr' },
+  // Centred on wide screens, where the boxes stop growing at their max width.
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    direction: 'ltr',
+  },
   // flex (not a fixed width) so 6 boxes plus the group gap always fit the screen, with a cap so
   // they don't balloon on a tablet; aspectRatio keeps each box's shape as it shrinks or grows.
   box: {

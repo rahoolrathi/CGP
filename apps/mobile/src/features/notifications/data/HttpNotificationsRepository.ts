@@ -53,7 +53,9 @@ export class HttpNotificationsRepository implements NotificationsRepository {
   }
 
   async markRead(ids?: string[]) {
-    await call(() => apiRequest('POST', '/notifications/read', empty, ids ? { ids } : {}));
+    await call(() =>
+      apiRequest('POST', '/notifications/read', empty, ids ? { ids } : {}, { background: true }),
+    );
   }
 
   async remove(notificationId: string) {

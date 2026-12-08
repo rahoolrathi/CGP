@@ -23,6 +23,7 @@ import { profileActions, useProfileState } from './data/profileStore';
 import { Row, Section, Stepper, Toggle } from './ui/controls';
 import { activityBars, BmiGauge, interestIcons, LevelBars } from './ui/health';
 import { AccountSheets, type AccountSheet } from './ui/AccountSheets';
+import { PhotoEditSheet } from './ui/PhotoEditSheet';
 import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
 
@@ -36,6 +37,7 @@ export function ProfileScreen() {
   const { days } = useActivity(employee.id);
   const toast = useToast();
   const [sheet, setSheet] = useState<AccountSheet | null>(null);
+  const [photoSheet, setPhotoSheet] = useState(false);
 
   useEffect(() => {
     void profileActions.load();
@@ -142,6 +144,19 @@ export function ProfileScreen() {
             <View style={[styles.pctTag, { backgroundColor: colors.coin }]}>
               <Text style={styles.pctText}>{`${Math.round(done.share * 100)}%`}</Text>
             </View>
+            <PressableScale
+              onPress={() => setPhotoSheet(true)}
+              accessibilityRole="button"
+              accessibilityLabel={t('profile.photo.change')}
+              hitSlop={8}
+              pressedScale={0.9}
+              style={[
+                styles.cameraBadge,
+                { backgroundColor: colors.primary, borderColor: colors.surface },
+              ]}
+            >
+              <Icon name="camera" size={15} color="#FFFFFF" strokeWidth={2.2} />
+            </PressableScale>
           </View>
           <View style={styles.identityText}>
             <Text
@@ -365,6 +380,12 @@ export function ProfileScreen() {
         </Section>
       </ScrollView>
 
+      <PhotoEditSheet
+        visible={photoSheet}
+        onClose={() => setPhotoSheet(false)}
+        hasPhoto={!!profile.photoUrl}
+        onToast={toast.show}
+      />
       <AccountSheets
         sheet={sheet}
         devices={profile.devices}
@@ -513,6 +534,18 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
   },
   pctText: { color: '#3A0818', fontSize: 11, fontWeight: typography.weight.heavy },
+  cameraBadge: {
+    position: 'absolute',
+    top: 2,
+    end: 0,
+    width: 32,
+    height: 32,
+    borderRadius: radius.pill,
+    borderWidth: 2.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: '0 3px 8px rgba(94, 14, 38, 0.25)',
+  },
   identityText: { flex: 1, gap: 4 },
   name: {
     fontSize: 22,

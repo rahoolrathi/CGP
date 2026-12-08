@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ApiError, apiRequest } from '../../../shared/api';
 import { clearTokens, saveTokens, tokenResponseSchema } from '../../../shared/authTokens';
 import type { AuthRepository } from './AuthRepository';
+import { biometric } from './biometric';
 import { AuthError, type VerificationPurpose } from './model';
 
 /*
@@ -103,10 +104,13 @@ export class HttpAuthRepository implements AuthRepository {
         { anonymous: true },
       ),
     );
+    // The password behind the fingerprint is now wrong.
+    await biometric.disable(true);
   }
 
   async changePassword(current: string, next: string) {
     await call(() => apiRequest('POST', '/auth/password', empty, { current, next }));
+    await biometric.disable(true);
   }
 
   async signOut() {

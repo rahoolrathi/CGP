@@ -110,7 +110,11 @@ export function EditProfileScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={[styles.top, { backgroundColor: colors.surface, boxShadow: shadow }]}>
-          <Pressable onPress={() => setPhotoSheet(true)} accessibilityRole="button">
+          <Pressable
+            onPress={() => setPhotoSheet(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t('profile.photo.change')}
+          >
             <ProgressRing
               size={84}
               stroke={4}
@@ -134,7 +138,7 @@ export function EditProfileScreen() {
                 { backgroundColor: colors.primary, borderColor: colors.surface },
               ]}
             >
-              <Icon name="pencil" size={13} color="#FFFFFF" />
+              <Icon name="camera" size={14} color="#FFFFFF" strokeWidth={2.2} />
             </View>
           </Pressable>
           <View style={styles.topText}>
@@ -406,12 +410,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: -2,
     end: -2,
-    width: 24,
-    height: 24,
+    width: 30,
+    height: 30,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
+    borderWidth: 2.5,
+    boxShadow: '0 3px 8px rgba(94, 14, 38, 0.25)',
   },
   initials: { fontSize: 24, fontWeight: typography.weight.heavy },
   topText: { flex: 1, gap: 8 },

@@ -56,7 +56,7 @@ export class HttpBadgesRepository implements BadgesRepository {
   }
 
   markSeen(badgeId: string) {
-    return call(() => apiRequest('POST', `${path(badgeId)}/seen`, badge, {}));
+    return call(() => apiRequest('POST', `${path(badgeId)}/seen`, badge, {}, { background: true }));
   }
 
   async share(badgeId: string, idempotencyKey: string) {

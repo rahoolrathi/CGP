@@ -3,9 +3,11 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useOnline } from '../network/connectivity';
+import { offlineNotice } from '../network/offlineNotice';
 import { useTheme } from '../theme/ThemeProvider';
 import { Icon } from './Icon';
 import { PressableScale } from './PressableScale';
+import { Spinner } from './Spinner';
 
 /**
  * The one "couldn't load" state used across the app. When the phone is offline it says so
@@ -41,6 +43,22 @@ export function ErrorState({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reconnects]);
 
+  const [checking, setChecking] = useState(false);
+  useEffect(() => {
+    if (!checking) return;
+    const timer = setTimeout(() => {
+      setChecking(false);
+      offlineNotice.show();
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [checking]);
+
+  const retry = () => {
+    if (checking) return;
+    if (online) onRetry();
+    else setChecking(true);
+  };
+
   const tile = compact ? 52 : 76;
 
   return (
@@ -72,11 +90,16 @@ export function ErrorState({
         </Text>
       )}
       <PressableScale
-        onPress={onRetry}
+        onPress={retry}
         accessibilityRole="button"
+        accessibilityState={{ busy: checking }}
         style={[styles.button, { backgroundColor: colors.primary }]}
       >
-        <Icon name="sync" color={colors.onPrimary} size={16} strokeWidth={2.4} />
+        {checking ? (
+          <Spinner color={colors.onPrimary} />
+        ) : (
+          <Icon name="sync" color={colors.onPrimary} size={16} strokeWidth={2.4} />
+        )}
         <Text style={[styles.buttonText, { color: colors.onPrimary }]}>{t('common.retry')}</Text>
       </PressableScale>
     </View>

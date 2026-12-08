@@ -18,7 +18,9 @@ export class HttpAnnouncementsRepository {
   }
 
   async markRead(id: string): Promise<void> {
-    await apiRequest('POST', `/announcements/${encodeURIComponent(id)}/read`, empty);
+    await apiRequest('POST', `/announcements/${encodeURIComponent(id)}/read`, empty, undefined, {
+      background: true,
+    });
   }
 
   async dismiss(id: string): Promise<void> {

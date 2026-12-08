@@ -1,8 +1,21 @@
 import { Platform } from 'react-native';
 import type { z } from 'zod';
 import { getAccessToken, tokenResponseSchema, type TokenResponse } from './authTokens';
+import { connectivity } from './network/connectivity';
+import { offlineNotice } from './network/offlineNotice';
 
 const baseUrl = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:5080').replace(/\/$/, '');
+
+/** How long a tapped button keeps its spinner before the "No internet" sheet opens. */
+const OFFLINE_HOLD_MS = 1200;
+
+/** The device has no connection, so the request was never sent. */
+export class OfflineError extends Error {
+  constructor() {
+    super('No internet connection');
+    this.name = 'OfflineError';
+  }
+}
 
 /** Shown in the employee's device list and counted for admins, e.g. "Realme RMX3263, Android 11"; ASCII only, as HTTP headers require. */
 const deviceName = ((): string => {
@@ -30,6 +43,8 @@ export interface RequestOptions {
   idempotencyKey?: string;
   /** Sign-in, sign-up and reset calls go without the session's access token. */
   anonymous?: boolean;
+  /** Sent by the app on its own (sync, read receipts): fails quietly when offline. */
+  background?: boolean;
 }
 
 /** Trades the refresh token for a new pair; 'rejected' when the server refuses it. */
@@ -71,8 +86,25 @@ export async function apiRequest<T>(
   body?: unknown,
   options: RequestOptions = {},
 ): Promise<T> {
-  const token = options.anonymous ? null : await getAccessToken(exchange);
-  let response = await send(method, path, body, options, token);
+  // A tap (any write) while offline: keep the button's spinner up briefly, then explain.
+  const tapped = method !== 'GET' && !options.background;
+  if (!connectivity.isOnline()) {
+    if (tapped) {
+      await new Promise((resolve) => setTimeout(resolve, OFFLINE_HOLD_MS));
+      offlineNotice.show();
+    }
+    throw new OfflineError();
+  }
+
+  let response: Response;
+  try {
+    const token = options.anonymous ? null : await getAccessToken(exchange);
+    response = await send(method, path, body, options, token);
+  } catch (error) {
+    // The connection can drop before the OS reports it; by now it usually has.
+    if (tapped && !connectivity.isOnline()) offlineNotice.show();
+    throw error;
+  }
 
   // The access token can be revoked or expire mid-flight: refresh once and retry.
   if (response.status === 401 && !options.anonymous) {

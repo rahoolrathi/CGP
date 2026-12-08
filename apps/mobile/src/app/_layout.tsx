@@ -11,6 +11,7 @@ import { LaunchSplash } from '../features/onboarding/LaunchSplash';
 import { ThemeProvider, useTheme } from '../shared/theme/ThemeProvider';
 import { LanguageSwitchOverlay } from '../shared/ui/LanguageSwitchOverlay';
 import { OfflineBanner } from '../shared/ui/OfflineBanner';
+import { OfflineSheet } from '../shared/ui/OfflineSheet';
 import { PushBridge } from '../shared/push';
 
 // Optional so a dev build made before this module was added keeps running.
@@ -66,6 +67,7 @@ function ThemedStack() {
           route and its redirects never flash through. */}
       {signedIn && <PushBridge />}
       <OfflineBanner />
+      <OfflineSheet />
       <LaunchSplash onFinish={() => setLaunched(true)} />
       <LanguageSwitchOverlay />
     </>

@@ -13,6 +13,9 @@ import { Icon } from '../../shared/ui/Icon';
 import { PressableScale } from '../../shared/ui/PressableScale';
 import { Toast, useToast } from '../../shared/ui/Toast';
 import { useReduceMotion } from '../../shared/useReduceMotion';
+import { biometric } from '../auth/data/biometric';
+import { BiometricPasswordSheet } from '../auth/ui/BiometricSheets';
+import { useCurrentEmployee } from '../identity/currentEmployee';
 import { profileActions, useProfileState } from '../profile/data/profileStore';
 import { Row, Toggle } from '../profile/ui/controls';
 
@@ -33,6 +36,33 @@ export function SettingsScreen() {
   const toast = useToast();
   const { profile } = useProfileState();
   const language = currentLanguage();
+  const employee = useCurrentEmployee();
+  const canFingerprint = biometric.supported();
+  const [fingerprintOn, setFingerprintOn] = useState(
+    () => biometric.employeeId() === employee.employeeId,
+  );
+  const [fingerprintSheet, setFingerprintSheet] = useState(false);
+  const [fingerprintBusy, setFingerprintBusy] = useState(false);
+
+  const setFingerprint = (on: boolean) => {
+    if (on) {
+      setFingerprintSheet(true);
+      return;
+    }
+    void biometric.disable();
+    setFingerprintOn(false);
+    toast.show(t('auth.biometric.turnedOff'));
+  };
+
+  const confirmFingerprint = async (password: string) => {
+    setFingerprintBusy(true);
+    const on = await biometric.enable(employee.employeeId, password, t('auth.biometric.prompt'));
+    setFingerprintBusy(false);
+    if (!on) return;
+    setFingerprintSheet(false);
+    setFingerprintOn(true);
+    toast.show(t('auth.biometric.turnedOn'));
+  };
 
   useEffect(() => {
     if (!profile) void profileActions.load();
@@ -132,6 +162,22 @@ export function SettingsScreen() {
                 />
               }
             />
+            {canFingerprint ? (
+              <>
+                <View style={[styles.divider, { backgroundColor: colors.border }]} />
+                <Row
+                  icon="fingerprint"
+                  label={t('auth.biometric.setting')}
+                  end={
+                    <Toggle
+                      value={fingerprintOn}
+                      label={t('auth.biometric.setting')}
+                      onChange={setFingerprint}
+                    />
+                  }
+                />
+              </>
+            ) : null}
             <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <Row
               icon="bell"
@@ -145,6 +191,12 @@ export function SettingsScreen() {
           {`CGB Steps · v${appInfo.version} (${appInfo.build})`}
         </Text>
       </ScrollView>
+      <BiometricPasswordSheet
+        visible={fingerprintSheet}
+        busy={fingerprintBusy}
+        onClose={() => setFingerprintSheet(false)}
+        onSubmit={(password) => void confirmFingerprint(password)}
+      />
       <Toast
         message={toast.message}
         id={toast.id}

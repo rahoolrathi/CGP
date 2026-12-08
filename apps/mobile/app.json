@@ -62,11 +62,18 @@
           }
         }
       ],
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "Sign in to CGB Steps with Face ID."
+        }
+      ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose a profile photo from your gallery."
+          "photosPermission": "Choose a profile photo from your gallery.",
+          "cameraPermission": "Take a profile photo.",
+          "microphonePermission": false
         }
       ],
       [
