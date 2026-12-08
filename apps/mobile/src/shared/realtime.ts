@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { z } from 'zod';
 import { announcementsActions } from '../features/announcements/data/announcementsStore';
+import { sessionEnd } from '../features/auth/data/sessionEnd';
 import { challengesActions } from '../features/challenges/data/challengesStore';
 import { kudosActions } from '../features/kudos/data/kudosStore';
 import { notificationsActions } from '../features/notifications/data/notificationsStore';
@@ -27,6 +28,9 @@ import { connectivity } from './network/connectivity';
 const idPayload = z.object({ id: z.string().max(64) });
 const kudosPayload = idPayload.extend({ hidden: z.boolean().optional() });
 const balancePayload = z.object({ balance: z.number().int().nonnegative() });
+const sessionPayload = z.object({
+  reason: z.enum(['accountRemoved', 'signedOut', 'passwordReset']),
+});
 
 /** Runs `run` once per key after a quiet moment, so a burst of events costs one fetch. */
 function debouncer(ms: number) {
@@ -102,6 +106,11 @@ function useRealtime() {
     connection.on('wallet.balance', (raw: unknown) => {
       const event = balancePayload.safeParse(raw);
       if (event.success) publishCoinBalance(event.data.balance);
+    });
+    // An admin removed the account, another phone signed this one out, or a password reset.
+    connection.on('session.ended', (raw: unknown) => {
+      const event = sessionPayload.safeParse(raw);
+      sessionEnd.end(event.success ? event.data.reason : 'signedOut');
     });
     connection.onreconnected(catchUp);
 

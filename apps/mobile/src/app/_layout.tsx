@@ -14,6 +14,7 @@ import { OfflineBanner } from '../shared/ui/OfflineBanner';
 import { OfflineSheet } from '../shared/ui/OfflineSheet';
 import { PushBridge } from '../shared/push';
 import { RealtimeBridge } from '../shared/realtime';
+import { SessionEndedSheet } from '../features/auth/ui/SessionEndedSheet';
 
 // Optional so a dev build made before this module was added keeps running.
 const navigationBar = requireOptionalNativeModule<{
@@ -71,6 +72,7 @@ function ThemedStack() {
       {signedIn && <RealtimeBridge />}
       <OfflineBanner />
       <OfflineSheet />
+      <SessionEndedSheet />
       <LaunchSplash onFinish={() => setLaunched(true)} />
       <LanguageSwitchOverlay />
     </>

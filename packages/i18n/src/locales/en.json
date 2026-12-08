@@ -1528,6 +1528,25 @@
       "setting": "Fingerprint sign-in",
       "turnedOn": "Fingerprint sign-in is on",
       "turnedOff": "Fingerprint sign-in is off"
+    },
+    "sessionEnded": {
+      "ok": "OK",
+      "accountRemoved": {
+        "title": "Your account was removed",
+        "body": "An administrator removed your CGB Steps account, so you've been signed out. Contact HR if you think this is a mistake."
+      },
+      "signedOut": {
+        "title": "Signed out",
+        "body": "This phone was signed out from another device. Sign in again to continue."
+      },
+      "passwordReset": {
+        "title": "Password changed",
+        "body": "Your password was reset, so you've been signed out. Sign in with your new password."
+      },
+      "expired": {
+        "title": "Session ended",
+        "body": "For your security, please sign in again."
+      }
     }
   },
   "onboarding": {

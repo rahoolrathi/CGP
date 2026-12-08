@@ -1,5 +1,6 @@
 using CgbSteps.Api.Common.Exceptions;
 using CgbSteps.Api.Common.Helpers;
+using CgbSteps.Api.Common.Realtime;
 using CgbSteps.Api.Features.Auth.Dtos;
 using CgbSteps.Api.Features.Auth.Entities;
 using CgbSteps.Api.Features.Auth.Helpers;
@@ -15,6 +16,7 @@ public sealed partial class AuthService(
     IBreachedPasswordChecker breached,
     TimeProvider clock,
     DeviceSessionGuard sessionGuard,
+    IRealtime realtime,
     ILogger<AuthService> logger) : IAuthService
 {
     private static readonly TimeSpan ResendAfter = TimeSpan.FromSeconds(30);
@@ -157,6 +159,7 @@ public sealed partial class AuthService(
         account.ChangePassword(PasswordHasher.Hash(request.Password), now);
         await auth.SaveChangesAsync(cancellationToken);
         await auth.RevokeDevicesAsync(account.Id, keepDeviceId: null, now, cancellationToken);
+        await realtime.SendToUserAsync(ticket.EmployeeId, RealtimeHub.SessionEndedEvent, new { reason = "passwordReset" }, cancellationToken);
     }
 
     public async Task ChangePasswordAsync(
@@ -237,6 +240,7 @@ public sealed partial class AuthService(
         device.Revoke(clock.GetUtcNow());
         await auth.SaveChangesAsync(cancellationToken);
         sessionGuard.Forget(deviceId);
+        await realtime.SendToDeviceAsync(deviceId, RealtimeHub.SessionEndedEvent, new { reason = "signedOut" }, cancellationToken);
     }
 
     public async Task SetPushTokenAsync(Guid deviceId, string? token, string? language, CancellationToken cancellationToken)

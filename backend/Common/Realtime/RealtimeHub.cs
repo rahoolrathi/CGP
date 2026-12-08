@@ -14,10 +14,20 @@ public sealed class RealtimeHub : Hub
 
     public static string DepartmentGroup(Guid departmentId) => $"dept:{departmentId}";
 
+    public static string DeviceGroup(Guid deviceId) => $"device:{deviceId}";
+
+    /// <summary>The session on the phone is over; payload <c>{ reason }</c>: accountRemoved, signedOut or passwordReset.</summary>
+    public const string SessionEndedEvent = "session.ended";
+
     public override async Task OnConnectedAsync()
     {
         var user = Context.User!;
         await Groups.AddToGroupAsync(Context.ConnectionId, UserGroup(user.GetEmployeeId()));
+
+        if (Guid.TryParse(user.FindFirst(AuthClaims.Device)?.Value, out var deviceId))
+        {
+            await Groups.AddToGroupAsync(Context.ConnectionId, DeviceGroup(deviceId));
+        }
 
         if (Guid.TryParse(user.FindFirst(AuthClaims.Department)?.Value, out var departmentId))
         {
