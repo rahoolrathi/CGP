@@ -11,6 +11,8 @@ public enum CalorieKind
 /// <summary>Food or drink the employee logged by hand.</summary>
 public sealed class CalorieEntry
 {
+    public const int MaxNameLength = 60;
+
     public Guid Id { get; set; } = Guid.CreateVersion7();
 
     public Guid EmployeeId { get; set; }
@@ -21,6 +23,9 @@ public sealed class CalorieEntry
     public int Kcal { get; set; }
 
     public CalorieKind Kind { get; set; }
+
+    /// <summary>What it was, e.g. "Chicken machboos"; optional, at most <see cref="MaxNameLength"/> characters.</summary>
+    public string? Name { get; set; }
 
     public DateTimeOffset At { get; set; }
 }

@@ -49,15 +49,26 @@ export const caloriesActions = {
   },
 
   /** Shows the food at once; rolls back if the server refuses. */
-  async add(kcal: number, kind: CalorieKind): Promise<CalorieEntry | null> {
+  async add(
+    kcal: number,
+    kind: CalorieKind,
+    name: string | null = null,
+  ): Promise<CalorieEntry | null> {
     const data = state.data;
     if (!data) return null;
     const localKey = `local-${Date.now()}`;
-    const temp: CalorieEntry = { id: localKey, kcal, kind, at: new Date().toISOString(), localKey };
+    const temp: CalorieEntry = {
+      id: localKey,
+      kcal,
+      kind,
+      name: name?.trim() || null,
+      at: new Date().toISOString(),
+      localKey,
+    };
     set({ data: withEntries(data, [...data.entries, temp]) });
     try {
       const saved = {
-        ...(await caloriesRepository.add(kcal, kind, newIdempotencyKey())),
+        ...(await caloriesRepository.add(kcal, kind, temp.name, newIdempotencyKey())),
         localKey,
       };
       update((now) =>

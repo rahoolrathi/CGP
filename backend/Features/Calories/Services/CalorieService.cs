@@ -22,7 +22,7 @@ public sealed class CalorieService(AppDbContext db, TimeProvider clock)
         var entries = await db.Set<CalorieEntry>().AsNoTracking()
             .Where(e => e.EmployeeId == me && e.Date == today)
             .OrderBy(e => e.At)
-            .Select(e => new CalorieEntryDto(e.Id.ToString(), e.Kcal, e.Kind, e.At))
+            .Select(e => new CalorieEntryDto(e.Id.ToString(), e.Kcal, e.Kind, e.Name, e.At))
             .ToListAsync(cancellationToken);
         var since = today.AddDays(-StreakLookbackDays);
         var totals = await db.Set<CalorieEntry>().AsNoTracking()
@@ -45,7 +45,7 @@ public sealed class CalorieService(AppDbContext db, TimeProvider clock)
         return new CalorieOverview(today, entries, week, new CalorieSettingsDto(settings.GoalKcal, settings.Reminders), streak);
     }
 
-    public async Task<CalorieEntryDto> AddAsync(Guid me, int kcal, CalorieKind kind, CancellationToken cancellationToken)
+    public async Task<CalorieEntryDto> AddAsync(Guid me, int kcal, CalorieKind kind, string? name, CancellationToken cancellationToken)
     {
         if (!Enum.IsDefined(kind))
         {
@@ -59,10 +59,10 @@ public sealed class CalorieService(AppDbContext db, TimeProvider clock)
             throw AppException.BadRequest(AppConstants.ErrorCodes.BadRequest);
         }
 
-        var entry = new CalorieEntry { EmployeeId = me, Date = today, Kcal = kcal, Kind = kind, At = clock.GetUtcNow() };
+        var entry = new CalorieEntry { EmployeeId = me, Date = today, Kcal = kcal, Kind = kind, Name = CleanName(name), At = clock.GetUtcNow() };
         db.Add(entry);
         await db.SaveChangesAsync(cancellationToken);
-        return new CalorieEntryDto(entry.Id.ToString(), entry.Kcal, entry.Kind, entry.At);
+        return new CalorieEntryDto(entry.Id.ToString(), entry.Kcal, entry.Kind, entry.Name, entry.At);
     }
 
     /// <summary>Only today's entries can be removed.</summary>
@@ -112,7 +112,7 @@ public sealed class CalorieService(AppDbContext db, TimeProvider clock)
         var entries = await db.Set<CalorieEntry>().AsNoTracking()
             .Where(e => e.EmployeeId == me && e.Date == date)
             .OrderBy(e => e.At)
-            .Select(e => new CalorieEntryDto(e.Id.ToString(), e.Kcal, e.Kind, e.At))
+            .Select(e => new CalorieEntryDto(e.Id.ToString(), e.Kcal, e.Kind, e.Name, e.At))
             .ToListAsync(cancellationToken);
         var settings = await SettingsAsync(me, cancellationToken);
         return new CalorieDayDetail(date, entries.Sum(e => e.Kcal), settings.GoalKcal, entries);
@@ -144,6 +144,24 @@ public sealed class CalorieService(AppDbContext db, TimeProvider clock)
             .Select(i => first.AddDays(i))
             .Select(d => new CalorieDay(d, totals.GetValueOrDefault(d), goal))
             .ToList();
+    }
+
+    /// <summary>Plain text only: control characters dropped, spaces collapsed; blank means no name.</summary>
+    private static string? CleanName(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return null;
+        }
+
+        var text = string.Join(' ', new string([.. name.Where(c => !char.IsControl(c))])
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        if (text.Length > CalorieEntry.MaxNameLength)
+        {
+            throw AppException.BadRequest(AppConstants.ErrorCodes.BadRequest);
+        }
+
+        return text.Length == 0 ? null : text;
     }
 
     private DateOnly Today() => QatarTimeHelper.ToQatarDate(clock.GetUtcNow());

@@ -923,6 +923,11 @@ namespace CgbSteps.Api.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("kind");
 
+                    b.Property<string>("Name")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("name");
+
                     b.HasKey("Id")
                         .HasName("pk_calorie_entries");
 

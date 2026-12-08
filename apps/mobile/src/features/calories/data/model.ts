@@ -4,6 +4,8 @@ export interface CalorieEntry {
   id: string;
   kcal: number;
   kind: CalorieKind;
+  /** What it was, e.g. "Chicken machboos"; null for quick adds. */
+  name: string | null;
   /** ISO time it was logged. */
   at: string;
   /** Set on entries added on this phone, so the row keeps its key when the server id arrives. */
@@ -45,6 +47,10 @@ export const QUICK_ADDS: readonly { kcal: number; kind: CalorieKind }[] = [
   { kcal: 250, kind: 'snack' },
   { kcal: 500, kind: 'meal' },
 ];
+/** Longest meal name the server accepts. */
+export const NAME_MAX = 60;
+export const KINDS: readonly CalorieKind[] = ['meal', 'snack', 'drink', 'other'];
+
 export const QUICK_CHIPS = [100, 250, 400, 600] as const;
 export const AMOUNT_RANGE = { min: 50, max: 3_000, step: 50 } as const;
 export const GOAL_RANGE = { min: 1_200, max: 5_000, step: 50 } as const;

@@ -85,7 +85,14 @@ export function CalorieRing({
             <Stop offset="1" stopColor={to} />
           </LinearGradient>
         </Defs>
-        <Circle cx={CENTER} cy={CENTER} r={RADIUS} stroke={track} strokeWidth={STROKE} fill="none" />
+        <Circle
+          cx={CENTER}
+          cy={CENTER}
+          r={RADIUS}
+          stroke={track}
+          strokeWidth={STROKE}
+          fill="none"
+        />
         <AnimatedCircle
           cx={CENTER}
           cy={CENTER}

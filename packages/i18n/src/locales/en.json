@@ -1753,7 +1753,14 @@
     "addCalories": "Add calories",
     "add": "Add",
     "a11y": "{{kcal}} of {{goal}} calories, {{percent}} percent",
-    "loadError": "Couldn't load your calories."
+    "loadError": "Couldn't load your calories.",
+    "nameLabel": "Meal name (optional)",
+    "kinds": {
+      "drink": "Drink",
+      "snack": "Snack",
+      "meal": "Meal",
+      "other": "Food"
+    }
   },
   "tracker": {
     "today": "Today",

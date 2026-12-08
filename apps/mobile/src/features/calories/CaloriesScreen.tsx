@@ -15,12 +15,14 @@ import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
 import { UndoBar, type UndoNotice } from '../../shared/ui/UndoBar';
 import { useReduceMotion } from '../../shared/useReduceMotion';
 import { PrimaryButton } from '../auth/ui/PrimaryButton';
+import { AuthField } from '../auth/ui/AuthField';
 import { Row, Section, Stepper, Toggle } from '../profile/ui/controls';
 import {
   AMOUNT_RANGE,
   GOAL_RANGE,
   QUICK_ADDS,
   QUICK_CHIPS,
+  NAME_MAX,
   caloriesRepository,
   totalKcal,
   type CalorieEntry,
@@ -74,6 +76,7 @@ export function CaloriesScreen() {
     params.add === '1' ? 'amount' : null,
   );
   const [sheetValue, setSheetValue] = useState(250);
+  const [mealName, setMealName] = useState('');
   const [notice, setNotice] = useState<UndoNotice | null>(null);
   const browser = useDayBrowser(data?.date);
   const past = useCachedLoad(browser.isToday ? null : browser.date, loadDay);
@@ -146,9 +149,9 @@ export function CaloriesScreen() {
     percent: Math.round((eaten / goal) * 100),
   });
 
-  const add = async (kcal: number, kind: CalorieKind) => {
+  const add = async (kcal: number, kind: CalorieKind, name: string | null = null) => {
     const before = eaten;
-    const saved = await caloriesActions.add(kcal, kind);
+    const saved = await caloriesActions.add(kcal, kind, name);
     if (!saved) {
       showNotice(t('auth.errors.network'));
       return;
@@ -282,6 +285,7 @@ export function CaloriesScreen() {
               dashed
               onPress={() => {
                 setSheetValue(250);
+                setMealName('');
                 setSheet('amount');
               }}
             />
@@ -317,20 +321,27 @@ export function CaloriesScreen() {
                 </Text>
               </View>
             ) : (
-              entries.map((entry, i) => (
-                <EntryRow
-                  key={entry.localKey ?? entry.id}
-                  entry={entry}
-                  divider={i > 0}
-                  time={new Date(entry.at).toLocaleTimeString(i18n.language, {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                  label={`${format(entry.kcal)} ${t('calories.kcal')}`}
-                  removeLabel={t('calories.remove', { kcal: entry.kcal })}
-                  onRemove={isToday ? () => void remove(entry) : undefined}
-                />
-              ))
+              <ScrollView
+                style={styles.list}
+                nestedScrollEnabled
+                showsVerticalScrollIndicator={entries.length > 5}
+              >
+                {entries.map((entry, i) => (
+                  <EntryRow
+                    key={entry.localKey ?? entry.id}
+                    entry={entry}
+                    divider={i > 0}
+                    time={new Date(entry.at).toLocaleTimeString(i18n.language, {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                    label={`${format(entry.kcal)} ${t('calories.kcal')}`}
+                    removeLabel={t('calories.remove', { kcal: entry.kcal })}
+                    name={entry.name ?? t(`calories.kinds.${entry.kind}`)}
+                    onRemove={isToday ? () => void remove(entry) : undefined}
+                  />
+                ))}
+              </ScrollView>
             )}
           </Section>
         </FadeUp>
@@ -375,6 +386,17 @@ export function CaloriesScreen() {
         title={isGoalSheet ? t('calories.goal') : t('calories.addCalories')}
       >
         <View style={styles.sheet}>
+          {isGoalSheet ? null : (
+            <AuthField
+              icon="utensils"
+              label={t('calories.nameLabel')}
+              value={mealName}
+              onChangeText={setMealName}
+              maxLength={NAME_MAX}
+              autoCapitalize="sentences"
+              returnKeyType="done"
+            />
+          )}
           <Stepper
             value={format(sheetValue)}
             unit={t('calories.kcal')}
@@ -419,7 +441,8 @@ export function CaloriesScreen() {
                   .saveSettings({ goalKcal: sheetValue })
                   .then((ok) => showNotice(t(ok ? 'calories.goalSaved' : 'auth.errors.network')));
               } else {
-                void add(sheetValue, 'other');
+                const name = mealName.trim();
+                void add(sheetValue, name ? 'meal' : 'other', name || null);
               }
             }}
           />
@@ -460,6 +483,7 @@ function EntryRow({
   divider,
   time,
   label,
+  name,
   removeLabel,
   onRemove,
 }: {
@@ -467,6 +491,8 @@ function EntryRow({
   divider: boolean;
   time: string;
   label: string;
+  /** The meal name, or the kind ("Meal", "Snack") for quick adds. */
+  name: string;
   removeLabel: string;
   /** Left out on past days, which are read-only. */
   onRemove?: () => void;
@@ -510,8 +536,14 @@ function EntryRow({
       >
         <Icon name={ICONS[entry.kind]} color={palette.ember500} size={18} />
       </View>
-      <Text style={[styles.entryKcal, { color: colors.textPrimary }]}>{label}</Text>
-      <Text style={[styles.entryTime, { color: colors.textSecondary }]}>{time}</Text>
+      <View style={styles.entryText}>
+        <Text style={[styles.entryName, { color: colors.textPrimary }]} numberOfLines={1}>
+          {name}
+        </Text>
+        <Text style={[styles.entryTime, { color: colors.textSecondary }]} numberOfLines={1}>
+          {`${label} · ${time}`}
+        </Text>
+      </View>
       {onRemove ? (
         <PressableScale
           onPress={onRemove}
@@ -697,6 +729,9 @@ const styles = StyleSheet.create({
   },
   entryRemove: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   entryEnd: { width: 4 },
+  entryText: { flex: 1, minWidth: 0, gap: 2 },
+  entryName: { fontSize: 15, fontWeight: typography.weight.heavy, textAlign: 'left' },
+  list: { maxHeight: 6 * 60 - 30 },
   sheet: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, gap: spacing.lg },
   chips: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm },
   pick: {

@@ -10,7 +10,12 @@ import type {
 export interface CaloriesRepository {
   overview(): Promise<CalorieOverview>;
   /** The key stops a retried request logging the same food twice. */
-  add(kcal: number, kind: CalorieKind, idempotencyKey: string): Promise<CalorieEntry>;
+  add(
+    kcal: number,
+    kind: CalorieKind,
+    name: string | null,
+    idempotencyKey: string,
+  ): Promise<CalorieEntry>;
   remove(entryId: string): Promise<void>;
   /** A past day's log (Qatar day, yyyy-MM-dd). */
   day(date: string): Promise<CalorieDayDetail>;

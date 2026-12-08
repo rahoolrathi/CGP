@@ -26,7 +26,7 @@ public sealed class CaloriesController(CalorieService calories) : ControllerBase
     [HttpPost("entries")]
     [Idempotent]
     public Task<CalorieEntryDto> Add(AddCaloriesRequest request, CancellationToken cancellationToken) =>
-        calories.AddAsync(User.GetEmployeeId(), request.Kcal, request.Kind, cancellationToken);
+        calories.AddAsync(User.GetEmployeeId(), request.Kcal, request.Kind, request.Name, cancellationToken);
 
     [HttpDelete("entries/{id:guid}")]
     public async Task<IActionResult> Remove(Guid id, CancellationToken cancellationToken)

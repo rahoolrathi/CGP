@@ -12,6 +12,7 @@ public sealed class CalorieEntryConfiguration : IEntityTypeConfiguration<Calorie
         builder.ToTable("calorie_entries");
         builder.HasKey(e => e.Id);
         builder.Property(e => e.Kind).HasConversion<string>().HasMaxLength(16);
+        builder.Property(e => e.Name).HasMaxLength(CalorieEntry.MaxNameLength);
         builder.HasIndex(e => new { e.EmployeeId, e.Date });
         builder.HasOne<Employee>().WithMany().HasForeignKey(e => e.EmployeeId).OnDelete(DeleteBehavior.Cascade);
     }

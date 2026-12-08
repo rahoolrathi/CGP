@@ -1,12 +1,18 @@
 import { z } from 'zod';
 import { apiRequest } from '../../../shared/api';
 import type { CaloriesRepository } from './CaloriesRepository';
-import { CaloriesError, GOAL_RANGE, type CalorieKind, type CalorieSettings } from './model';
+import {
+  CaloriesError,
+  GOAL_RANGE,
+  NAME_MAX,
+  type CalorieKind,
+  type CalorieSettings,
+} from './model';
 
 /*
  * API contract (under /api/v1, JSON, RFC 7807 errors with a `code`):
  *   GET    /calories               -> CalorieOverview (today in Asia/Qatar)
- *   POST   /calories/entries       { kcal, kind } (Idempotency-Key) -> CalorieEntry
+ *   POST   /calories/entries       { kcal, kind, name? } (Idempotency-Key) -> CalorieEntry
  *   DELETE /calories/entries/{id}  -> 204 (today's entries only)
  *   PATCH  /calories/settings      Partial<CalorieSettings> -> CalorieSettings
  *   GET    /calories/days/{date}   -> CalorieDayDetail (last year only)
@@ -19,6 +25,11 @@ const entry = z.object({
   id: z.string().min(1).max(64),
   kcal: z.number().int().min(10).max(3_000),
   kind,
+  name: z
+    .string()
+    .max(NAME_MAX)
+    .nullish()
+    .transform((v) => v ?? null),
   at: z.string().max(40),
 });
 const settings = z.object({
@@ -53,10 +64,9 @@ export class HttpCaloriesRepository implements CaloriesRepository {
     return call(() => apiRequest('GET', '/calories', overview));
   }
 
-  add(kcal: number, kindValue: CalorieKind, idempotencyKey: string) {
-    return call(() =>
-      apiRequest('POST', '/calories/entries', entry, { kcal, kind: kindValue }, { idempotencyKey }),
-    );
+  add(kcal: number, kindValue: CalorieKind, name: string | null, idempotencyKey: string) {
+    const body = { kcal, kind: kindValue, ...(name ? { name: name.slice(0, NAME_MAX) } : {}) };
+    return call(() => apiRequest('POST', '/calories/entries', entry, body, { idempotencyKey }));
   }
 
   async remove(entryId: string) {
