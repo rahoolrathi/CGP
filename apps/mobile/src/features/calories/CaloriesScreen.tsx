@@ -23,6 +23,7 @@ import {
   QUICK_ADDS,
   QUICK_CHIPS,
   NAME_MAX,
+  KINDS,
   caloriesRepository,
   totalKcal,
   type CalorieEntry,
@@ -72,11 +73,13 @@ export function CaloriesScreen() {
   const { data, status } = useCaloriesState();
   const [burst, setBurst] = useState(0);
   // Opened from the Home tile's +: start on the add sheet.
-  const [sheet, setSheet] = useState<'amount' | 'goal' | null>(
+  const [sheet, setSheet] = useState<'amount' | 'goal' | 'edit' | null>(
     params.add === '1' ? 'amount' : null,
   );
   const [sheetValue, setSheetValue] = useState(250);
   const [mealName, setMealName] = useState('');
+  const [sheetKind, setSheetKind] = useState<CalorieKind>('meal');
+  const [editing, setEditing] = useState<CalorieEntry | null>(null);
   const [notice, setNotice] = useState<UndoNotice | null>(null);
   const browser = useDayBrowser(data?.date);
   const past = useCachedLoad(browser.isToday ? null : browser.date, loadDay);
@@ -172,11 +175,25 @@ export function CaloriesScreen() {
     showNotice(ok ? t('calories.removed', { kcal: format(entry.kcal) }) : t('auth.errors.network'));
   };
 
+  const openEdit = (entry: CalorieEntry) => {
+    setEditing(entry);
+    setSheetValue(entry.kcal);
+    setMealName(entry.name ?? '');
+    setSheetKind(entry.kind);
+    setSheet('edit');
+  };
+
+  const saveEdit = async (entry: CalorieEntry) => {
+    const ok = await caloriesActions.edit(entry.id, sheetValue, sheetKind, mealName);
+    showNotice(ok ? t('calories.updated') : t('auth.errors.network'));
+  };
+
   const entries = [...(isToday ? data.entries : (past.data?.entries ?? []))].reverse();
   const dayTitle = isToday
     ? t('calories.today')
     : formatDay(date, i18n.language, { weekday: 'long', day: 'numeric', month: 'long' });
   const isGoalSheet = sheet === 'goal';
+  const isEditSheet = sheet === 'edit';
   const range = isGoalSheet ? GOAL_RANGE : AMOUNT_RANGE;
   const chips = isGoalSheet ? GOAL_CHIPS : QUICK_CHIPS;
 
@@ -286,6 +303,7 @@ export function CaloriesScreen() {
               onPress={() => {
                 setSheetValue(250);
                 setMealName('');
+                setSheetKind('meal');
                 setSheet('amount');
               }}
             />
@@ -336,9 +354,12 @@ export function CaloriesScreen() {
                       minute: '2-digit',
                     })}
                     label={`${format(entry.kcal)} ${t('calories.kcal')}`}
-                    removeLabel={t('calories.remove', { kcal: entry.kcal })}
+                    editLabel={t('calories.edit')}
                     name={entry.name ?? t(`calories.kinds.${entry.kind}`)}
-                    onRemove={isToday ? () => void remove(entry) : undefined}
+                    onEdit={
+                      // Not while it is still saving: the server id is not known yet.
+                      isToday && entry.id !== entry.localKey ? () => openEdit(entry) : undefined
+                    }
                   />
                 ))}
               </ScrollView>
@@ -383,19 +404,60 @@ export function CaloriesScreen() {
       <BottomSheet
         visible={sheet !== null}
         onClose={() => setSheet(null)}
-        title={isGoalSheet ? t('calories.goal') : t('calories.addCalories')}
+        title={
+          isGoalSheet
+            ? t('calories.goal')
+            : isEditSheet
+              ? t('calories.editEntry')
+              : t('calories.addCalories')
+        }
       >
         <View style={styles.sheet}>
           {isGoalSheet ? null : (
-            <AuthField
-              icon="utensils"
-              label={t('calories.nameLabel')}
-              value={mealName}
-              onChangeText={setMealName}
-              maxLength={NAME_MAX}
-              autoCapitalize="sentences"
-              returnKeyType="done"
-            />
+            <>
+              <AuthField
+                icon="utensils"
+                label={t('calories.nameLabel')}
+                value={mealName}
+                onChangeText={setMealName}
+                maxLength={NAME_MAX}
+                autoCapitalize="sentences"
+                returnKeyType="done"
+              />
+              <View style={styles.kinds} accessibilityRole="radiogroup">
+                {KINDS.map((k) => {
+                  const on = sheetKind === k;
+                  return (
+                    <PressableScale
+                      key={k}
+                      onPress={() => setSheetKind(k)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: on }}
+                      accessibilityLabel={t(`calories.kinds.${k}`)}
+                      style={[
+                        styles.kind,
+                        {
+                          backgroundColor: on ? soft : colors.surface,
+                          borderColor: on ? palette.ember300 : colors.border,
+                        },
+                      ]}
+                    >
+                      <Icon
+                        name={ICONS[k]}
+                        color={on ? palette.ember500 : colors.textSecondary}
+                        size={20}
+                      />
+                      <Text
+                        style={[styles.kindText, { color: on ? ink : colors.textSecondary }]}
+                        numberOfLines={1}
+                      >
+                        {t(`calories.kinds.${k}`)}
+                      </Text>
+                    </PressableScale>
+                  );
+                })}
+              </View>
+            </>
           )}
           <Stepper
             value={format(sheetValue)}
@@ -433,19 +495,43 @@ export function CaloriesScreen() {
             })}
           </View>
           <PrimaryButton
-            label={isGoalSheet ? t('calories.saveGoal') : t('calories.add')}
+            label={
+              isGoalSheet
+                ? t('calories.saveGoal')
+                : isEditSheet
+                  ? t('calories.save')
+                  : t('calories.add')
+            }
             onPress={() => {
               setSheet(null);
-              if (isGoalSheet) {
+              if (isEditSheet) {
+                if (editing) void saveEdit(editing);
+              } else if (isGoalSheet) {
                 void caloriesActions
                   .saveSettings({ goalKcal: sheetValue })
                   .then((ok) => showNotice(t(ok ? 'calories.goalSaved' : 'auth.errors.network')));
               } else {
                 const name = mealName.trim();
-                void add(sheetValue, name ? 'meal' : 'other', name || null);
+                void add(sheetValue, sheetKind, name || null);
               }
             }}
           />
+          {isEditSheet && editing ? (
+            <PressableScale
+              onPress={() => {
+                setSheet(null);
+                void remove(editing);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={t('calories.remove', { kcal: editing.kcal })}
+              style={styles.deleteLink}
+            >
+              <Icon name="trash" color={colors.danger} size={18} />
+              <Text style={[styles.deleteText, { color: colors.danger }]}>
+                {t('calories.delete')}
+              </Text>
+            </PressableScale>
+          ) : null}
         </View>
       </BottomSheet>
 
@@ -484,8 +570,8 @@ function EntryRow({
   time,
   label,
   name,
-  removeLabel,
-  onRemove,
+  editLabel,
+  onEdit,
 }: {
   entry: CalorieEntry;
   divider: boolean;
@@ -493,9 +579,9 @@ function EntryRow({
   label: string;
   /** The meal name, or the kind ("Meal", "Snack") for quick adds. */
   name: string;
-  removeLabel: string;
+  editLabel: string;
   /** Left out on past days, which are read-only. */
-  onRemove?: () => void;
+  onEdit?: () => void;
 }) {
   const { colors, scheme } = useTheme();
   const reduceMotion = useReduceMotion();
@@ -518,7 +604,6 @@ function EntryRow({
   return (
     <Animated.View
       style={[
-        styles.entry,
         divider && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
         {
           opacity: enter,
@@ -528,34 +613,39 @@ function EntryRow({
         },
       ]}
     >
-      <View
-        style={[
-          styles.entryIcon,
-          { backgroundColor: scheme === 'dark' ? colors.surfaceMuted : palette.ember100 },
-        ]}
+      <PressableScale
+        onPress={onEdit}
+        disabled={!onEdit}
+        pressedScale={0.98}
+        accessibilityRole={onEdit ? 'button' : undefined}
+        accessibilityLabel={`${name}, ${label}, ${time}`}
+        accessibilityHint={onEdit ? editLabel : undefined}
+        style={styles.entry}
       >
-        <Icon name={ICONS[entry.kind]} color={palette.ember500} size={18} />
-      </View>
-      <View style={styles.entryText}>
-        <Text style={[styles.entryName, { color: colors.textPrimary }]} numberOfLines={1}>
-          {name}
-        </Text>
-        <Text style={[styles.entryTime, { color: colors.textSecondary }]} numberOfLines={1}>
-          {`${label} · ${time}`}
-        </Text>
-      </View>
-      {onRemove ? (
-        <PressableScale
-          onPress={onRemove}
-          accessibilityRole="button"
-          accessibilityLabel={removeLabel}
-          style={styles.entryRemove}
+        <View
+          style={[
+            styles.entryIcon,
+            { backgroundColor: scheme === 'dark' ? colors.surfaceMuted : palette.ember100 },
+          ]}
         >
-          <Icon name="close" color={colors.textSecondary} size={16} strokeWidth={2.4} />
-        </PressableScale>
-      ) : (
-        <View style={styles.entryEnd} />
-      )}
+          <Icon name={ICONS[entry.kind]} color={palette.ember500} size={18} />
+        </View>
+        <View style={styles.entryText}>
+          <Text style={[styles.entryName, { color: colors.textPrimary }]} numberOfLines={1}>
+            {name}
+          </Text>
+          <Text style={[styles.entryTime, { color: colors.textSecondary }]} numberOfLines={1}>
+            {`${label} · ${time}`}
+          </Text>
+        </View>
+        {onEdit ? (
+          <View style={[styles.editBadge, { backgroundColor: colors.surfaceMuted }]}>
+            <Icon name="pencil" color={colors.textSecondary} size={15} strokeWidth={2.2} />
+          </View>
+        ) : (
+          <View style={styles.entryEnd} />
+        )}
+      </PressableScale>
     </Animated.View>
   );
 }
@@ -727,8 +817,34 @@ const styles = StyleSheet.create({
     fontWeight: typography.weight.semibold,
     fontVariant: ['tabular-nums'],
   },
-  entryRemove: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   entryEnd: { width: 4 },
+  editBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  kinds: { flexDirection: 'row', gap: spacing.sm },
+  kind: {
+    flex: 1,
+    height: 64,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  kindText: { fontSize: 12, fontWeight: typography.weight.heavy },
+  deleteLink: {
+    height: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: -spacing.sm,
+  },
+  deleteText: { fontSize: 15, fontWeight: typography.weight.bold },
   entryText: { flex: 1, minWidth: 0, gap: 2 },
   entryName: { fontSize: 15, fontWeight: typography.weight.heavy, textAlign: 'left' },
   list: { maxHeight: 6 * 60 - 30 },

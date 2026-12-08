@@ -60,7 +60,8 @@ export function WaterScreen() {
   const { profile } = useProfileState();
   const [drop, setDrop] = useState(0);
   const [burst, setBurst] = useState(0);
-  const [sheet, setSheet] = useState<'amount' | 'goal' | null>(null);
+  const [sheet, setSheet] = useState<'amount' | 'goal' | 'edit' | null>(null);
+  const [editing, setEditing] = useState<WaterEntry | null>(null);
   const [sheetValue, setSheetValue] = useState(0);
   const [notice, setNotice] = useState<UndoNotice | null>(null);
   const browser = useDayBrowser(data?.date);
@@ -145,11 +146,18 @@ export function WaterScreen() {
     showNotice(ok ? t('water.removed', { ml: format(entry.ml) }) : t('auth.errors.network'));
   };
 
+  const openEdit = (entry: WaterEntry) => {
+    setEditing(entry);
+    setSheetValue(entry.ml);
+    setSheet('edit');
+  };
+
   const entries = [...(isToday ? data.entries : (past.data?.entries ?? []))].reverse();
   const dayTitle = isToday
     ? t('water.today')
     : formatDay(date, i18n.language, { weekday: 'long', day: 'numeric', month: 'long' });
   const isGoalSheet = sheet === 'goal';
+  const isEditSheet = sheet === 'edit';
   const range = isGoalSheet ? GOAL_RANGE : AMOUNT_RANGE;
 
   return (
@@ -306,48 +314,64 @@ export function WaterScreen() {
               </Text>
             </View>
           ) : (
-            entries.map((entry, i) => (
-              <View
-                key={entry.id}
-                style={[
-                  styles.entry,
-                  i > 0 && {
-                    borderTopWidth: StyleSheet.hairlineWidth,
-                    borderTopColor: colors.border,
-                  },
-                ]}
-              >
-                <View
-                  style={[
-                    styles.entryIcon,
-                    { backgroundColor: scheme === 'dark' ? colors.surfaceMuted : palette.water100 },
-                  ]}
-                >
-                  <Icon name={iconFor(entry.ml)} color={palette.water500} size={18} />
-                </View>
-                <Text
-                  style={[styles.entryMl, { color: colors.textPrimary }]}
-                >{`${format(entry.ml)} ${t('water.ml')}`}</Text>
-                <Text style={[styles.entryTime, { color: colors.textSecondary }]}>
-                  {new Date(entry.at).toLocaleTimeString(i18n.language, {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </Text>
-                {isToday ? (
+            <ScrollView
+              style={styles.list}
+              nestedScrollEnabled
+              showsVerticalScrollIndicator={entries.length > 5}
+            >
+              {entries.map((entry, i) => {
+                const canEdit = isToday && !entry.id.startsWith('local-');
+                const amount = `${format(entry.ml)} ${t('water.ml')}`;
+                const time = new Date(entry.at).toLocaleTimeString(i18n.language, {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                });
+                return (
                   <PressableScale
-                    onPress={() => void remove(entry)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('water.remove', { ml: entry.ml })}
-                    style={styles.entryRemove}
+                    key={entry.id}
+                    onPress={canEdit ? () => openEdit(entry) : undefined}
+                    disabled={!canEdit}
+                    pressedScale={0.98}
+                    accessibilityRole={canEdit ? 'button' : undefined}
+                    accessibilityLabel={`${amount}, ${time}`}
+                    accessibilityHint={canEdit ? t('water.edit') : undefined}
+                    style={[
+                      styles.entry,
+                      i > 0 && {
+                        borderTopWidth: StyleSheet.hairlineWidth,
+                        borderTopColor: colors.border,
+                      },
+                    ]}
                   >
-                    <Icon name="close" color={colors.textSecondary} size={16} strokeWidth={2.4} />
+                    <View
+                      style={[
+                        styles.entryIcon,
+                        {
+                          backgroundColor:
+                            scheme === 'dark' ? colors.surfaceMuted : palette.water100,
+                        },
+                      ]}
+                    >
+                      <Icon name={iconFor(entry.ml)} color={palette.water500} size={18} />
+                    </View>
+                    <Text style={[styles.entryMl, { color: colors.textPrimary }]}>{amount}</Text>
+                    <Text style={[styles.entryTime, { color: colors.textSecondary }]}>{time}</Text>
+                    {canEdit ? (
+                      <View style={[styles.editBadge, { backgroundColor: colors.surfaceMuted }]}>
+                        <Icon
+                          name="pencil"
+                          color={colors.textSecondary}
+                          size={15}
+                          strokeWidth={2.2}
+                        />
+                      </View>
+                    ) : (
+                      <View style={styles.entryEnd} />
+                    )}
                   </PressableScale>
-                ) : (
-                  <View style={styles.entryEnd} />
-                )}
-              </View>
-            ))
+                );
+              })}
+            </ScrollView>
           )}
         </Section>
 
@@ -382,7 +406,9 @@ export function WaterScreen() {
       <BottomSheet
         visible={sheet !== null}
         onClose={() => setSheet(null)}
-        title={isGoalSheet ? t('water.goal') : t('water.addWater')}
+        title={
+          isGoalSheet ? t('water.goal') : isEditSheet ? t('water.editEntry') : t('water.addWater')
+        }
       >
         <View style={styles.sheet}>
           <Stepper
@@ -418,10 +444,17 @@ export function WaterScreen() {
             </PressableScale>
           ) : null}
           <PrimaryButton
-            label={isGoalSheet ? t('water.saveGoal') : t('water.add')}
+            label={
+              isGoalSheet ? t('water.saveGoal') : isEditSheet ? t('water.save') : t('water.add')
+            }
             onPress={() => {
               setSheet(null);
-              if (isGoalSheet) {
+              if (isEditSheet) {
+                if (editing)
+                  void waterActions
+                    .edit(editing.id, sheetValue)
+                    .then((ok) => showNotice(t(ok ? 'water.updated' : 'auth.errors.network')));
+              } else if (isGoalSheet) {
                 void waterActions
                   .saveSettings({ goalMl: sheetValue })
                   .then((ok) => showNotice(t(ok ? 'water.goalSaved' : 'auth.errors.network')));
@@ -430,6 +463,20 @@ export function WaterScreen() {
               }
             }}
           />
+          {isEditSheet && editing ? (
+            <PressableScale
+              onPress={() => {
+                setSheet(null);
+                void remove(editing);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={t('water.remove', { ml: editing.ml })}
+              style={styles.deleteLink}
+            >
+              <Icon name="trash" color={colors.danger} size={18} />
+              <Text style={[styles.deleteText, { color: colors.danger }]}>{t('water.delete')}</Text>
+            </PressableScale>
+          ) : null}
         </View>
       </BottomSheet>
 
@@ -614,7 +661,23 @@ const styles = StyleSheet.create({
     fontWeight: typography.weight.semibold,
     fontVariant: ['tabular-nums'],
   },
-  entryRemove: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  editBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  list: { maxHeight: 5.5 * 52 },
+  deleteLink: {
+    height: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: -spacing.sm,
+  },
+  deleteText: { fontSize: 15, fontWeight: typography.weight.bold },
   entryEnd: { width: 4 },
   sheet: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, gap: spacing.lg },
   suggest: {

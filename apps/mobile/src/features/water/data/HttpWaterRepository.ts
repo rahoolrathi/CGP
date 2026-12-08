@@ -7,6 +7,7 @@ import { AMOUNT_RANGE, GOAL_RANGE, WaterError, type WaterSettings } from './mode
  * Planned API contract (under /api/v1, JSON, RFC 7807 errors with a `code`):
  *   GET    /water                -> WaterOverview (today in Asia/Qatar)
  *   POST   /water/entries        { ml } (Idempotency-Key) -> WaterEntry
+ *   PATCH  /water/entries/{id}   { ml } -> WaterEntry (today's entries only)
  *   DELETE /water/entries/{id}   -> 204 (today's entries only)
  *   PATCH  /water/settings       Partial<WaterSettings> -> WaterSettings
  *   GET    /water/days/{date}    -> WaterDayDetail (last year only)
@@ -53,6 +54,12 @@ export class HttpWaterRepository implements WaterRepository {
 
   add(ml: number, idempotencyKey: string) {
     return call(() => apiRequest('POST', '/water/entries', entry, { ml }, { idempotencyKey }));
+  }
+
+  edit(entryId: string, ml: number) {
+    return call(() =>
+      apiRequest('PATCH', `/water/entries/${encodeURIComponent(entryId)}`, entry, { ml }),
+    );
   }
 
   async remove(entryId: string) {

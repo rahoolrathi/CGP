@@ -98,6 +98,31 @@ export const waterActions = {
     }
   },
 
+  /** Changes an amount at once; rolls back if the server refuses. */
+  async edit(entryId: string, ml: number): Promise<boolean> {
+    const data = state.data;
+    const before = data?.entries.find((e) => e.id === entryId);
+    if (!data || !before) return false;
+    const put = (next: WaterEntry) => {
+      const now = state.data;
+      if (now)
+        set({
+          data: withEntries(
+            now,
+            now.entries.map((e) => (e.id === entryId ? next : e)),
+          ),
+        });
+    };
+    put({ ...before, ml });
+    try {
+      put(await waterRepository.edit(entryId, ml));
+      return true;
+    } catch {
+      put(before);
+      return false;
+    }
+  },
+
   async saveSettings(patch: Partial<WaterSettings>): Promise<boolean> {
     const data = state.data;
     if (!data) return false;

@@ -19,4 +19,10 @@ public sealed record AddCaloriesRequest(
     [EnumDataType(typeof(CalorieKind))] CalorieKind Kind,
     [MaxLength(CalorieEntry.MaxNameLength)] string? Name = null);
 
+/// <summary>Replaces an entry's amount, type and name (a missing name clears it).</summary>
+public sealed record EditCaloriesRequest(
+    [Range(10, 3_000)] int Kcal,
+    [EnumDataType(typeof(CalorieKind))] CalorieKind Kind,
+    [MaxLength(CalorieEntry.MaxNameLength)] string? Name = null);
+
 public sealed record CalorieSettingsPatch([Range(1_000, 5_000)] int? GoalKcal, bool? Reminders);

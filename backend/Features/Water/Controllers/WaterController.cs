@@ -28,6 +28,10 @@ public sealed class WaterController(WaterService water) : ControllerBase
     public Task<WaterEntryDto> Add(AddWaterRequest request, CancellationToken cancellationToken) =>
         water.AddAsync(User.GetEmployeeId(), request.Ml, cancellationToken);
 
+    [HttpPatch("entries/{id:guid}")]
+    public Task<WaterEntryDto> Edit(Guid id, EditWaterRequest request, CancellationToken cancellationToken) =>
+        water.EditAsync(User.GetEmployeeId(), id, request.Ml, cancellationToken);
+
     [HttpDelete("entries/{id:guid}")]
     public async Task<IActionResult> Remove(Guid id, CancellationToken cancellationToken)
     {

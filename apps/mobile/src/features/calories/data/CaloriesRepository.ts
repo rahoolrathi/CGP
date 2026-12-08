@@ -16,6 +16,12 @@ export interface CaloriesRepository {
     name: string | null,
     idempotencyKey: string,
   ): Promise<CalorieEntry>;
+  edit(
+    entryId: string,
+    kcal: number,
+    kind: CalorieKind,
+    name: string | null,
+  ): Promise<CalorieEntry>;
   remove(entryId: string): Promise<void>;
   /** A past day's log (Qatar day, yyyy-MM-dd). */
   day(date: string): Promise<CalorieDayDetail>;

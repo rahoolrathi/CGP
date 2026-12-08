@@ -73,6 +73,22 @@ public sealed class WaterService(AppDbContext db, NotificationService notificati
         return new WaterEntryDto(entry.Id.ToString(), entry.Ml, entry.At);
     }
 
+    /// <summary>Changes the amount of one of today's drinks.</summary>
+    public async Task<WaterEntryDto> EditAsync(Guid me, Guid id, int ml, CancellationToken cancellationToken)
+    {
+        if (ml % 50 != 0)
+        {
+            throw AppException.BadRequest(AppConstants.ErrorCodes.BadRequest);
+        }
+
+        var today = Today();
+        var entry = await db.Set<WaterEntry>().FirstOrDefaultAsync(e => e.Id == id && e.EmployeeId == me && e.Date == today, cancellationToken)
+            ?? throw AppException.NotFound(AppConstants.ErrorCodes.NotFoundCamel);
+        entry.Ml = ml;
+        await db.SaveChangesAsync(cancellationToken);
+        return new WaterEntryDto(entry.Id.ToString(), entry.Ml, entry.At);
+    }
+
     /// <summary>Only today's entries can be removed.</summary>
     public async Task RemoveAsync(Guid me, Guid id, CancellationToken cancellationToken)
     {

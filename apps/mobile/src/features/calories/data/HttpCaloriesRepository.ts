@@ -13,6 +13,7 @@ import {
  * API contract (under /api/v1, JSON, RFC 7807 errors with a `code`):
  *   GET    /calories               -> CalorieOverview (today in Asia/Qatar)
  *   POST   /calories/entries       { kcal, kind, name? } (Idempotency-Key) -> CalorieEntry
+ *   PATCH  /calories/entries/{id}  { kcal, kind, name? } -> CalorieEntry (today only)
  *   DELETE /calories/entries/{id}  -> 204 (today's entries only)
  *   PATCH  /calories/settings      Partial<CalorieSettings> -> CalorieSettings
  *   GET    /calories/days/{date}   -> CalorieDayDetail (last year only)
@@ -67,6 +68,13 @@ export class HttpCaloriesRepository implements CaloriesRepository {
   add(kcal: number, kindValue: CalorieKind, name: string | null, idempotencyKey: string) {
     const body = { kcal, kind: kindValue, ...(name ? { name: name.slice(0, NAME_MAX) } : {}) };
     return call(() => apiRequest('POST', '/calories/entries', entry, body, { idempotencyKey }));
+  }
+
+  edit(entryId: string, kcal: number, kindValue: CalorieKind, name: string | null) {
+    const body = { kcal, kind: kindValue, ...(name ? { name: name.slice(0, NAME_MAX) } : {}) };
+    return call(() =>
+      apiRequest('PATCH', `/calories/entries/${encodeURIComponent(entryId)}`, entry, body),
+    );
   }
 
   async remove(entryId: string) {

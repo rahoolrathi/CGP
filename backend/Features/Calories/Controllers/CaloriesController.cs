@@ -28,6 +28,10 @@ public sealed class CaloriesController(CalorieService calories) : ControllerBase
     public Task<CalorieEntryDto> Add(AddCaloriesRequest request, CancellationToken cancellationToken) =>
         calories.AddAsync(User.GetEmployeeId(), request.Kcal, request.Kind, request.Name, cancellationToken);
 
+    [HttpPatch("entries/{id:guid}")]
+    public Task<CalorieEntryDto> Edit(Guid id, EditCaloriesRequest request, CancellationToken cancellationToken) =>
+        calories.EditAsync(User.GetEmployeeId(), id, request, cancellationToken);
+
     [HttpDelete("entries/{id:guid}")]
     public async Task<IActionResult> Remove(Guid id, CancellationToken cancellationToken)
     {

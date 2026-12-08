@@ -65,6 +65,24 @@ public sealed class CalorieService(AppDbContext db, TimeProvider clock)
         return new CalorieEntryDto(entry.Id.ToString(), entry.Kcal, entry.Kind, entry.Name, entry.At);
     }
 
+    /// <summary>Changes one of today's entries.</summary>
+    public async Task<CalorieEntryDto> EditAsync(Guid me, Guid id, EditCaloriesRequest request, CancellationToken cancellationToken)
+    {
+        if (!Enum.IsDefined(request.Kind))
+        {
+            throw AppException.BadRequest(AppConstants.ErrorCodes.BadRequest);
+        }
+
+        var today = Today();
+        var entry = await db.Set<CalorieEntry>().FirstOrDefaultAsync(e => e.Id == id && e.EmployeeId == me && e.Date == today, cancellationToken)
+            ?? throw AppException.NotFound(AppConstants.ErrorCodes.NotFoundCamel);
+        entry.Kcal = request.Kcal;
+        entry.Kind = request.Kind;
+        entry.Name = CleanName(request.Name);
+        await db.SaveChangesAsync(cancellationToken);
+        return new CalorieEntryDto(entry.Id.ToString(), entry.Kcal, entry.Kind, entry.Name, entry.At);
+    }
+
     /// <summary>Only today's entries can be removed.</summary>
     public async Task RemoveAsync(Guid me, Guid id, CancellationToken cancellationToken)
     {

@@ -1723,7 +1723,12 @@
     "suggested": "Suggested {{ml}} ml",
     "suggestedFor": "Suggested {{ml}} ml · {{kg}} kg",
     "a11y": "{{ml}} of {{goal}} millilitres, {{percent}} percent",
-    "loadError": "Couldn't load your water log."
+    "loadError": "Couldn't load your water log.",
+    "edit": "Tap to edit",
+    "editEntry": "Edit drink",
+    "save": "Save",
+    "delete": "Delete",
+    "updated": "Updated"
   },
   "calories": {
     "title": "Calories",
@@ -1760,7 +1765,12 @@
       "snack": "Snack",
       "meal": "Meal",
       "other": "Food"
-    }
+    },
+    "edit": "Tap to edit",
+    "editEntry": "Edit entry",
+    "save": "Save",
+    "delete": "Delete",
+    "updated": "Updated"
   },
   "tracker": {
     "today": "Today",

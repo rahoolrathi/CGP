@@ -89,6 +89,34 @@ export const caloriesActions = {
     }
   },
 
+  /** Changes an entry at once; rolls back if the server refuses. */
+  async edit(
+    entryId: string,
+    kcal: number,
+    kind: CalorieKind,
+    name: string | null,
+  ): Promise<boolean> {
+    const before = state.data?.entries.find((e) => e.id === entryId);
+    if (!before) return false;
+    const put = (next: CalorieEntry) =>
+      update((now) =>
+        withEntries(
+          now,
+          now.entries.map((e) => (e.id === entryId ? next : e)),
+        ),
+      );
+    const clean = name?.trim() || null;
+    put({ ...before, kcal, kind, name: clean });
+    try {
+      const saved = await caloriesRepository.edit(entryId, kcal, kind, clean);
+      put({ ...saved, ...(before.localKey ? { localKey: before.localKey } : {}) });
+      return true;
+    } catch {
+      put(before);
+      return false;
+    }
+  },
+
   async remove(entryId: string): Promise<boolean> {
     const data = state.data;
     const entry = data?.entries.find((e) => e.id === entryId);
