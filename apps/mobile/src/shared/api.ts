@@ -59,6 +59,14 @@ async function exchange(refreshToken: string): Promise<TokenResponse | 'rejected
   return tokenResponseSchema.parse(await response.json());
 }
 
+/** The session's access token for the live connection, refreshed when needed. Null when signed out. */
+export function sessionAccessToken(): Promise<string | null> {
+  return getAccessToken(exchange);
+}
+
+/** Where the live-updates hub lives. */
+export const hubUrl = `${baseUrl}/api/v1/hub`;
+
 function send(
   method: string,
   path: string,

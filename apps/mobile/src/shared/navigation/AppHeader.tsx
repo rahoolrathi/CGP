@@ -1,8 +1,9 @@
 import { minTouchTarget, radius, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, StyleSheet, View } from 'react-native';
+import { useReduceMotion } from '../useReduceMotion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
 import { BrandMark } from '../ui/BrandMark';
@@ -107,29 +108,82 @@ export function AppHeader({
         style={[styles.button, { backgroundColor: buttonBackground }]}
       >
         <Icon name="bell" color={iconColor} size={24} />
-        {unread > 0 && (
-          <View
-            style={[
-              styles.unread,
-              { backgroundColor: colors.primary, borderColor: buttonBackground },
-            ]}
-          />
-        )}
+        <UnreadBadge count={unread} ring={overlay ? colors.surface : colors.surfaceMuted} />
       </PressableScale>
     </View>
+  );
+}
+
+/** Unread count on the bell. Pops in, and bumps each time a new one arrives. */
+function UnreadBadge({ count, ring }: { count: number; ring: string }) {
+  const { colors } = useTheme();
+  const { i18n } = useTranslation();
+  const reduceMotion = useReduceMotion();
+  const [scale] = useState(() => new Animated.Value(count > 0 ? 1 : 0));
+  const previous = useRef(count);
+
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = count;
+    if (count === before) return;
+    if (reduceMotion) {
+      scale.setValue(count > 0 ? 1 : 0);
+      return;
+    }
+    const animation =
+      count === 0
+        ? Animated.timing(scale, { toValue: 0, duration: 160, useNativeDriver: true })
+        : Animated.sequence([
+            Animated.timing(scale, {
+              toValue: before === 0 ? 0 : 1.25,
+              duration: before === 0 ? 0 : 110,
+              useNativeDriver: true,
+            }),
+            Animated.spring(scale, {
+              toValue: 1,
+              friction: 4,
+              tension: 160,
+              useNativeDriver: true,
+            }),
+          ]);
+    animation.start();
+    return () => animation.stop();
+  }, [count, reduceMotion, scale]);
+
+  const label =
+    count > 99 ? `${(99).toLocaleString(i18n.language)}+` : count.toLocaleString(i18n.language);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      importantForAccessibility="no-hide-descendants"
+      style={[
+        styles.unread,
+        { backgroundColor: colors.primary, borderColor: ring, transform: [{ scale }] },
+      ]}
+    >
+      {count > 0 ? (
+        <Animated.Text style={[styles.unreadText, { color: colors.onPrimary }]} numberOfLines={1}>
+          {label}
+        </Animated.Text>
+      ) : null}
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   unread: {
     position: 'absolute',
-    top: 11,
-    end: 12,
-    width: 10,
-    height: 10,
-    borderRadius: 5,
+    top: 4,
+    end: 2,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 5,
+    borderRadius: 10,
     borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  unreadText: { fontSize: 11, lineHeight: 13, fontWeight: typography.weight.heavy },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',

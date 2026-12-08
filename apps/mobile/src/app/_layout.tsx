@@ -13,6 +13,7 @@ import { LanguageSwitchOverlay } from '../shared/ui/LanguageSwitchOverlay';
 import { OfflineBanner } from '../shared/ui/OfflineBanner';
 import { OfflineSheet } from '../shared/ui/OfflineSheet';
 import { PushBridge } from '../shared/push';
+import { RealtimeBridge } from '../shared/realtime';
 
 // Optional so a dev build made before this module was added keeps running.
 const navigationBar = requireOptionalNativeModule<{
@@ -67,6 +68,7 @@ function ThemedStack() {
       {/* Covers every cold start and the restart a language switch needs, so the first
           route and its redirects never flash through. */}
       {signedIn && <PushBridge />}
+      {signedIn && <RealtimeBridge />}
       <OfflineBanner />
       <OfflineSheet />
       <LaunchSplash onFinish={() => setLaunched(true)} />

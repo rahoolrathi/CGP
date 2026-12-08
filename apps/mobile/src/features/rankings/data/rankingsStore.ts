@@ -80,6 +80,11 @@ export const rankingsActions = {
     set({ refreshing: false });
   },
 
+  /** Live update from the server: quietly reloads what the screen shows, once it was opened. */
+  async live(): Promise<void> {
+    if (state.status[currentKey(state)] === 'ready') await loadCurrent(true);
+  },
+
   setTab(tab: RankingTab) {
     if (tab === state.tab) return;
     set({ tab });

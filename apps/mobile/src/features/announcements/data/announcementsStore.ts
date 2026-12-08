@@ -32,6 +32,11 @@ export const announcementsActions = {
     }
   },
 
+  /** Live update from the server: reloads once Home has loaded them. */
+  async live() {
+    if (state.status !== 'idle') await announcementsActions.load();
+  },
+
   async markRead(id: string) {
     const before = state.items.find((a) => a.id === id);
     if (!before) {

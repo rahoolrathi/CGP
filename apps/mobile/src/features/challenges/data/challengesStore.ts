@@ -163,6 +163,18 @@ export const challengesActions = {
   loadDetail: (id: string) => loadDetail(id),
   retryDetail: (id: string) => loadDetail(id, true),
 
+  /** Live update from the server: quietly reloads the list and that challenge, if loaded. */
+  async live(id?: string): Promise<void> {
+    if (state.list) await loadList(true);
+    if (!id || !state.details[id]) return;
+    try {
+      const detail = await challengesRepository.getChallenge(id);
+      set({ details: { ...state.details, [id]: detail } });
+    } catch {
+      // The next live update or pull-to-refresh tries again.
+    }
+  },
+
   join: (id: string) => changeParticipation(id, true),
   leave: (id: string) => changeParticipation(id, false),
 

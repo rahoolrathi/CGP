@@ -13,6 +13,7 @@
   "dependencies": {
     "@cgb/i18n": "workspace:*",
     "@cgb/ui-tokens": "workspace:*",
+    "@microsoft/signalr": "^11.0.0",
     "expo": "~58.1.0",
     "expo-background-task": "~58.0.14",
     "expo-build-properties": "~58.0.12",

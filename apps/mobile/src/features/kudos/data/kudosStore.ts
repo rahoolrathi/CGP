@@ -135,6 +135,39 @@ export const kudosActions = {
     }
   },
 
+  /** Live update: someone posted. Adds new posts on top without moving what is loaded. */
+  async liveCreated() {
+    if (state.status !== 'ready') return;
+    const request = feedRequest;
+    try {
+      const page = await kudosRepository.listFeed(state.filter);
+      if (request !== feedRequest) return;
+      const known = new Set(state.posts.map((p) => p.id));
+      const fresh = page.items.filter((p) => !known.has(p.id));
+      if (fresh.length) set({ posts: [...fresh, ...state.posts] });
+    } catch {
+      // Pull-to-refresh still works.
+    }
+  },
+
+  /** Live update: a post changed (reactions, comments) or an admin took it down. */
+  async liveUpdated(postId: string, hidden: boolean) {
+    if (!findPost(postId)) return;
+    if (hidden) {
+      const opened = Object.fromEntries(
+        Object.entries(state.opened).filter(([id]) => id !== postId),
+      );
+      set({ posts: state.posts.filter((p) => p.id !== postId), opened });
+      return;
+    }
+    try {
+      const post = await kudosRepository.getPost(postId);
+      patchPost(postId, () => post);
+    } catch {
+      // Taken down or unreachable: leave it until the next refresh.
+    }
+  },
+
   /** Loads one post for the details screen when it is not already on the wall. */
   async loadPost(postId: string): Promise<ActionResult> {
     try {

@@ -11,7 +11,10 @@ import { Linking } from 'react-native';
 import type { QatarDay } from './qatarDay';
 
 const recordTypes = ['Steps', 'Distance', 'ActiveCaloriesBurned', 'ExerciseSession'] as const;
-const readPermissions = recordTypes.map((recordType) => ({ accessType: 'read' as const, recordType }));
+const readPermissions = recordTypes.map((recordType) => ({
+  accessType: 'read' as const,
+  recordType,
+}));
 /** Lets the background job read steps while the app is closed (Android 14+, newer Health Connect). */
 const backgroundPermission = {
   accessType: 'read' as const,
