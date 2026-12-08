@@ -39,4 +39,9 @@ public sealed class CalorieSettings
     public int GoalKcal { get; set; } = DefaultGoalKcal;
 
     public bool Reminders { get; set; } = true;
+
+    /// <summary>Minutes after midnight, Qatar time. Default: breakfast 08:00, lunch 13:00, dinner 19:30.</summary>
+    public int[] ReminderMinutes { get; set; } = [.. DefaultReminderMinutes];
+
+    public static readonly int[] DefaultReminderMinutes = [480, 780, 1170];
 }

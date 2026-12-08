@@ -2190,7 +2190,36 @@
   "push": {
     "channels": {
       "announcements": "الإعلانات",
-      "general": "عام"
+      "general": "عام",
+      "reminders": "التذكيرات"
+    }
+  },
+  "reminders": {
+    "hour": "الساعة",
+    "minute": "الدقيقة",
+    "period": "صباحًا أو مساءً",
+    "am": "ص",
+    "pm": "م",
+    "add": "إضافة وقت تذكير",
+    "newTime": "تذكير جديد",
+    "editTime": "تغيير الوقت",
+    "save": "حفظ",
+    "remove": "إزالة",
+    "blocked": "الإشعارات متوقفة لتطبيق CGB Steps.",
+    "turnOn": "تشغيل",
+    "perDay_zero": "لا تذكيرات",
+    "perDay_one": "مرة واحدة يوميًا",
+    "perDay_two": "مرتان يوميًا",
+    "perDay_few": "{{count}} مرات يوميًا",
+    "perDay_many": "{{count}} مرة يوميًا",
+    "perDay_other": "{{count}} مرة يوميًا",
+    "water": {
+      "title": "حان وقت الماء",
+      "body": "كوب الآن يُبقي هدف اليوم على المسار."
+    },
+    "calories": {
+      "title": "سجّل وجبتك",
+      "body": "أضف ما تناولته ليبقى مجموع اليوم دقيقًا."
     }
   }
 }

@@ -59,7 +59,11 @@ async function register(language: string, token?: string) {
 function open(response: Notifications.NotificationResponse) {
   const data = pushData.safeParse(response.notification.request.content.data);
   if (!data.success) return;
-  if (data.data.type === 'announcement' && data.data.targetId) {
+  if (data.data.type === 'waterReminder') {
+    router.push('/water');
+  } else if (data.data.type === 'calorieReminder') {
+    router.push('/calories');
+  } else if (data.data.type === 'announcement' && data.data.targetId) {
     router.push({ pathname: '/notifications', params: { announcement: data.data.targetId } });
   } else {
     router.push('/notifications');
@@ -100,6 +104,8 @@ export function usePush() {
     // A push that arrives while the app is open: refresh what it is about.
     const received = Notifications.addNotificationReceivedListener((notification) => {
       const data = pushData.safeParse(notification.request.content.data);
+      // Water and meal reminders are scheduled on the phone; nothing new on the server.
+      if (data.success && data.data.type.endsWith('Reminder')) return;
       if (data.success && data.data.type === 'announcement') void announcementsActions.load();
       void notificationsActions.load(true);
     });

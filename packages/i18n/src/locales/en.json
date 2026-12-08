@@ -2066,7 +2066,32 @@
   "push": {
     "channels": {
       "announcements": "Announcements",
-      "general": "General"
+      "general": "General",
+      "reminders": "Reminders"
+    }
+  },
+  "reminders": {
+    "hour": "Hour",
+    "minute": "Minute",
+    "period": "AM or PM",
+    "am": "AM",
+    "pm": "PM",
+    "add": "Add a reminder time",
+    "newTime": "New reminder",
+    "editTime": "Change time",
+    "save": "Save",
+    "remove": "Remove",
+    "blocked": "Notifications are off for CGB Steps.",
+    "turnOn": "Turn on",
+    "perDay_one": "Once a day",
+    "perDay_other": "{{count}} times a day",
+    "water": {
+      "title": "Time for water",
+      "body": "A glass now keeps today's goal on track."
+    },
+    "calories": {
+      "title": "Log your meal",
+      "body": "Add what you ate so today's total stays right."
     }
   }
 }

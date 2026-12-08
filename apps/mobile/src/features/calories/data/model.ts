@@ -29,7 +29,10 @@ export interface CalorieDayDetail {
 
 export interface CalorieSettings {
   goalKcal: number;
+  /** Meal reminders on or off; the phone schedules them at reminderTimes. */
   reminders: boolean;
+  /** "HH:mm" in Qatar time, sorted, at most 8. */
+  reminderTimes: string[];
 }
 
 export interface CalorieOverview {

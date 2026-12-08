@@ -24,6 +24,7 @@ public sealed class CalorieSettingsConfiguration : IEntityTypeConfiguration<Calo
     {
         builder.ToTable("calorie_settings");
         builder.HasKey(s => s.EmployeeId);
+        builder.Property(s => s.ReminderMinutes).HasDefaultValueSql("'{480,780,1170}'::integer[]");
         builder.HasOne<Employee>().WithMany().HasForeignKey(s => s.EmployeeId).OnDelete(DeleteBehavior.Cascade);
     }
 }

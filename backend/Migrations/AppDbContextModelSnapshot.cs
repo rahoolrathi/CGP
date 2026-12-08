@@ -947,6 +947,13 @@ namespace CgbSteps.Api.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("goal_kcal");
 
+                    b.PrimitiveCollection<int[]>("ReminderMinutes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer[]")
+                        .HasColumnName("reminder_minutes")
+                        .HasDefaultValueSql("'{480,780,1170}'::integer[]");
+
                     b.Property<bool>("Reminders")
                         .HasColumnType("boolean")
                         .HasColumnName("reminders");
@@ -2020,6 +2027,13 @@ namespace CgbSteps.Api.Migrations
                     b.Property<int>("GoalMl")
                         .HasColumnType("integer")
                         .HasColumnName("goal_ml");
+
+                    b.PrimitiveCollection<int[]>("ReminderMinutes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer[]")
+                        .HasColumnName("reminder_minutes")
+                        .HasDefaultValueSql("'{600,720,840,960,1080,1200}'::integer[]");
 
                     b.Property<bool>("Reminders")
                         .HasColumnType("boolean")

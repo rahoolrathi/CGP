@@ -22,6 +22,7 @@ public sealed class WaterSettingsConfiguration : IEntityTypeConfiguration<WaterS
     {
         builder.ToTable("water_settings");
         builder.HasKey(s => s.EmployeeId);
+        builder.Property(s => s.ReminderMinutes).HasDefaultValueSql("'{600,720,840,960,1080,1200}'::integer[]");
         builder.HasOne<Employee>().WithMany().HasForeignKey(s => s.EmployeeId).OnDelete(DeleteBehavior.Cascade);
     }
 }

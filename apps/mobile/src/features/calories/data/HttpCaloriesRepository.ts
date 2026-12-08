@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { reminderTimesSchema } from '../../../shared/reminders/times';
 import { apiRequest } from '../../../shared/api';
 import type { CaloriesRepository } from './CaloriesRepository';
 import {
@@ -36,6 +37,7 @@ const entry = z.object({
 const settings = z.object({
   goalKcal: z.number().int().min(1_000).max(GOAL_RANGE.max),
   reminders: z.boolean(),
+  reminderTimes: reminderTimesSchema,
 });
 const calorieDay = z.object({
   date: day,

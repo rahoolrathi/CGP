@@ -13,7 +13,7 @@ import { UndoBar, type UndoNotice } from '../../shared/ui/UndoBar';
 import { PrimaryButton } from '../auth/ui/PrimaryButton';
 import { suggestedWaterMl } from '../profile/data';
 import { profileActions, useProfileState } from '../profile/data/profileStore';
-import { Section, Stepper, Toggle, Row } from '../profile/ui/controls';
+import { Section, Stepper } from '../profile/ui/controls';
 import {
   AMOUNT_RANGE,
   GOAL_RANGE,
@@ -28,6 +28,7 @@ import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
 import { formatDay } from '../../shared/dates';
 import { DayBar } from '../../shared/tracker/DayBar';
+import { ReminderCard } from '../../shared/tracker/ReminderCard';
 import {
   HistoryCard,
   type TrackedDay,
@@ -387,20 +388,14 @@ export function WaterScreen() {
           tint={TINT}
         />
 
-        <Section>
-          <Row
-            icon="bell"
-            label={t('water.reminders')}
-            value={data.settings.reminders ? t('water.remindersOn') : t('water.remindersOff')}
-            end={
-              <Toggle
-                value={data.settings.reminders}
-                label={t('water.reminders')}
-                onChange={(reminders) => void waterActions.saveSettings({ reminders })}
-              />
-            }
-          />
-        </Section>
+        <ReminderCard
+          kind="water"
+          enabled={data.settings.reminders}
+          times={data.settings.reminderTimes}
+          tint={TINT}
+          onSave={waterActions.saveSettings}
+          onError={showNotice}
+        />
       </ScrollView>
 
       <BottomSheet

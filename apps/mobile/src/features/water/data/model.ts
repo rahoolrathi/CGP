@@ -22,8 +22,10 @@ export interface WaterDayDetail {
 
 export interface WaterSettings {
   goalMl: number;
-  /** Gentle reminders every two hours between 9:00 and 21:00 Qatar time. */
+  /** Reminders on or off. The phone schedules them at reminderTimes and skips the rest of a day once the goal is met. */
   reminders: boolean;
+  /** "HH:mm" in Qatar time, sorted, at most 8. */
+  reminderTimes: string[];
 }
 
 export interface WaterOverview {

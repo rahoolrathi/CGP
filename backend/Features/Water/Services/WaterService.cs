@@ -42,7 +42,7 @@ public sealed class WaterService(AppDbContext db, NotificationService notificati
             streak++;
         }
 
-        return new WaterOverview(today, entries, week, new WaterSettingsDto(settings.GoalMl, settings.Reminders), streak);
+        return new WaterOverview(today, entries, week, ToDto(settings), streak);
     }
 
     public async Task<WaterEntryDto> AddAsync(Guid me, int ml, CancellationToken cancellationToken)
@@ -116,9 +116,17 @@ public sealed class WaterService(AppDbContext db, NotificationService notificati
 
         settings.GoalMl = patch.GoalMl ?? settings.GoalMl;
         settings.Reminders = patch.Reminders ?? settings.Reminders;
+        if (patch.ReminderTimes is { } times)
+        {
+            settings.ReminderMinutes = ReminderTimes.Parse(times);
+        }
+
         await db.SaveChangesAsync(cancellationToken);
-        return new WaterSettingsDto(settings.GoalMl, settings.Reminders);
+        return ToDto(settings);
     }
+
+    private static WaterSettingsDto ToDto(WaterSettings settings) =>
+        new(settings.GoalMl, settings.Reminders, ReminderTimes.Format(settings.ReminderMinutes));
 
     private async Task<WaterSettings> SettingsAsync(Guid me, CancellationToken cancellationToken) =>
         await db.Set<WaterSettings>().AsNoTracking().FirstOrDefaultAsync(s => s.EmployeeId == me, cancellationToken)

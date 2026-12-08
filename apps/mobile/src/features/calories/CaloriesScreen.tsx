@@ -16,7 +16,7 @@ import { UndoBar, type UndoNotice } from '../../shared/ui/UndoBar';
 import { useReduceMotion } from '../../shared/useReduceMotion';
 import { PrimaryButton } from '../auth/ui/PrimaryButton';
 import { AuthField } from '../auth/ui/AuthField';
-import { Row, Section, Stepper, Toggle } from '../profile/ui/controls';
+import { Section, Stepper } from '../profile/ui/controls';
 import {
   AMOUNT_RANGE,
   GOAL_RANGE,
@@ -31,6 +31,7 @@ import {
 } from './data';
 import { formatDay } from '../../shared/dates';
 import { DayBar } from '../../shared/tracker/DayBar';
+import { ReminderCard } from '../../shared/tracker/ReminderCard';
 import {
   HistoryCard,
   type TrackedDay,
@@ -382,22 +383,14 @@ export function CaloriesScreen() {
         </FadeUp>
 
         <FadeUp delay={260}>
-          <Section>
-            <Row
-              icon="bell"
-              label={t('calories.reminders')}
-              value={
-                data.settings.reminders ? t('calories.remindersOn') : t('calories.remindersOff')
-              }
-              end={
-                <Toggle
-                  value={data.settings.reminders}
-                  label={t('calories.reminders')}
-                  onChange={(reminders) => void caloriesActions.saveSettings({ reminders })}
-                />
-              }
-            />
-          </Section>
+          <ReminderCard
+            kind="calories"
+            enabled={data.settings.reminders}
+            times={data.settings.reminderTimes}
+            tint={TINT}
+            onSave={caloriesActions.saveSettings}
+            onError={showNotice}
+          />
         </FadeUp>
       </ScrollView>
 

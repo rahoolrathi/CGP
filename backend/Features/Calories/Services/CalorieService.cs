@@ -42,7 +42,7 @@ public sealed class CalorieService(AppDbContext db, TimeProvider clock)
             streak++;
         }
 
-        return new CalorieOverview(today, entries, week, new CalorieSettingsDto(settings.GoalKcal, settings.Reminders), streak);
+        return new CalorieOverview(today, entries, week, ToDto(settings), streak);
     }
 
     public async Task<CalorieEntryDto> AddAsync(Guid me, int kcal, CalorieKind kind, string? name, CancellationToken cancellationToken)
@@ -110,9 +110,17 @@ public sealed class CalorieService(AppDbContext db, TimeProvider clock)
 
         settings.GoalKcal = patch.GoalKcal ?? settings.GoalKcal;
         settings.Reminders = patch.Reminders ?? settings.Reminders;
+        if (patch.ReminderTimes is { } times)
+        {
+            settings.ReminderMinutes = ReminderTimes.Parse(times);
+        }
+
         await db.SaveChangesAsync(cancellationToken);
-        return new CalorieSettingsDto(settings.GoalKcal, settings.Reminders);
+        return ToDto(settings);
     }
+
+    private static CalorieSettingsDto ToDto(CalorieSettings settings) =>
+        new(settings.GoalKcal, settings.Reminders, ReminderTimes.Format(settings.ReminderMinutes));
 
     private async Task<CalorieSettings> SettingsAsync(Guid me, CancellationToken cancellationToken) =>
         await db.Set<CalorieSettings>().AsNoTracking().FirstOrDefaultAsync(s => s.EmployeeId == me, cancellationToken)

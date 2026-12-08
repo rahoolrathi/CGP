@@ -7,7 +7,7 @@ public sealed record CalorieEntryDto(string Id, int Kcal, CalorieKind Kind, stri
 
 public sealed record CalorieDay(DateOnly Date, int Kcal, int GoalKcal);
 
-public sealed record CalorieSettingsDto(int GoalKcal, bool Reminders);
+public sealed record CalorieSettingsDto(int GoalKcal, bool Reminders, IReadOnlyList<string> ReminderTimes);
 
 /// <summary>One past (or today's) day with its log, for browsing history.</summary>
 public sealed record CalorieDayDetail(DateOnly Date, int Kcal, int GoalKcal, IReadOnlyList<CalorieEntryDto> Entries);
@@ -25,4 +25,8 @@ public sealed record EditCaloriesRequest(
     [EnumDataType(typeof(CalorieKind))] CalorieKind Kind,
     [MaxLength(CalorieEntry.MaxNameLength)] string? Name = null);
 
-public sealed record CalorieSettingsPatch([Range(1_000, 5_000)] int? GoalKcal, bool? Reminders);
+/// <summary>ReminderTimes: up to 8 "HH:mm" times (Qatar), on 5-minute steps; replaces the list.</summary>
+public sealed record CalorieSettingsPatch(
+    [Range(1_000, 5_000)] int? GoalKcal,
+    bool? Reminders,
+    [MaxLength(8)] IReadOnlyList<string>? ReminderTimes = null);

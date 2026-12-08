@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { reminderTimesSchema } from '../../../shared/reminders/times';
 import { apiRequest } from '../../../shared/api';
 import type { WaterRepository } from './WaterRepository';
 import { AMOUNT_RANGE, GOAL_RANGE, WaterError, type WaterSettings } from './model';
@@ -23,6 +24,7 @@ const entry = z.object({
 const settings = z.object({
   goalMl: z.number().int().min(GOAL_RANGE.min).max(GOAL_RANGE.max),
   reminders: z.boolean(),
+  reminderTimes: reminderTimesSchema,
 });
 const waterDay = z.object({
   date: day,
