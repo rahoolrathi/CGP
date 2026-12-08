@@ -1,3 +1,4 @@
+using CgbSteps.Api.Features.Auth.Entities;
 using CgbSteps.Api.Common.Data;
 using CgbSteps.Api.Common.Dtos;
 using CgbSteps.Api.Common.Helpers;
@@ -42,7 +43,8 @@ public sealed class EmployeeRepository(AppDbContext db, TimeProvider clock) : IE
                 e.Id, e.EmployeeId, e.FullName, e.WorkEmail, e.DepartmentId, e.Department.Name, e.CreatedAt,
                 db.Accounts.Any(a => a.EmployeeId == e.Id),
                 db.Devices.Count(d => d.Account.EmployeeId == e.Id && !d.IsAdminSession && d.RevokedAt == null
-                    && db.RefreshTokens.Any(t => t.DeviceId == d.Id && t.UsedAt == null && t.ExpiresAt > now))))
+                    && db.RefreshTokens.Any(t => t.DeviceId == d.Id && t.UsedAt == null && t.ExpiresAt > now)),
+                e.AdminOnSignUp || db.Accounts.Any(a => a.EmployeeId == e.Id && a.Role == AccountRole.Admin)))
             .ToListAsync(cancellationToken);
 
         return new PagedResponse<EmployeeResponse>(items, query.Page, query.PageSize, total);
@@ -58,7 +60,8 @@ public sealed class EmployeeRepository(AppDbContext db, TimeProvider clock) : IE
                 e.Id, e.EmployeeId, e.FullName, e.WorkEmail, e.DepartmentId, e.Department.Name, e.CreatedAt,
                 db.Accounts.Any(a => a.EmployeeId == e.Id),
                 db.Devices.Count(d => d.Account.EmployeeId == e.Id && !d.IsAdminSession && d.RevokedAt == null
-                    && db.RefreshTokens.Any(t => t.DeviceId == d.Id && t.UsedAt == null && t.ExpiresAt > now))))
+                    && db.RefreshTokens.Any(t => t.DeviceId == d.Id && t.UsedAt == null && t.ExpiresAt > now)),
+                e.AdminOnSignUp || db.Accounts.Any(a => a.EmployeeId == e.Id && a.Role == AccountRole.Admin)))
             .FirstOrDefaultAsync(cancellationToken);
     }
 

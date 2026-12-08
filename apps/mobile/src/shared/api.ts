@@ -1,3 +1,4 @@
+import i18next from 'i18next';
 import { Platform } from 'react-native';
 import type { z } from 'zod';
 import { getAccessToken, tokenResponseSchema, type TokenResponse } from './authTokens';
@@ -79,6 +80,8 @@ function send(
     headers: {
       Accept: 'application/json',
       'X-Device-Name': deviceName,
+      // Emails the server sends (sign-up codes) follow the app language.
+      'Accept-Language': i18next.language?.startsWith('ar') ? 'ar' : 'en',
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       ...(options.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),

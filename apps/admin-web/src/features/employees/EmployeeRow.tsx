@@ -5,7 +5,8 @@ import { Icon } from '../../ui/Icon';
 import { useFeedback } from '../../ui/feedback';
 import { DepartmentTile, Person } from '../../ui/people';
 import { DepartmentSelect } from './DepartmentSelect';
-import { useChangeDepartment, useDeleteEmployee, type Employee } from './employeesApi';
+import { useSession } from '../auth/authApi';
+import { useChangeDepartment, useDeleteEmployee, useSetAdmin, type Employee } from './employeesApi';
 
 export function EmployeeRow({
   employee,
@@ -18,7 +19,39 @@ export function EmployeeRow({
   const { confirm, toast } = useFeedback();
   const changeDepartment = useChangeDepartment();
   const deleteEmployee = useDeleteEmployee();
-  const busy = changeDepartment.isPending || deleteEmployee.isPending;
+  const setAdmin = useSetAdmin();
+  const session = useSession();
+  const isMe = session.data?.employee.id === employee.id;
+  const busy = changeDepartment.isPending || deleteEmployee.isPending || setAdmin.isPending;
+
+  const toggleAdmin = async () => {
+    const admin = !employee.isAdmin;
+    const answer = await confirm({
+      title: t(admin ? 'admin.employees.confirmMakeAdmin' : 'admin.employees.confirmRemoveAdmin', {
+        name: employee.fullName,
+      }),
+      icon: 'shield',
+      body: admin
+        ? t(
+            employee.hasAccount
+              ? 'admin.employees.makeAdminHint'
+              : 'admin.employees.makeAdminLaterHint',
+          )
+        : undefined,
+      confirmLabel: t(admin ? 'admin.employees.makeAdmin' : 'admin.employees.removeAdmin'),
+      danger: !admin,
+    });
+    if (answer.ok) {
+      setAdmin.mutate(
+        { id: employee.id, admin },
+        {
+          onError,
+          onSuccess: () =>
+            toast(t(admin ? 'admin.employees.adminAdded' : 'admin.employees.adminRemoved')),
+        },
+      );
+    }
+  };
 
   const move = (departmentId: string) => {
     if (departmentId && departmentId !== employee.departmentId) {
@@ -49,7 +82,10 @@ export function EmployeeRow({
   return (
     <tr>
       <td>
-        <Person id={employee.id} name={employee.fullName} sub={employee.employeeId} />
+        <span className="cell-status">
+          <Person id={employee.id} name={employee.fullName} sub={employee.employeeId} />
+          {employee.isAdmin ? <Chip tone="maroon">{t('admin.employees.adminBadge')}</Chip> : null}
+        </span>
       </td>
       <td dir="ltr" className="muted">
         {employee.workEmail}
@@ -87,6 +123,18 @@ export function EmployeeRow({
       </td>
       <td className="muted num">{formatDate(employee.createdAt, i18n.language)}</td>
       <td className="actions">
+        {isMe ? null : (
+          <IconButton
+            icon="shield"
+            variant={employee.isAdmin ? 'outlined' : 'plain'}
+            small
+            label={t(
+              employee.isAdmin ? 'admin.employees.removeAdmin' : 'admin.employees.makeAdmin',
+            )}
+            onClick={() => void toggleAdmin()}
+            disabled={busy}
+          />
+        )}
         <IconButton
           icon="trash"
           variant="danger"

@@ -9,6 +9,8 @@ public interface IAuthRepository
     /// <summary>Looks up by the company employee ID (for example CGB1001), with the department.</summary>
     Task<Employee?> FindEmployeeAsync(string employeeId, CancellationToken cancellationToken);
 
+    Task<Employee?> FindEmployeeAsync(Guid id, CancellationToken cancellationToken);
+
     Task<Account?> FindAccountAsync(string employeeId, CancellationToken cancellationToken);
 
     Task<Account?> FindAccountAsync(Guid employeeId, CancellationToken cancellationToken);

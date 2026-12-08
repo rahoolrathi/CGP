@@ -63,4 +63,6 @@ public sealed class Account
     }
 
     public void MakeAdmin() => Role = AccountRole.Admin;
+
+    public void RemoveAdmin() => Role = AccountRole.Employee;
 }

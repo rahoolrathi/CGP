@@ -1,6 +1,7 @@
 namespace CgbSteps.Api.Features.Employees.Dtos;
 
 /// <param name="ActiveDevices">Phones currently signed in: not signed out, holding an unused, unexpired refresh token.</param>
+/// <param name="IsAdmin">An admin account, or made an admin before signing up.</param>
 public sealed record EmployeeResponse(
     Guid Id,
     string EmployeeId,
@@ -10,4 +11,7 @@ public sealed record EmployeeResponse(
     string DepartmentName,
     DateTimeOffset CreatedAt,
     bool HasAccount,
-    int ActiveDevices);
+    int ActiveDevices,
+    bool IsAdmin);
+
+public sealed record SetAdminRequest(bool Admin);

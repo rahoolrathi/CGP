@@ -15,4 +15,7 @@ public interface IEmployeeService
         CancellationToken cancellationToken);
 
     Task DeleteAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>Grants or removes admin. Someone without an account becomes admin when they sign up.</summary>
+    Task<EmployeeResponse> SetAdminAsync(Guid id, bool admin, Guid actorId, CancellationToken cancellationToken);
 }

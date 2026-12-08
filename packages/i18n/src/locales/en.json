@@ -226,7 +226,16 @@
         "pending": "Not yet"
       },
       "devices_one": "Signed in on {{count}} phone",
-      "devices_other": "Signed in on {{count}} phones"
+      "devices_other": "Signed in on {{count}} phones",
+      "adminBadge": "Admin",
+      "makeAdmin": "Make admin",
+      "removeAdmin": "Remove admin",
+      "confirmMakeAdmin": "Make {{name}} an admin?",
+      "confirmRemoveAdmin": "Remove admin from {{name}}?",
+      "makeAdminHint": "They can sign in to this dashboard and will set up an authenticator app first.",
+      "makeAdminLaterHint": "They haven't signed up yet. Their account will be an admin once they do.",
+      "adminAdded": "Admin added",
+      "adminRemoved": "Admin removed"
     },
     "signIn": {
       "title": "Admin sign in",
@@ -564,7 +573,8 @@
       "wrongCode": "That code is not right. Try the newest code from your app.",
       "code_expired": "The sign-in took too long. Start again.",
       "alreadyEnrolled": "Two-step sign-in is already set up. Start again and enter your code.",
-      "stepUpRequired": "Enter your authenticator code to confirm this action."
+      "stepUpRequired": "Enter your authenticator code to confirm this action.",
+      "own_admin_role": "You can't change your own admin access."
     }
   },
   "identity": {

@@ -12,7 +12,7 @@ public interface IAuthService
 
     Task<SignInResponse> StartSessionAsync(Account account, string deviceName, bool adminOnly, DateTimeOffset now, CancellationToken cancellationToken);
 
-    Task SendCodeAsync(SendCodeRequest request, CancellationToken cancellationToken);
+    Task SendCodeAsync(SendCodeRequest request, bool arabic, CancellationToken cancellationToken);
 
     Task<TicketResponse> VerifyCodeAsync(VerifyCodeRequest request, CancellationToken cancellationToken);
 

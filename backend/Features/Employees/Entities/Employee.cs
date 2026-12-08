@@ -24,6 +24,9 @@ public sealed class Employee
 
     public DateTimeOffset CreatedAt { get; private set; }
 
+    /// <summary>Made an admin before signing up: their account is created as an admin.</summary>
+    public bool AdminOnSignUp { get; private set; }
+
     public static Employee Create(
         string employeeId,
         string fullName,
@@ -39,4 +42,6 @@ public sealed class Employee
     };
 
     public void ChangeDepartment(Guid departmentId) => DepartmentId = departmentId;
+
+    public void SetAdminOnSignUp(bool admin) => AdminOnSignUp = admin;
 }

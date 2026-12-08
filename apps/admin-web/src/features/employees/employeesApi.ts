@@ -14,6 +14,8 @@ const employeeSchema = z.object({
   hasAccount: z.boolean(),
   /** Phones signed in right now. */
   activeDevices: z.number().int().nonnegative().default(0),
+  /** Admin, or will be one when they sign up. */
+  isAdmin: z.boolean().default(false),
 });
 
 const employeePageSchema = z.object({
@@ -92,6 +94,15 @@ export function useDeleteEmployee() {
   const refresh = useRefresh();
   return useMutation({
     mutationFn: (id: string) => apiDelete(`/employees/${id}`),
+    onSuccess: refresh,
+  });
+}
+
+export function useSetAdmin() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: ({ id, admin }: { id: string; admin: boolean }) =>
+      apiSend('PUT', `/employees/${id}/admin`, employeeSchema, { admin }),
     onSuccess: refresh,
   });
 }

@@ -69,7 +69,7 @@ public sealed partial class AuthService(
         return account;
     }
 
-    public async Task SendCodeAsync(SendCodeRequest request, CancellationToken cancellationToken)
+    public async Task SendCodeAsync(SendCodeRequest request, bool arabic, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         var purpose = ParsePurpose(request.Purpose);
@@ -98,7 +98,7 @@ public sealed partial class AuthService(
         auth.Add(VerificationCode.Create(id, employee.Id, purpose, HashCode(id, code), now));
         await auth.SaveChangesAsync(cancellationToken);
 
-        await email.SendCodeAsync(employee.EmployeeId, workEmail.AddressFor(employee.WorkEmail), purpose, code, cancellationToken);
+        await email.SendCodeAsync(employee.EmployeeId, workEmail.AddressFor(employee.WorkEmail), purpose, code, arabic, cancellationToken);
     }
 
     public async Task<TicketResponse> VerifyCodeAsync(VerifyCodeRequest request, CancellationToken cancellationToken)
@@ -143,7 +143,14 @@ public sealed partial class AuthService(
             throw Expired;
         }
 
-        auth.Add(Account.Create(ticket.EmployeeId, PasswordHasher.Hash(request.Password), now));
+        var created = Account.Create(ticket.EmployeeId, PasswordHasher.Hash(request.Password), now);
+        if (await auth.FindEmployeeAsync(ticket.EmployeeId, cancellationToken) is { AdminOnSignUp: true } employee)
+        {
+            created.MakeAdmin();
+            employee.SetAdminOnSignUp(false);
+        }
+
+        auth.Add(created);
         await auth.SaveChangesAsync(cancellationToken);
 
         var account = await auth.FindAccountAsync(ticket.EmployeeId, cancellationToken) ?? throw Expired;

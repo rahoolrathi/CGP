@@ -9,6 +9,8 @@ namespace CgbSteps.Api.Common.Data;
 /// employees), badge and coin settings, admin accounts and the audit log.
 /// Run with: dotnet run -- clean-data            (reports what would go)
 ///           dotnet run -- clean-data --confirm  (deletes it)
+/// Add --all-accounts to remove admin accounts too (their MFA goes with them); then make the
+/// next admin with make-admin after they sign up.
 /// </summary>
 public sealed partial class DevDataCleaner(AppDbContext db, IHostEnvironment environment, ILogger<DevDataCleaner> logger)
 {
@@ -19,12 +21,12 @@ public sealed partial class DevDataCleaner(AppDbContext db, IHostEnvironment env
         "challenge_reminders", "challenge_standings", "challenge_participants", "challenges",
         "person_rankings", "department_rankings",
         "employee_badges", "announcement_receipts", "announcements", "notifications", "notification_preferences",
-        "water_entries", "water_settings", "support_reports",
+        "water_entries", "water_settings", "calorie_entries", "calorie_settings", "support_reports",
         "coin_ledger", "daily_activities", "employee_profiles",
         "idempotency_records", "verification_codes",
     ];
 
-    public async Task RunAsync(bool confirm, CancellationToken cancellationToken)
+    public async Task RunAsync(bool confirm, bool allAccounts, CancellationToken cancellationToken)
     {
         if (!environment.IsDevelopment())
         {
@@ -45,11 +47,11 @@ public sealed partial class DevDataCleaner(AppDbContext db, IHostEnvironment env
             LogTable(logger, table, count);
         }
 
-        var employeeAccounts = db.Accounts.Where(a => a.Role != AccountRole.Admin);
+        var employeeAccounts = allAccounts ? db.Accounts : db.Accounts.Where(a => a.Role != AccountRole.Admin);
         var accountIds = employeeAccounts.Select(a => a.Id);
         var accountCount = await employeeAccounts.LongCountAsync(cancellationToken);
         var deviceCount = await db.Devices.LongCountAsync(d => accountIds.Contains(d.AccountId), cancellationToken);
-        LogTable(logger, "accounts (employees, admins kept)", accountCount);
+        LogTable(logger, allAccounts ? "accounts (all, admins too)" : "accounts (employees, admins kept)", accountCount);
         LogTable(logger, "devices of those accounts", deviceCount);
 
         if (!confirm)

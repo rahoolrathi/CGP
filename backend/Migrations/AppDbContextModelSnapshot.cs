@@ -1337,6 +1337,10 @@ namespace CgbSteps.Api.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("AdminOnSignUp")
+                        .HasColumnType("boolean")
+                        .HasColumnName("admin_on_sign_up");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");

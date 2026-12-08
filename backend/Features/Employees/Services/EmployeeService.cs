@@ -101,6 +101,51 @@ public sealed class EmployeeService(
         await realtime.SendToUserAsync(id, RealtimeHub.SessionEndedEvent, new { reason = "accountRemoved" }, cancellationToken);
     }
 
+    public async Task<EmployeeResponse> SetAdminAsync(Guid id, bool admin, Guid actorId, CancellationToken cancellationToken)
+    {
+        // Removing your own admin could leave nobody able to sign in to the dashboard.
+        if (id == actorId)
+        {
+            throw AppException.BadRequest(AppConstants.ErrorCodes.OwnAdminRole);
+        }
+
+        var employee = await employees.GetByIdAsync(id, cancellationToken)
+            ?? throw AppException.NotFound(AppConstants.ErrorCodes.EmployeeNotFound);
+        var account = await db.Accounts.FirstOrDefaultAsync(a => a.EmployeeId == id, cancellationToken);
+        var endedDevices = new List<Guid>();
+        if (account is null)
+        {
+            employee.SetAdminOnSignUp(admin);
+        }
+        else if (admin)
+        {
+            account.MakeAdmin();
+        }
+        else
+        {
+            account.RemoveAdmin();
+            employee.SetAdminOnSignUp(false);
+            // End their dashboard sessions now; their phone stays signed in.
+            var now = clock.GetUtcNow();
+            var adminDevices = await db.Devices
+                .Where(d => d.AccountId == account.Id && d.IsAdminSession && d.RevokedAt == null)
+                .ToListAsync(cancellationToken);
+            foreach (var device in adminDevices)
+            {
+                device.Revoke(now);
+                endedDevices.Add(device.Id);
+            }
+        }
+
+        await employees.SaveChangesAsync(cancellationToken);
+        foreach (var deviceId in endedDevices)
+        {
+            sessionGuard.Forget(deviceId);
+        }
+
+        return await GetResponseAsync(id, cancellationToken);
+    }
+
     private async Task<EmployeeResponse> GetResponseAsync(Guid id, CancellationToken cancellationToken) =>
         await employees.GetResponseByIdAsync(id, cancellationToken)
         ?? throw AppException.NotFound(AppConstants.ErrorCodes.EmployeeNotFound);

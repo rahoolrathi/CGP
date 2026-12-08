@@ -1,3 +1,4 @@
+using CgbSteps.Api.Common.Helpers;
 using CgbSteps.Api.Features.Auth.Dtos;
 using CgbSteps.Api.Features.Auth.Helpers;
 using CgbSteps.Api.Features.Auth.Interfaces;
@@ -22,7 +23,7 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> SendCode(SendCodeRequest request, CancellationToken cancellationToken)
     {
-        await authService.SendCodeAsync(request, cancellationToken);
+        await authService.SendCodeAsync(request, Request.PrefersArabic(), cancellationToken);
         return Accepted();
     }
 

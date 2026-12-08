@@ -50,6 +50,13 @@ public sealed class EmployeesController(
         return NoContent();
     }
 
+    /// <summary>Make someone an admin, or remove it. Not for yourself.</summary>
+    [HttpPut("{id:guid}/admin")]
+    [StepUp]
+    [Audited("employee.setAdmin")]
+    public Task<EmployeeResponse> SetAdmin(Guid id, SetAdminRequest request, CancellationToken cancellationToken) =>
+        employeeService.SetAdminAsync(id, request.Admin, User.GetEmployeeId(), cancellationToken);
+
     /// <summary>Upload a CSV with the header employeeId,fullName,workEmail,department.</summary>
     [HttpPost("import")]
     [Audited("employee.import")]

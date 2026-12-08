@@ -3,7 +3,7 @@ using CgbSteps.Api.Features.Employees.Helpers;
 
 namespace CgbSteps.Api.Features.Auth.Services;
 
-/// <summary>Run with: dotnet run -- make-admin CGB1001. The employee must have signed up first.</summary>
+/// <summary>Run with: dotnet run -- make-admin CGB1001. Someone who hasn't signed up yet becomes admin when they do.</summary>
 public sealed partial class MakeAdminCommand(IAuthRepository auth, ILogger<MakeAdminCommand> logger)
 {
     public async Task<bool> RunAsync(string employeeId, CancellationToken cancellationToken)
@@ -12,8 +12,17 @@ public sealed partial class MakeAdminCommand(IAuthRepository auth, ILogger<MakeA
         var account = await auth.FindAccountAsync(id, cancellationToken);
         if (account is null)
         {
-            LogNoAccount(logger, id);
-            return false;
+            var employee = await auth.FindEmployeeAsync(id, cancellationToken);
+            if (employee is null)
+            {
+                LogNoEmployee(logger, id);
+                return false;
+            }
+
+            employee.SetAdminOnSignUp(true);
+            await auth.SaveChangesAsync(cancellationToken);
+            LogOnSignUp(logger, id);
+            return true;
         }
 
         account.MakeAdmin();
@@ -22,8 +31,11 @@ public sealed partial class MakeAdminCommand(IAuthRepository auth, ILogger<MakeA
         return true;
     }
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "{EmployeeId} has no account yet. Sign up first, then run make-admin again")]
-    private static partial void LogNoAccount(ILogger logger, string employeeId);
+    [LoggerMessage(Level = LogLevel.Error, Message = "{EmployeeId} is not on the roster")]
+    private static partial void LogNoEmployee(ILogger logger, string employeeId);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "{EmployeeId} has no account yet and will be an admin once they sign up")]
+    private static partial void LogOnSignUp(ILogger logger, string employeeId);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "{EmployeeId} is now an admin")]
     private static partial void LogDone(ILogger logger, string employeeId);

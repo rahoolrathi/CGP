@@ -6,7 +6,7 @@ namespace CgbSteps.Api.Features.Auth.Services;
 /// <summary>Stand-in until SMTP is added: writes the code to the log, and only in Development.</summary>
 public sealed partial class LogEmailSender(IHostEnvironment environment, ILogger<LogEmailSender> logger) : IEmailSender
 {
-    public Task SendCodeAsync(string employeeId, string email, CodePurpose purpose, string code, CancellationToken cancellationToken)
+    public Task SendCodeAsync(string employeeId, string email, CodePurpose purpose, string code, bool arabic, CancellationToken cancellationToken)
     {
         if (environment.IsDevelopment())
         {

@@ -185,6 +185,12 @@ function employeeRoutes(method: string, parts: string[], query: URLSearchParams,
     audit('employee.changeDepartment', employee.id);
     return ok(employee);
   }
+  if (method === 'PUT' && parts[1] === 'admin') {
+    if (needsStepUp()) return problem(403, 'stepUpRequired');
+    Object.assign(employee, { isAdmin: body.admin === true });
+    audit('employee.setAdmin', employee.id);
+    return ok(employee);
+  }
   if (method === 'DELETE') {
     if (needsStepUp()) return problem(403, 'stepUpRequired');
     db.employees = db.employees.filter((e) => e !== employee);
