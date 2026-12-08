@@ -11,7 +11,13 @@ import { Linking } from 'react-native';
 import type { QatarDay } from './qatarDay';
 
 const recordTypes = ['Steps', 'Distance', 'ActiveCaloriesBurned', 'ExerciseSession'] as const;
-const permissions = recordTypes.map((recordType) => ({ accessType: 'read' as const, recordType }));
+const readPermissions = recordTypes.map((recordType) => ({ accessType: 'read' as const, recordType }));
+/** Lets the background job read steps while the app is closed (Android 14+, newer Health Connect). */
+const backgroundPermission = {
+  accessType: 'read' as const,
+  recordType: 'BackgroundAccessPermission' as const,
+};
+const permissions = [...readPermissions, backgroundPermission];
 
 export type HealthStatus = 'unavailable' | 'needsUpdate' | 'needsPermission' | 'ready';
 
@@ -33,6 +39,13 @@ export async function getHealthStatus(): Promise<HealthStatus> {
   const granted = await getGrantedPermissions();
   const hasSteps = granted.some((p) => p.recordType === 'Steps' && p.accessType === 'read');
   return hasSteps ? 'ready' : 'needsPermission';
+}
+
+/** Whether Health Connect lets this app read while it is in the background. */
+export async function hasBackgroundAccess(): Promise<boolean> {
+  await initialize();
+  const granted = await getGrantedPermissions();
+  return granted.some((p) => p.recordType === 'BackgroundAccessPermission');
 }
 
 export async function askForPermission(): Promise<HealthStatus> {

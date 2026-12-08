@@ -2,9 +2,11 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { AppState } from 'react-native';
 import { syncActivity, type ActivityDay } from './activityApi';
+import { DAYS_TO_SYNC, startBackgroundSync, syncStepsQuietly } from './backgroundSync';
 import {
   askForPermission,
   getHealthStatus,
+  hasBackgroundAccess,
   openHealthConnectStore,
   readDays,
   type DayTotals,
@@ -12,9 +14,8 @@ import {
 } from './healthConnect';
 import { lastQatarDays } from './qatarDay';
 import { connectivity } from '../../shared/network/connectivity';
+import { preferences } from '../../shared/storage';
 import { sessionActions } from '../auth/data/session';
-
-const DAYS_TO_SYNC = 7;
 
 type SyncState = 'idle' | 'syncing' | 'synced' | 'offline';
 
@@ -27,6 +28,8 @@ async function setUpAfterSignIn(status: HealthStatus): Promise<HealthStatus> {
   const setup = sessionActions.healthSetup();
   if (setup === 'none' || setup === 'asking') return status;
   if (status === 'needsPermission') {
+    // The same dialog asks for background access, so the one-time ask below is not needed.
+    preferences.set('healthBackgroundAsked', '1');
     sessionActions.setHealthSetup('asking');
     try {
       return await askForPermission();
@@ -44,8 +47,29 @@ async function setUpAfterSignIn(status: HealthStatus): Promise<HealthStatus> {
 }
 
 /**
+ * People who connected before background sync existed were never asked for background
+ * access. Ask them once, then leave it to Health Connect's own settings.
+ */
+async function askForBackgroundOnce(): Promise<void> {
+  if (preferences.get('healthBackgroundAsked') === '1') return;
+  if (sessionActions.healthSetup() !== 'none') return;
+  if (await hasBackgroundAccess()) {
+    preferences.set('healthBackgroundAsked', '1');
+    return;
+  }
+  preferences.set('healthBackgroundAsked', '1');
+  sessionActions.setHealthSetup('asking');
+  try {
+    await askForPermission();
+  } finally {
+    sessionActions.setHealthSetup('none');
+  }
+}
+
+/**
  * Reads the last 7 days from Health Connect, shows them right away, then sends them
- * to the server. Runs each time the screen comes into focus or the app comes back.
+ * to the server. Runs each time the screen comes into focus, the app comes back or goes to the
+ * background; while the app is closed, the background job keeps syncing.
  */
 export function useActivity(employeeId: string) {
   const [health, setHealth] = useState<HealthStatus | 'checking'>('checking');
@@ -59,6 +83,8 @@ export function useActivity(employeeId: string) {
     const status = await setUpAfterSignIn(found).catch((): HealthStatus => found);
     if (status !== found) setHealth(status);
     if (status !== 'ready') return;
+    await askForBackgroundOnce().catch(() => undefined);
+    void startBackgroundSync();
 
     const totals = await readDays(lastQatarDays(DAYS_TO_SYNC));
     setDays(totals);
@@ -77,15 +103,18 @@ export function useActivity(employeeId: string) {
   useFocusEffect(
     useCallback(() => {
       void refresh();
-      // Coming back from the Play Store or Health Connect settings.
+      // Coming back from the Play Store or Health Connect settings, and one last send
+      // on the way out so the server has the latest count before the background job runs.
       const sub = AppState.addEventListener('change', (next) => {
         if (next === 'active') void refresh();
+        else if (next === 'background') void syncStepsQuietly(employeeId).catch(() => undefined);
       });
       return () => sub.remove();
-    }, [refresh]),
+    }, [refresh, employeeId]),
   );
 
   const connect = useCallback(async () => {
+    preferences.set('healthBackgroundAsked', '1');
     const status = await askForPermission();
     setHealth(status);
     if (status === 'ready') await refresh();
