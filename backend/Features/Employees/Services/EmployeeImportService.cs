@@ -16,7 +16,8 @@ public sealed class EmployeeImportService(
 {
     public const long MaxFileBytes = 2 * 1024 * 1024;
     private const int MaxRows = 10_000;
-    private static readonly string[] Columns = ["employeeId", "fullName", "workEmail", "department"];
+    /// <summary>Required columns; workEmail is optional (employees then give it at sign-up).</summary>
+    private static readonly string[] Columns = ["employeeId", "fullName", "department"];
 
     public async Task<ImportEmployeesResponse> ImportAsync(IFormFile? file, CancellationToken cancellationToken)
     {
@@ -44,7 +45,7 @@ public sealed class EmployeeImportService(
 
         var (takenIds, takenEmails) = await employees.FindExistingAsync(
             rows.Select(r => r.EmployeeId).ToList(),
-            rows.Select(r => r.WorkEmail).ToList(),
+            rows.Select(r => r.WorkEmail).OfType<string>().ToList(),
             cancellationToken);
 
         var departmentsByName = new Dictionary<string, Department>(StringComparer.OrdinalIgnoreCase);
@@ -58,7 +59,7 @@ public sealed class EmployeeImportService(
 
         foreach (var row in rows)
         {
-            if (takenIds.Contains(row.EmployeeId) || takenEmails.Contains(row.WorkEmail))
+            if (takenIds.Contains(row.EmployeeId) || (row.WorkEmail is not null && takenEmails.Contains(row.WorkEmail)))
             {
                 skipped++;
                 continue;
@@ -118,15 +119,16 @@ public sealed class EmployeeImportService(
                 continue;
             }
 
-            string Field(string name) => column[name] < fields.Length ? fields[column[name]] : string.Empty;
+            string Field(string name) => column.TryGetValue(name, out var at) && at < fields.Length ? fields[at] : string.Empty;
 
             var employeeId = EmployeeRules.NormalizeEmployeeId(Field("employeeId"));
             var fullName = Field("fullName").Trim();
-            var workEmail = EmployeeRules.NormalizeEmail(Field("workEmail"));
+            var typedEmail = Field("workEmail").Trim();
+            var workEmail = typedEmail.Length == 0 ? null : EmployeeRules.NormalizeEmail(typedEmail);
             var department = Field("department").Trim();
 
             var error = Validate(employeeId, fullName, workEmail, department)
-                ?? (seenIds.Add(employeeId) && seenEmails.Add(workEmail) ? null : AppConstants.ErrorCodes.DuplicateInFile);
+                ?? (seenIds.Add(employeeId) && (workEmail is null || seenEmails.Add(workEmail)) ? null : AppConstants.ErrorCodes.DuplicateInFile);
 
             if (error is not null)
             {
@@ -140,7 +142,7 @@ public sealed class EmployeeImportService(
         return rows;
     }
 
-    private static string? Validate(string employeeId, string fullName, string workEmail, string department)
+    private static string? Validate(string employeeId, string fullName, string? workEmail, string department)
     {
         if (!EmployeeRules.IsValidEmployeeId(employeeId))
         {
@@ -152,7 +154,7 @@ public sealed class EmployeeImportService(
             return AppConstants.ErrorCodes.InvalidFullName;
         }
 
-        if (!EmployeeRules.IsValidEmail(workEmail))
+        if (workEmail is not null && !EmployeeRules.IsValidEmail(workEmail))
         {
             return AppConstants.ErrorCodes.InvalidWorkEmail;
         }
@@ -160,5 +162,5 @@ public sealed class EmployeeImportService(
         return EmployeeRules.IsValidDepartmentName(department) ? null : AppConstants.ErrorCodes.InvalidDepartment;
     }
 
-    private sealed record RosterRow(string EmployeeId, string FullName, string WorkEmail, string Department);
+    private sealed record RosterRow(string EmployeeId, string FullName, string? WorkEmail, string Department);
 }

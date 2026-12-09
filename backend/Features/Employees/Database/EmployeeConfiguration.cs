@@ -16,7 +16,7 @@ public sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 
         builder.Property(e => e.FullName).HasMaxLength(200).IsRequired();
 
-        builder.Property(e => e.WorkEmail).HasMaxLength(254).IsRequired();
+        builder.Property(e => e.WorkEmail).HasMaxLength(254);
         builder.HasIndex(e => e.WorkEmail).IsUnique();
 
         builder.HasOne(e => e.Department)

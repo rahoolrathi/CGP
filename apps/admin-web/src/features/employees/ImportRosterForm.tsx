@@ -27,7 +27,7 @@ export function ImportRosterForm({ onDone }: { onDone: () => void }) {
             {file ? file.name : t('admin.employees.import.choose')}
           </strong>
           <span className="person__sub" dir="ltr">
-            employeeId, fullName, workEmail, department
+            employeeId, fullName, department, workEmail?
           </span>
         </span>
         <input

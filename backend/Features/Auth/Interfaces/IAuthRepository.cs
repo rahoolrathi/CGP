@@ -11,6 +11,9 @@ public interface IAuthRepository
 
     Task<Employee?> FindEmployeeAsync(Guid id, CancellationToken cancellationToken);
 
+    /// <summary>Whether another employee already has this work email.</summary>
+    Task<bool> WorkEmailTakenAsync(string workEmail, Guid exceptEmployeeId, CancellationToken cancellationToken);
+
     Task<Account?> FindAccountAsync(string employeeId, CancellationToken cancellationToken);
 
     Task<Account?> FindAccountAsync(Guid employeeId, CancellationToken cancellationToken);

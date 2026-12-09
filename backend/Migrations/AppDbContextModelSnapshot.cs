@@ -1362,7 +1362,6 @@ namespace CgbSteps.Api.Migrations
                         .HasColumnName("full_name");
 
                     b.Property<string>("WorkEmail")
-                        .IsRequired()
                         .HasMaxLength(254)
                         .HasColumnType("character varying(254)")
                         .HasColumnName("work_email");

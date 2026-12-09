@@ -7,7 +7,7 @@ const employeeSchema = z.object({
   id: z.string(),
   employeeId: z.string(),
   fullName: z.string(),
-  workEmail: z.string(),
+  workEmail: z.string().nullable(),
   departmentId: z.string(),
   departmentName: z.string(),
   createdAt: z.string(),
@@ -44,7 +44,8 @@ export interface EmployeeFilters {
 export interface NewEmployee {
   employeeId: string;
   fullName: string;
-  workEmail: string;
+  /** Null: the employee gives it at sign-up. */
+  workEmail: string | null;
   departmentId: string;
 }
 

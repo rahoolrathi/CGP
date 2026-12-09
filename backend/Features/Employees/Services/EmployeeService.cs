@@ -31,7 +31,7 @@ public sealed class EmployeeService(
         CancellationToken cancellationToken)
     {
         var employeeId = EmployeeRules.NormalizeEmployeeId(request.EmployeeId);
-        var workEmail = EmployeeRules.NormalizeEmail(request.WorkEmail);
+        var workEmail = string.IsNullOrWhiteSpace(request.WorkEmail) ? null : EmployeeRules.NormalizeEmail(request.WorkEmail);
         var departmentId = request.DepartmentId!.Value;
 
         if (await departments.GetByIdAsync(departmentId, cancellationToken) is null)
@@ -44,7 +44,7 @@ public sealed class EmployeeService(
             throw AppException.Conflict(AppConstants.ErrorCodes.EmployeeIdExists);
         }
 
-        if (await employees.WorkEmailExistsAsync(workEmail, cancellationToken))
+        if (workEmail is not null && await employees.WorkEmailExistsAsync(workEmail, cancellationToken))
         {
             throw AppException.Conflict(AppConstants.ErrorCodes.WorkEmailExists);
         }

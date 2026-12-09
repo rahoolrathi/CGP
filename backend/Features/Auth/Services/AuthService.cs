@@ -5,6 +5,7 @@ using CgbSteps.Api.Features.Auth.Dtos;
 using CgbSteps.Api.Features.Auth.Entities;
 using CgbSteps.Api.Features.Auth.Helpers;
 using CgbSteps.Api.Features.Auth.Interfaces;
+using CgbSteps.Api.Features.Employees.Entities;
 using CgbSteps.Api.Features.Employees.Helpers;
 
 namespace CgbSteps.Api.Features.Auth.Services;
@@ -74,7 +75,8 @@ public sealed partial class AuthService(
         var now = clock.GetUtcNow();
         var purpose = ParsePurpose(request.Purpose);
         var employee = await auth.FindEmployeeAsync(EmployeeRules.NormalizeEmployeeId(request.EmployeeId), cancellationToken);
-        if (employee is null || !workEmail.Matches(employee.WorkEmail, request.Email))
+        var address = employee is null ? null : await CodeAddressAsync(employee, request.Email, purpose, cancellationToken);
+        if (employee is null || address is null)
         {
             return;
         }
@@ -95,10 +97,10 @@ public sealed partial class AuthService(
         latest?.Expire(now);
         var code = SecretHelper.NewCode();
         var id = Guid.CreateVersion7();
-        auth.Add(VerificationCode.Create(id, employee.Id, purpose, HashCode(id, code), now));
+        auth.Add(VerificationCode.Create(id, employee.Id, purpose, HashCode(id, code, address), now));
         await auth.SaveChangesAsync(cancellationToken);
 
-        await email.SendCodeAsync(employee.EmployeeId, workEmail.AddressFor(employee.WorkEmail), purpose, code, arabic, cancellationToken);
+        await email.SendCodeAsync(employee.EmployeeId, address, purpose, code, arabic, cancellationToken);
     }
 
     public async Task<TicketResponse> VerifyCodeAsync(VerifyCodeRequest request, CancellationToken cancellationToken)
@@ -106,7 +108,8 @@ public sealed partial class AuthService(
         var now = clock.GetUtcNow();
         var purpose = ParsePurpose(request.Purpose);
         var employee = await auth.FindEmployeeAsync(EmployeeRules.NormalizeEmployeeId(request.EmployeeId), cancellationToken);
-        if (employee is null || !workEmail.Matches(employee.WorkEmail, request.Email))
+        var address = employee is null ? null : await CodeAddressAsync(employee, request.Email, purpose, cancellationToken);
+        if (employee is null || address is null)
         {
             throw WrongCode;
         }
@@ -117,7 +120,7 @@ public sealed partial class AuthService(
             throw Expired;
         }
 
-        if (!SecretHelper.HashEquals(HashCode(code.Id, request.Code), code.CodeHash))
+        if (!SecretHelper.HashEquals(HashCode(code.Id, request.Code, address), code.CodeHash))
         {
             code.RecordWrongAttempt();
             await auth.SaveChangesAsync(cancellationToken);
@@ -126,6 +129,9 @@ public sealed partial class AuthService(
 
         var ticket = SecretHelper.NewToken();
         code.Verify(SecretHelper.Hash(ticket), now);
+
+        // The code reached this inbox, so it is theirs: keep it when the roster had no email.
+        employee.ClaimWorkEmail(address);
         await auth.SaveChangesAsync(cancellationToken);
         return new TicketResponse(ticket);
     }
@@ -331,7 +337,28 @@ public sealed partial class AuthService(
 
     private static CodePurpose ParsePurpose(string value) => value == "reset" ? CodePurpose.Reset : CodePurpose.SignUp;
 
-    private static string HashCode(Guid id, string code) => SecretHelper.Hash($"{id}:{code}");
+    /// <summary>The address is part of the hash, so a code only verifies with the inbox it went to.</summary>
+    private static string HashCode(Guid id, string code, string address) => SecretHelper.Hash($"{id}:{code}:{address}");
+
+    /// <summary>
+    /// Where this employee's code goes, or null if the typed address is not allowed. With a roster
+    /// email it must match it. Without one (the roster had none), a sign-up may use any address at
+    /// the work domain that no other employee has; a reset needs the address saved at sign-up.
+    /// </summary>
+    private async Task<string?> CodeAddressAsync(Employee employee, string typed, CodePurpose purpose, CancellationToken cancellationToken)
+    {
+        if (employee.WorkEmail is { } roster)
+        {
+            return workEmail.Matches(roster, typed) ? workEmail.AddressFor(roster) : null;
+        }
+
+        if (purpose != CodePurpose.SignUp || workEmail.OwnAddress(typed) is not { } own)
+        {
+            return null;
+        }
+
+        return await auth.WorkEmailTakenAsync(own, employee.Id, cancellationToken) ? null : own;
+    }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "A used refresh token was presented; device {DeviceId} was signed out")]
     private static partial void LogReuse(ILogger logger, Guid deviceId);

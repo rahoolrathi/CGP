@@ -29,7 +29,7 @@ public sealed class EmployeeRepository(AppDbContext db, TimeProvider clock) : IE
             employees = employees.Where(e =>
                 EF.Functions.ILike(e.FullName, pattern, LikeHelper.EscapeCharacter)
                 || EF.Functions.ILike(e.EmployeeId, pattern, LikeHelper.EscapeCharacter)
-                || EF.Functions.ILike(e.WorkEmail, pattern, LikeHelper.EscapeCharacter));
+                || (e.WorkEmail != null && EF.Functions.ILike(e.WorkEmail, pattern, LikeHelper.EscapeCharacter)));
         }
 
         var now = clock.GetUtcNow();
@@ -85,8 +85,8 @@ public sealed class EmployeeRepository(AppDbContext db, TimeProvider clock) : IE
             .ToListAsync(cancellationToken);
 
         var takenEmails = await db.Employees
-            .Where(e => workEmails.Contains(e.WorkEmail))
-            .Select(e => e.WorkEmail)
+            .Where(e => e.WorkEmail != null && workEmails.Contains(e.WorkEmail))
+            .Select(e => e.WorkEmail!)
             .ToListAsync(cancellationToken);
 
         return ([.. takenIds], [.. takenEmails]);

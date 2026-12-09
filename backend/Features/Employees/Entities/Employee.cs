@@ -15,8 +15,11 @@ public sealed class Employee
 
     public string FullName { get; private set; } = string.Empty;
 
-    /// <summary>Work email, stored in lower case.</summary>
-    public string WorkEmail { get; private set; } = string.Empty;
+    /// <summary>
+    /// Work email, stored in lower case. Null when the roster had none: the employee then gives
+    /// it at sign-up, and it is saved once they prove they own it with the emailed code.
+    /// </summary>
+    public string? WorkEmail { get; private set; }
 
     public Guid DepartmentId { get; private set; }
 
@@ -30,13 +33,13 @@ public sealed class Employee
     public static Employee Create(
         string employeeId,
         string fullName,
-        string workEmail,
+        string? workEmail,
         Guid departmentId,
         DateTimeOffset now) => new()
     {
         EmployeeId = employeeId,
         FullName = fullName,
-        WorkEmail = workEmail,
+        WorkEmail = string.IsNullOrEmpty(workEmail) ? null : workEmail,
         DepartmentId = departmentId,
         CreatedAt = now,
     };
@@ -44,4 +47,7 @@ public sealed class Employee
     public void ChangeDepartment(Guid departmentId) => DepartmentId = departmentId;
 
     public void SetAdminOnSignUp(bool admin) => AdminOnSignUp = admin;
+
+    /// <summary>Saves the address an employee verified at sign-up, when the roster had none.</summary>
+    public void ClaimWorkEmail(string workEmail) => WorkEmail ??= workEmail;
 }

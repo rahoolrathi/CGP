@@ -15,6 +15,9 @@ public sealed class AuthRepository(AppDbContext db) : IAuthRepository
     public Task<Employee?> FindEmployeeAsync(Guid id, CancellationToken cancellationToken) =>
         db.Employees.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 
+    public Task<bool> WorkEmailTakenAsync(string workEmail, Guid exceptEmployeeId, CancellationToken cancellationToken) =>
+        db.Employees.AnyAsync(e => e.WorkEmail == workEmail && e.Id != exceptEmployeeId, cancellationToken);
+
     public Task<Account?> FindAccountAsync(string employeeId, CancellationToken cancellationToken) =>
         Accounts().FirstOrDefaultAsync(a => a.Employee.EmployeeId == employeeId, cancellationToken);
 

@@ -6,7 +6,7 @@ public sealed record EmployeeResponse(
     Guid Id,
     string EmployeeId,
     string FullName,
-    string WorkEmail,
+    string? WorkEmail,
     Guid DepartmentId,
     string DepartmentName,
     DateTimeOffset CreatedAt,

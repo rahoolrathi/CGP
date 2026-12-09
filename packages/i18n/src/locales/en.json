@@ -237,7 +237,8 @@
       "makeAdminHint": "They can sign in to this dashboard and will set up an authenticator app first.",
       "makeAdminLaterHint": "They haven't signed up yet. Their account will be an admin once they do.",
       "adminAdded": "Admin added",
-      "adminRemoved": "Admin removed"
+      "adminRemoved": "Admin removed",
+      "emailAtSignUp": "Given at sign-up"
     },
     "signIn": {
       "title": "Admin sign in",
@@ -541,7 +542,8 @@
       "endAfterStart": "Must be on or after the start date",
       "stopInvalid": "Each stop needs a name and a distance",
       "fixErrors": "Check the highlighted fields",
-      "autoTranslate": "Write in English or Arabic. It's translated automatically."
+      "autoTranslate": "Write in English or Arabic. It's translated automatically.",
+      "optional": "(optional)"
     }
   },
   "errors": {

@@ -87,11 +87,11 @@ export function EmployeeRow({
           {employee.isAdmin ? <Chip tone="maroon">{t('admin.employees.adminBadge')}</Chip> : null}
         </span>
         <span className="narrow-only muted" dir="ltr">
-          {employee.workEmail}
+          {employee.workEmail ?? t('admin.employees.emailAtSignUp')}
         </span>
       </td>
-      <td dir="ltr" className="muted col-email">
-        {employee.workEmail}
+      <td dir={employee.workEmail ? 'ltr' : undefined} className="muted col-email">
+        {employee.workEmail ?? t('admin.employees.emailAtSignUp')}
       </td>
       <td data-label={t('admin.employees.department')}>
         <DepartmentSelect

@@ -5,12 +5,12 @@ import { useFeedback } from '../../ui/feedback';
 import { DepartmentSelect } from './DepartmentSelect';
 import { useAddEmployee, type NewEmployee } from './employeesApi';
 
-const emptyEmployee: NewEmployee = {
+const emptyEmployee = {
   employeeId: '',
   fullName: '',
   workEmail: '',
   departmentId: '',
-};
+} satisfies Record<keyof NewEmployee, string>;
 
 export function AddEmployeeForm({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
@@ -23,12 +23,15 @@ export function AddEmployeeForm({ onDone }: { onDone: () => void }) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    addEmployee.mutate(employee, {
-      onSuccess: () => {
-        toast(t('admin.employees.added'));
-        onDone();
+    addEmployee.mutate(
+      { ...employee, workEmail: employee.workEmail.trim() || null },
+      {
+        onSuccess: () => {
+          toast(t('admin.employees.added'));
+          onDone();
+        },
       },
-    });
+    );
   };
 
   return (
@@ -58,12 +61,14 @@ export function AddEmployeeForm({ onDone }: { onDone: () => void }) {
         </label>
       </div>
       <label className="field">
-        <span>{t('admin.employees.workEmail')}</span>
+        <span>
+          {t('admin.employees.workEmail')} <span className="muted">{t('admin.form.optional')}</span>
+        </span>
         <input
           type="email"
           value={employee.workEmail}
           onChange={(e) => update('workEmail')(e.target.value)}
-          required
+          placeholder={t('admin.employees.emailAtSignUp')}
           maxLength={254}
           dir="ltr"
         />

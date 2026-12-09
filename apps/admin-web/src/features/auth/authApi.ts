@@ -9,7 +9,7 @@ const session = z.object({
     employeeId: z.string(),
     fullName: z.string(),
     departmentName: z.string(),
-    email: z.string(),
+    email: z.string().nullable(),
   }),
 });
 

@@ -13,10 +13,10 @@ public sealed class CreateEmployeeRequest
     [StringLength(EmployeeRules.FullNameMaxLength, MinimumLength = EmployeeRules.FullNameMinLength)]
     public string FullName { get; init; } = string.Empty;
 
-    [Required]
+    /// <summary>Optional: without it the employee gives their work email at sign-up.</summary>
     [StringLength(EmployeeRules.WorkEmailMaxLength)]
     [EmailAddress]
-    public string WorkEmail { get; init; } = string.Empty;
+    public string? WorkEmail { get; init; }
 
     [Required]
     public Guid? DepartmentId { get; init; }

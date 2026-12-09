@@ -24,7 +24,11 @@ const employee = z.object({
   employeeId: z.string().min(1).max(32),
   fullName: z.string().min(1).max(120),
   departmentName: z.string().max(120),
-  email: z.string().max(254),
+  email: z
+    .string()
+    .max(254)
+    .nullable()
+    .transform((value) => value ?? ''),
 });
 const signInResult = tokenResponseSchema.extend({ employee });
 
