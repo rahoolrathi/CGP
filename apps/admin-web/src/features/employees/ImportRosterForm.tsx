@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chip, ErrorAlert } from '../../ui/common';
+import { useFeedback } from '../../ui/feedback';
 import { Icon } from '../../ui/Icon';
 import { useImportRoster } from './employeesApi';
 
 export function ImportRosterForm({ onDone }: { onDone: () => void }) {
   const { t, i18n } = useTranslation();
+  const { toast } = useFeedback();
   const importRoster = useImportRoster();
   const [file, setFile] = useState<File | null>(null);
   const result = importRoster.data;
@@ -13,7 +15,21 @@ export function ImportRosterForm({ onDone }: { onDone: () => void }) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (file) importRoster.mutate(file);
+    if (!file) return;
+    importRoster.mutate(file, {
+      // A clean import closes the sheet with a summary; row errors stay open so they can be read.
+      onSuccess: (done) => {
+        if (done.errors.length > 0) return;
+        toast(
+          t('admin.employees.import.result', {
+            added: n(done.added),
+            skipped: n(done.skipped),
+            departments: n(done.departmentsCreated),
+          }),
+        );
+        onDone();
+      },
+    });
   };
 
   return (
@@ -73,10 +89,12 @@ export function ImportRosterForm({ onDone }: { onDone: () => void }) {
         <button type="button" className="button button--ghost" onClick={onDone}>
           {result ? t('common.done') : t('common.cancel')}
         </button>
-        <button type="submit" className="button" disabled={!file || importRoster.isPending}>
-          <Icon name="arrowIn" size={18} />
-          {importRoster.isPending ? t('common.saving') : t('admin.employees.import.upload')}
-        </button>
+        {!result && (
+          <button type="submit" className="button" disabled={!file || importRoster.isPending}>
+            <Icon name="arrowIn" size={18} />
+            {importRoster.isPending ? t('common.saving') : t('admin.employees.import.upload')}
+          </button>
+        )}
       </div>
     </form>
   );

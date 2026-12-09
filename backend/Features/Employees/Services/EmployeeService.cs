@@ -1,3 +1,4 @@
+using CgbSteps.Api.Common.Audit;
 using CgbSteps.Api.Common.Data;
 using CgbSteps.Api.Common.Dtos;
 using CgbSteps.Api.Common.Realtime;
@@ -88,6 +89,20 @@ public sealed class EmployeeService(
             .Where(d => d.Account.EmployeeId == id)
             .Select(d => d.Id)
             .ToListAsync(cancellationToken);
+
+        // The audit log must outlive real admins, so someone who acted with an account stays.
+        // Entries by someone who never had an account can only be seed data: they go with them.
+        var hasAccount = await db.Accounts.AnyAsync(a => a.EmployeeId == id, cancellationToken);
+        var authored = db.Set<AuditEntry>().Where(a => a.ActorEmployeeId == id);
+        if (await authored.AnyAsync(cancellationToken))
+        {
+            if (hasAccount)
+            {
+                throw AppException.Conflict(AppConstants.ErrorCodes.EmployeeHasAuditHistory);
+            }
+
+            await authored.ExecuteDeleteAsync(cancellationToken);
+        }
 
         employees.Remove(employee);
         await employees.SaveChangesAsync(cancellationToken);

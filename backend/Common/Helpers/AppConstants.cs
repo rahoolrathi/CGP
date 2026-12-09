@@ -26,6 +26,7 @@ public static class AppConstants
         public const string DepartmentExists = "department_exists";
         public const string DepartmentHasEmployees = "department_has_employees";
         public const string EmployeeNotFound = "employee_not_found";
+        public const string EmployeeHasAuditHistory = "employee_has_audit_history";
         public const string EmployeeIdExists = "employee_id_exists";
         public const string WorkEmailExists = "work_email_exists";
         public const string OwnAdminRole = "own_admin_role";

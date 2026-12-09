@@ -209,7 +209,7 @@
       "total": "{{count}} employees",
       "import": {
         "title": "Import roster (CSV)",
-        "hint": "Header: employeeId,fullName,workEmail,department. Existing employees are skipped and new departments are created.",
+        "hint": "Header: employeeId,fullName,workEmail,department. workEmail can be empty: employees then add it at sign-up. Existing employees are skipped and new departments are created.",
         "choose": "CSV file",
         "upload": "Upload",
         "result": "Added {{added}}, skipped {{skipped}}, new departments {{departments}}.",
@@ -580,7 +580,8 @@
       "code_expired": "The sign-in took too long. Start again.",
       "alreadyEnrolled": "Two-step sign-in is already set up. Start again and enter your code.",
       "stepUpRequired": "Enter your authenticator code to confirm this action.",
-      "own_admin_role": "You can't change your own admin access."
+      "own_admin_role": "You can't change your own admin access.",
+      "employee_has_audit_history": "This person did admin actions that the audit log keeps, so they can't be deleted. Remove their admin access instead."
     }
   },
   "identity": {
