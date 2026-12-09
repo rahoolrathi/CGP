@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorAlert } from '../../ui/common';
 import { useFeedback } from '../../ui/feedback';
@@ -34,12 +34,15 @@ export function AddEmployeeForm({ onDone }: { onDone: () => void }) {
     );
   };
 
+  const ids = useId();
+
   return (
     <form className="dialog__body" onSubmit={submit}>
       <div className="form-grid">
-        <label className="field">
+        <label className="field" htmlFor={`${ids}-id`}>
           <span>{t('admin.employees.employeeId')}</span>
           <input
+            id={`${ids}-id`}
             value={employee.employeeId}
             onChange={(e) => update('employeeId')(e.target.value)}
             required
@@ -49,9 +52,10 @@ export function AddEmployeeForm({ onDone }: { onDone: () => void }) {
             dir="ltr"
           />
         </label>
-        <label className="field">
+        <label className="field" htmlFor={`${ids}-name`}>
           <span>{t('admin.employees.fullName')}</span>
           <input
+            id={`${ids}-name`}
             value={employee.fullName}
             onChange={(e) => update('fullName')(e.target.value)}
             required
@@ -60,11 +64,12 @@ export function AddEmployeeForm({ onDone }: { onDone: () => void }) {
           />
         </label>
       </div>
-      <label className="field">
+      <label className="field" htmlFor={`${ids}-email`}>
         <span>
           {t('admin.employees.workEmail')} <span className="muted">{t('admin.form.optional')}</span>
         </span>
         <input
+          id={`${ids}-email`}
           type="email"
           value={employee.workEmail}
           onChange={(e) => update('workEmail')(e.target.value)}
@@ -73,7 +78,8 @@ export function AddEmployeeForm({ onDone }: { onDone: () => void }) {
           dir="ltr"
         />
       </label>
-      <label className="field">
+      {/* A div, not a label: a label around the picker's button re-clicks it and shuts the menu. */}
+      <div className="field">
         <span>{t('admin.employees.department')}</span>
         <DepartmentSelect
           label={t('admin.employees.department')}
@@ -82,7 +88,7 @@ export function AddEmployeeForm({ onDone }: { onDone: () => void }) {
           onChange={update('departmentId')}
           required
         />
-      </label>
+      </div>
       <ErrorAlert error={addEmployee.error} />
       <div className="dialog__actions">
         <button type="button" className="button button--ghost" onClick={onDone}>

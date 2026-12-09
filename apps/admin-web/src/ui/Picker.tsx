@@ -35,7 +35,8 @@ const MENU_MAX_HEIGHT = 320;
 
 /**
  * A select replacement: a button that opens a floating, searchable list. Rendered in a portal so
- * table and modal scroll areas never clip it. Keyboard: arrows, Home/End, Enter, Escape, typing.
+ * table and modal scroll areas never clip it. Inside a modal <dialog> the portal goes into the
+ * dialog itself: anything outside a modal dialog is inert and drawn under its top layer. Keyboard: arrows, Home/End, Enter, Escape, typing.
  */
 export function Picker({
   value,
@@ -54,6 +55,7 @@ export function Picker({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
+  const [host, setHost] = useState<HTMLElement | null>(null);
   const [place, setPlace] = useState<{ top: number; left: number; width: number; up: boolean }>();
 
   const selected = options.find((o) => o.value === value);
@@ -86,6 +88,7 @@ export function Picker({
   }, []);
 
   const openMenu = () => {
+    setHost(buttonRef.current?.closest('dialog') ?? null);
     place_();
     const index = options.findIndex((o) => o.value === value);
     setActive(index >= 0 ? index : 0);
@@ -136,6 +139,8 @@ export function Picker({
     const run = keys[event.key];
     if (run) {
       if (event.key !== 'Tab') event.preventDefault();
+      // Escape closes only the menu, not the dialog around it.
+      if (event.key === 'Escape') event.stopPropagation();
       run();
     } else if (!searchable && event.key.length === 1) {
       const from = (active + 1) % Math.max(1, shown.length);
@@ -233,7 +238,7 @@ export function Picker({
               )}
             </div>
           </div>,
-          document.body,
+          host ?? document.body,
         )}
     </>
   );

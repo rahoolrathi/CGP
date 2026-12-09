@@ -14,6 +14,7 @@ import {
   type MfaSession,
   type SignInStep,
 } from './authApi';
+import { QrCode } from '../../ui/QrCode';
 
 /**
  * Admin sign-in: password, then the authenticator code. The first time, the admin
@@ -246,6 +247,7 @@ function CodeStep({ step, onRestart, onVerified }: CodeStepProps) {
       <form className="auth__form" onSubmit={submit}>
         {enrol.data && (
           <div className="mfa-secret">
+            <QrCode value={enrol.data.otpauthUri} label={t('admin.mfa.qr')} />
             <span className="muted">{t('admin.mfa.secret')}</span>
             <div className="mfa-secret__row">
               <code dir="ltr">{enrol.data.secret.match(/.{1,4}/g)?.join(' ')}</code>

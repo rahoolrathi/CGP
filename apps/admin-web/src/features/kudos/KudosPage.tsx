@@ -52,11 +52,14 @@ export function KudosPage() {
       danger: true,
       reason: { label: t('admin.kudos.hideReason'), minLength: 3 },
     });
-    if (answer.ok)
-      hide.mutate(
-        { id, reason: answer.reason },
-        { onSuccess: () => toast(t('admin.kudos.hiddenToast')) },
-      );
+    if (!answer.ok) return;
+    // Awaited rather than a mutate callback, so the toast shows even when the card leaves the list.
+    try {
+      await hide.mutateAsync({ id, reason: answer.reason });
+      toast(t('admin.kudos.hiddenToast'));
+    } catch {
+      // Shown by the error alert.
+    }
   };
 
   const removeComment = async (report: KudosReport) => {

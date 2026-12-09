@@ -543,7 +543,8 @@
       "stepUpHint": "This action can’t be undone. Enter the 6-digit code from your authenticator app.",
       "confirm": "Confirm",
       "cancel": "Cancel",
-      "copyKey": "Copy key"
+      "copyKey": "Copy key",
+      "qr": "Scan with your authenticator app"
     },
     "common": {
       "more": "Show more"

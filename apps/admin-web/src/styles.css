@@ -3231,3 +3231,14 @@ fieldset {
     max-height: none;
   }
 }
+
+/* Authenticator QR: white card so phones scan it in dark mode too. */
+.qr {
+  display: block;
+  align-self: center;
+  margin: 4px auto 8px;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background: #fff;
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.12));
+}
