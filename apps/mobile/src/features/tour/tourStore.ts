@@ -156,6 +156,14 @@ export function tourScrollRef(tour: TourId): (node: Scroller | null) => void {
   return ref;
 }
 
+/** Screens the tour scrolled; they go back to the top when the tour ends. */
+const scrolled = new Set<TourId>();
+
+function scrollBack(tour: TourId) {
+  if (!scrolled.delete(tour)) return;
+  scrollers.get(tour)?.scrollTo({ y: 0, animated: true });
+}
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -188,6 +196,7 @@ export async function revealTarget(
     }
   });
   if (offset === null) return frame;
+  scrolled.add(state.tour);
   scroller.scrollTo({ y: Math.max(0, offset - 24), animated });
   await wait(animated ? 420 : 60);
   return measureTarget(id);
@@ -206,6 +215,7 @@ function finish() {
   seen.add(state.tour);
   preferences.set('toursSeen', [...seen].join(','));
   if (state.tour === 'home') preferences.set('tourSeen', '1');
+  scrollBack(state.tour);
   set({ tour: state.tour, phase: 'idle', step: 0 });
 }
 
@@ -230,6 +240,9 @@ export const tourActions = {
   skip: finish,
   /** The person left that screen mid-tour: close it without marking it seen. */
   cancelIf(tour: TourId) {
-    if (state.tour === tour && state.phase !== 'idle') set({ tour, phase: 'idle', step: 0 });
+    if (state.tour === tour && state.phase !== 'idle') {
+      scrollBack(tour);
+      set({ tour, phase: 'idle', step: 0 });
+    }
   },
 };

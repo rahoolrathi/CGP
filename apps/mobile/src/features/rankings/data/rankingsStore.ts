@@ -7,6 +7,7 @@ import {
   type RankingPeriod,
   type RankingScope,
 } from './index';
+import { onUserChange } from '../../../shared/userScope';
 
 export type RankingTab = 'people' | 'departments';
 type Status = 'loading' | 'ready' | 'error';
@@ -24,7 +25,7 @@ export interface RankingsState {
   details: Record<string, DepartmentDetail>;
 }
 
-let state: RankingsState = {
+const initialState: RankingsState = {
   tab: 'people',
   period: 'week',
   scope: 'all',
@@ -34,6 +35,7 @@ let state: RankingsState = {
   status: {},
   details: {},
 };
+let state: RankingsState = initialState;
 
 const listeners = new Set<() => void>();
 
@@ -41,6 +43,11 @@ function set(patch: Partial<RankingsState>) {
   state = { ...state, ...patch };
   listeners.forEach((listener) => listener());
 }
+
+// Signed out or someone else signed in: forget this person's data.
+onUserChange(() => {
+  set(initialState);
+});
 
 const peopleKey = (period: RankingPeriod, scope: RankingScope) => `people|${period}|${scope}`;
 const departmentsKey = (period: RankingPeriod) => `departments|${period}`;

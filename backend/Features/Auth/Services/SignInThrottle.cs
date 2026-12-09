@@ -14,6 +14,8 @@ namespace CgbSteps.Api.Features.Auth.Services;
 /// <item>Failures are counted per employee ID *and* client IP. Five in 15 minutes blocks that
 /// ID from that IP only, so the real person on another network can still sign in.</item>
 /// <item>A higher per-ID cap (30 an hour from any IP) stops a spread-out attack.</item>
+/// <item>A per-IP cap (20 failures in 15 minutes across all IDs) stops one network trying a
+/// common password against many IDs.</item>
 /// <item>Unknown IDs are counted exactly like real ones, so the answers never differ.</item>
 /// </list>
 /// Counters live in the distributed cache (Redis when configured), so every instance agrees.
@@ -22,6 +24,7 @@ public sealed partial class SignInThrottle(IDistributedCache cache, IHttpContext
 {
     public const int PerClientLimit = 5;
     public const int PerIdLimit = 30;
+    public const int PerIpLimit = 20;
     private static readonly TimeSpan ClientWindow = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan IdWindow = TimeSpan.FromHours(1);
 
@@ -39,25 +42,54 @@ public sealed partial class SignInThrottle(IDistributedCache cache, IHttpContext
         {
             throw Blocked(IdWindow);
         }
+
+        if (await CountAsync(IpKey, cancellationToken) >= PerIpLimit)
+        {
+            throw Blocked(ClientWindow);
+        }
     }
 
     public async Task RecordFailureAsync(string employeeId, CancellationToken cancellationToken)
     {
         await BumpAsync(ClientKey(employeeId), ClientWindow, cancellationToken);
         await BumpAsync(IdKey(employeeId), IdWindow, cancellationToken);
+        await BumpAsync(IpKey, ClientWindow, cancellationToken);
     }
 
     public Task ResetAsync(string employeeId, CancellationToken cancellationToken) =>
         SafelyAsync(ct => cache.RemoveAsync(ClientKey(employeeId), ct), cancellationToken);
 
-    /// <summary>Waits out the rest of <see cref="FailureFloor"/> since <paramref name="started"/>.</summary>
+    /// <summary>
+    /// Pads a failed answer to a common target: <see cref="FailureFloor"/>, or more when failures
+    /// have recently been slower (a slow database or cache), so a real account's extra work never
+    /// shows in the timing. The target follows a moving average of failure times (+25 %), so one
+    /// slow outlier does not slow every later answer, and is capped at 2 s.
+    /// </summary>
     public async Task PadAsync(long started, CancellationToken cancellationToken)
     {
-        var left = FailureFloor - Stopwatch.GetElapsedTime(started);
+        var spent = Stopwatch.GetElapsedTime(started);
+        var target = TimeSpan.FromTicks(Math.Max(FailureFloor.Ticks, Interlocked.Read(ref targetTicks)));
+        NoteDuration(spent);
+        var left = target - spent;
         if (left > TimeSpan.Zero)
         {
             await Task.Delay(left, clock, cancellationToken);
         }
+    }
+
+    private static long targetTicks;
+    private static readonly long MaxPadTicks = TimeSpan.FromSeconds(2).Ticks;
+
+    private static void NoteDuration(TimeSpan spent)
+    {
+        var sample = Math.Min((long)(spent.Ticks * 1.25), MaxPadTicks);
+        long current, next;
+        do
+        {
+            current = Interlocked.Read(ref targetTicks);
+            next = current == 0 ? sample : (long)((current * 0.9) + (sample * 0.1));
+        }
+        while (Interlocked.CompareExchange(ref targetTicks, next, current) != current);
     }
 
     private static AppException Blocked(TimeSpan window) =>
@@ -70,6 +102,8 @@ public sealed partial class SignInThrottle(IDistributedCache cache, IHttpContext
 
     // IDs are hashed so the cache never holds who was targeted.
     private string ClientKey(string employeeId) => $"signin:{SecretHelper.Hash(employeeId)}:{ClientIp}";
+
+    private string IpKey => $"signin-ip:{ClientIp}";
 
     private static string IdKey(string employeeId) => $"signin:{SecretHelper.Hash(employeeId)}";
 
@@ -94,9 +128,9 @@ public sealed partial class SignInThrottle(IDistributedCache cache, IHttpContext
             cancellationToken);
 
     /// <summary>
-    /// The cache (Redis in production) must never stop people signing in: if it is unreachable
-    /// or slow, the throttle is skipped for that call and a warning is logged. The per-IP rate
-    /// limiter still applies.
+    /// Last line of defence: the cache already falls back to memory when Redis fails (see
+    /// ResilientDistributedCache), so this only catches something unexpected, which must not
+    /// stop people signing in. The per-IP rate limiter still applies then.
     /// </summary>
     private async Task SafelyAsync(Func<CancellationToken, Task> action, CancellationToken cancellationToken)
     {

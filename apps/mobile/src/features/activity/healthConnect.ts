@@ -112,7 +112,10 @@ async function readDay(day: QatarDay): Promise<DayTotals> {
     aggregateRecord({ recordType: 'ExerciseSession', timeRangeFilter }).catch(() => null),
   ]);
 
-  const manual = await manualStepsIn(timeRangeFilter).catch(() => 0);
+  // If the raw records can't be read, manual entries can't be taken off: the day is sent as
+  // unverified so the server flags it for review instead of trusting the total.
+  const manualOrNull = await manualStepsIn(timeRangeFilter).catch(() => null);
+  const manual = manualOrNull ?? 0;
 
   return {
     date: day.date,
@@ -121,7 +124,7 @@ async function readDay(day: QatarDay): Promise<DayTotals> {
     activeMinutes: Math.round((exercise?.EXERCISE_DURATION_TOTAL.inSeconds ?? 0) / 60),
     caloriesKcal: Math.round(calories?.ACTIVE_CALORIES_TOTAL.inKilocalories ?? 0),
     source: steps.dataOrigins[0] ?? null,
-    sources: steps.dataOrigins.slice(0, 10),
+    sources: [...steps.dataOrigins.slice(0, 9), ...(manualOrNull === null ? ['unverified'] : [])],
     manualSteps: manual,
   };
 }

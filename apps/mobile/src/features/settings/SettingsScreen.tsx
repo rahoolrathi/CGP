@@ -3,7 +3,7 @@ import { supportedLanguages } from '@cgb/i18n';
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Animated, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { appInfo } from '../../shared/appInfo';
 import { changeLanguage, currentLanguage } from '../../shared/i18n';
@@ -56,7 +56,17 @@ export function SettingsScreen() {
   const [sheet, setSheet] = useState<AccountSheet | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const signOutOthers = async () => {
+  const signOutOthers = () =>
+    Alert.alert(t('settings.signOutOthersConfirm.title'), t('settings.signOutOthersConfirm.body'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('settings.signOutOthersConfirm.confirm'),
+        style: 'destructive',
+        onPress: () => void endOtherSessions(),
+      },
+    ]);
+
+  const endOtherSessions = async () => {
     const ended = await profileActions.signOutOtherDevices();
     if (ended === null) toast.show(t('settings.signOutOthersError'), 'error');
     else toast.show(t('settings.signedOutOthers', { count: ended }));
@@ -141,11 +151,7 @@ export function SettingsScreen() {
               onPress={() => setSheet('password')}
             />
             <View style={[styles.divider, { backgroundColor: colors.border }]} />
-            <Row
-              icon="logout"
-              label={t('settings.signOutOthers')}
-              onPress={() => void signOutOthers()}
-            />
+            <Row icon="logout" label={t('settings.signOutOthers')} onPress={signOutOthers} />
             <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <Row
               icon="trash"

@@ -24,6 +24,10 @@ namespace CgbSteps.Api.Common.Extensions;
 
 internal static class ServiceCollectionExtensions
 {
+    /// <summary>Any of these set means we run behind Railway's proxy (trust its X-Forwarded-For).</summary>
+    private static readonly string[] RailwayVariables =
+        ["RAILWAY_ENVIRONMENT", "RAILWAY_ENVIRONMENT_NAME", "RAILWAY_PROJECT_ID", "RAILWAY_SERVICE_ID"];
+
     public static WebApplicationBuilder AddLogging(this WebApplicationBuilder builder)
     {
         builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
@@ -78,7 +82,8 @@ internal static class ServiceCollectionExtensions
         // Behind Railway's edge the client IP arrives in X-Forwarded-For. Only the last hop (the
         // one the edge appended) is used, so a client cannot choose its own IP by sending the
         // header. With no proxy in front (TRUST_PROXY unset, e.g. local runs), the header is ignored.
-        var behindProxy = configuration.GetValue("TRUST_PROXY", configuration["RAILWAY_ENVIRONMENT"] is not null);
+        var onRailway = RailwayVariables.Any(name => !string.IsNullOrEmpty(configuration[name]));
+        var behindProxy = configuration.GetValue("TRUST_PROXY", onRailway);
         services.Configure<ForwardedHeadersOptions>(options =>
         {
             options.ForwardedHeaders = behindProxy

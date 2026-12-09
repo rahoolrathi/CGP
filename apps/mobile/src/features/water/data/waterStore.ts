@@ -7,19 +7,26 @@ import {
   type WaterOverview,
   type WaterSettings,
 } from './index';
+import { onUserChange } from '../../../shared/userScope';
 
 export interface WaterState {
   data: WaterOverview | null;
   status: 'loading' | 'ready' | 'error';
 }
 
-let state: WaterState = { data: null, status: 'loading' };
+const initialState: WaterState = { data: null, status: 'loading' };
+let state: WaterState = initialState;
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<WaterState>) {
   state = { ...state, ...patch };
   listeners.forEach((listener) => listener());
 }
+
+// Signed out or someone else signed in: forget this person's data.
+onUserChange(() => {
+  set(initialState);
+});
 
 /** Keeps today's bar in the week chart in step with the entries. */
 function withEntries(data: WaterOverview, entries: WaterEntry[]): WaterOverview {

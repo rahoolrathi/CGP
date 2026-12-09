@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { onUserChange } from '../userScope';
 
 /**
  * The latest coin balance any screen heard from the server. Each feature store publishes the
@@ -7,6 +8,11 @@ import { useSyncExternalStore } from 'react';
  */
 let latest: number | null = null;
 const listeners = new Set<() => void>();
+
+onUserChange(() => {
+  latest = null;
+  listeners.forEach((l) => l());
+});
 
 export function publishCoinBalance(balance: number | null | undefined) {
   if (balance === null || balance === undefined || balance === latest) return;

@@ -61,7 +61,7 @@ public sealed class ActivityService(
             var source = string.IsNullOrWhiteSpace(day.Source) ? null : day.Source.Trim();
             var isFlagged = day.Steps > FlagStepsAbove
                 || (source is null && day.Steps > 0)
-                || !stepSources.AllTrusted(day.Sources ?? (source is null ? [] : [source]));
+                || (day.Steps > 0 && !stepSources.AllTrusted(day.Sources ?? (source is null ? [] : [source])));
 
             activity.Update(day.Steps, day.DistanceMeters, day.ActiveMinutes, day.CaloriesKcal, source, isFlagged, now);
         }

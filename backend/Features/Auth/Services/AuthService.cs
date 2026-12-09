@@ -215,9 +215,13 @@ public sealed partial class AuthService(
         CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
+        // Re-entering the password is throttled like sign-in, so a stolen session can't guess it.
+        var key = $"account:{employeeId}";
+        await throttle.ThrowIfBlockedAsync(key, cancellationToken);
         var account = await auth.FindAccountAsync(employeeId, cancellationToken) ?? throw Invalid;
         if (!PasswordHasher.Verify(request.Current, account.PasswordHash))
         {
+            await throttle.RecordFailureAsync(key, cancellationToken);
             throw Invalid;
         }
 
@@ -225,6 +229,20 @@ public sealed partial class AuthService(
         account.ChangePassword(PasswordHasher.Hash(request.Next), now);
         await auth.SaveChangesAsync(cancellationToken);
         await auth.RevokeDevicesAsync(account.Id, deviceId, now, cancellationToken);
+    }
+
+    public async Task<int> SignOutOtherDevicesAsync(Guid employeeId, Guid deviceId, CancellationToken cancellationToken)
+    {
+        var account = await auth.FindAccountAsync(employeeId, cancellationToken) ?? throw Invalid;
+        var others = await auth.ActiveDeviceIdsAsync(account.Id, cancellationToken);
+        var ended = await auth.RevokeDevicesAsync(account.Id, deviceId, clock.GetUtcNow(), cancellationToken);
+        // Drop the cached "still signed in" answers, so their next request fails at once.
+        foreach (var other in others.Where(id => id != deviceId))
+        {
+            sessionGuard.Forget(other);
+        }
+
+        return ended;
     }
 
     public async Task<SignInResponse> RefreshAsync(string refreshToken, bool adminOnly, CancellationToken cancellationToken)

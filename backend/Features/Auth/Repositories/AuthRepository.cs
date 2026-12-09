@@ -63,7 +63,10 @@ public sealed class AuthRepository(AppDbContext db) : IAuthRepository
             .Select(d => new DeviceResponse(d.Id, d.Name, d.CreatedAt, d.LastActiveAt, d.Id == currentDeviceId))
             .ToListAsync(cancellationToken);
 
-    public Task RevokeDevicesAsync(Guid accountId, Guid? keepDeviceId, DateTimeOffset now, CancellationToken cancellationToken) =>
+    public Task<List<Guid>> ActiveDeviceIdsAsync(Guid accountId, CancellationToken cancellationToken) =>
+        db.Devices.Where(d => d.AccountId == accountId && d.RevokedAt == null).Select(d => d.Id).ToListAsync(cancellationToken);
+
+    public Task<int> RevokeDevicesAsync(Guid accountId, Guid? keepDeviceId, DateTimeOffset now, CancellationToken cancellationToken) =>
         db.Devices
             .Where(d => d.AccountId == accountId && d.RevokedAt == null && d.Id != keepDeviceId)
             .ExecuteUpdateAsync(s => s.SetProperty(d => d.RevokedAt, now), cancellationToken);

@@ -9,6 +9,7 @@ import {
   type ChallengeSummary,
 } from './index';
 import { publishCoinBalance } from '../../../shared/coins/coinBalance';
+import { onUserChange } from '../../../shared/userScope';
 
 export const challengeFilters = ['all', 'joined', 'open', 'upcoming', 'finished'] as const;
 export type ChallengeFilter = (typeof challengeFilters)[number];
@@ -31,7 +32,7 @@ export interface ChallengesState {
   coinBalance: number | null;
 }
 
-let state: ChallengesState = {
+const initialState: ChallengesState = {
   filter: 'all',
   list: null,
   status: 'loading',
@@ -43,6 +44,7 @@ let state: ChallengesState = {
   celebration: 0,
   coinBalance: null,
 };
+let state: ChallengesState = initialState;
 
 const listeners = new Set<() => void>();
 
@@ -51,6 +53,11 @@ function set(patch: Partial<ChallengesState>) {
   state = { ...state, ...patch };
   listeners.forEach((listener) => listener());
 }
+
+// Signed out or someone else signed in: forget this person's data.
+onUserChange(() => {
+  set(initialState);
+});
 
 /** Puts a changed challenge into the list and any loaded detail. */
 function put(challenge: ChallengeSummary) {

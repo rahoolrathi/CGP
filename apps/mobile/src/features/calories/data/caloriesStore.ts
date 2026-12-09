@@ -8,19 +8,26 @@ import {
   type CalorieOverview,
   type CalorieSettings,
 } from './index';
+import { onUserChange } from '../../../shared/userScope';
 
 export interface CaloriesState {
   data: CalorieOverview | null;
   status: 'loading' | 'ready' | 'error';
 }
 
-let state: CaloriesState = { data: null, status: 'loading' };
+const initialState: CaloriesState = { data: null, status: 'loading' };
+let state: CaloriesState = initialState;
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<CaloriesState>) {
   state = { ...state, ...patch };
   listeners.forEach((listener) => listener());
 }
+
+// Signed out or someone else signed in: forget this person's data.
+onUserChange(() => {
+  set(initialState);
+});
 
 /** Keeps today's bar in the week chart in step with the entries. */
 function withEntries(data: CalorieOverview, entries: CalorieEntry[]): CalorieOverview {

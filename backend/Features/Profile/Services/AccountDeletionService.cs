@@ -3,6 +3,7 @@ using CgbSteps.Api.Common.Exceptions;
 using CgbSteps.Api.Common.Helpers;
 using CgbSteps.Api.Features.Auth.Entities;
 using CgbSteps.Api.Features.Auth.Helpers;
+using CgbSteps.Api.Features.Auth.Services;
 using CgbSteps.Api.Features.Employees.Entities;
 using CgbSteps.Api.Features.Employees.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -20,14 +21,19 @@ public sealed class AccountDeletionService(
     AppDbContext db,
     ProfileService profiles,
     IEmployeeService employees,
+    SignInThrottle throttle,
     TimeProvider clock)
 {
     public async Task DeleteAsync(Guid employeeId, string password, CancellationToken cancellationToken)
     {
+        // Throttled like sign-in (same counters as change password), so a stolen session can't guess.
+        var key = $"account:{employeeId}";
+        await throttle.ThrowIfBlockedAsync(key, cancellationToken);
         var account = await db.Accounts.AsNoTracking().FirstOrDefaultAsync(a => a.EmployeeId == employeeId, cancellationToken)
             ?? throw AppException.NotFound(AppConstants.ErrorCodes.EmployeeNotFound);
         if (!PasswordHasher.Verify(password, account.PasswordHash))
         {
+            await throttle.RecordFailureAsync(key, cancellationToken);
             // 400, not 401: a 401 would make the app try to refresh its session.
             throw AppException.BadRequest(AppConstants.ErrorCodes.InvalidCredentials);
         }

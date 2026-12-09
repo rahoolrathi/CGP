@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.SignalR;
@@ -37,6 +38,7 @@ public static class CachingExtensions
             // Decorate it: a Redis outage must degrade to cache misses, never to 500s.
             services.AddSingleton<IDistributedCache>(sp => new ResilientDistributedCache(
                 new RedisCache(sp.GetRequiredService<IOptions<RedisCacheOptions>>()),
+                new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions())),
                 sp.GetRequiredService<ILogger<ResilientDistributedCache>>(),
                 sp.GetRequiredService<TimeProvider>()));
             signalR.AddStackExchangeRedis(options =>

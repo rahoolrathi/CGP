@@ -57,6 +57,12 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
         return NoContent();
     }
 
+    /// <summary>"Sign out of other devices": ends every session but this one, including any
+    /// started after the app last loaded its device list.</summary>
+    [HttpPost("sign-out-others")]
+    public async Task<SignOutOthersResponse> SignOutOthers(CancellationToken cancellationToken) =>
+        new(await authService.SignOutOtherDevicesAsync(User.GetEmployeeId(), User.GetDeviceId(), cancellationToken));
+
     [HttpPost("sign-out")]
     public async Task<IActionResult> SignOutDevice(CancellationToken cancellationToken)
     {
@@ -64,3 +70,5 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
         return NoContent();
     }
 }
+
+public sealed record SignOutOthersResponse(int Ended);

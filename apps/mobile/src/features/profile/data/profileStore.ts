@@ -1,18 +1,27 @@
 import { useSyncExternalStore } from 'react';
 import { profileRepository, type Profile, type ProfileDetails } from './index';
+import { z } from 'zod';
+import { apiRequest } from '../../../shared/api';
+import { onUserChange } from '../../../shared/userScope';
 
 export interface ProfileState {
   profile: Profile | null;
   status: 'loading' | 'ready' | 'error';
 }
 
-let state: ProfileState = { profile: null, status: 'loading' };
+const initialState: ProfileState = { profile: null, status: 'loading' };
+let state: ProfileState = initialState;
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<ProfileState>) {
   state = { ...state, ...patch };
   listeners.forEach((listener) => listener());
 }
+
+// Signed out or someone else signed in: forget this person's data.
+onUserChange(() => {
+  set(initialState);
+});
 
 function patchProfile(patch: Partial<Profile>) {
   if (state.profile) set({ profile: { ...state.profile, ...patch } });
@@ -94,13 +103,19 @@ export const profileActions = {
     }
   },
 
-  /** Ends every session except this phone's. Returns how many were ended, or null on failure. */
+  /**
+   * Ends every session except this phone's, in one server call (sessions started after the
+   * device list loaded end too). Returns how many ended, or null on failure.
+   */
   async signOutOtherDevices(): Promise<number | null> {
-    const others = state.profile?.devices.filter((d) => !d.current) ?? [];
     try {
-      for (const device of others) await profileRepository.removeDevice(device.id);
+      const { ended } = await apiRequest(
+        'POST',
+        '/auth/sign-out-others',
+        z.object({ ended: z.number().int() }),
+      );
       patchProfile({ devices: state.profile?.devices.filter((d) => d.current) ?? [] });
-      return others.length;
+      return ended;
     } catch {
       return null;
     }

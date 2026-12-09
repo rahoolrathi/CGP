@@ -9,6 +9,7 @@ import {
   type HistorySummary,
 } from './index';
 import { publishCoinBalance } from '../../../shared/coins/coinBalance';
+import { onUserChange } from '../../../shared/userScope';
 
 export interface HistoryState {
   status: 'idle' | 'loading' | 'ready' | 'error';
@@ -22,7 +23,7 @@ export interface HistoryState {
   collecting: number | null;
 }
 
-let state: HistoryState = {
+const initialState: HistoryState = {
   status: 'idle',
   refreshing: false,
   summary: null,
@@ -30,6 +31,7 @@ let state: HistoryState = {
   loadedMonths: new Set(),
   collecting: null,
 };
+let state: HistoryState = initialState;
 
 const listeners = new Set<() => void>();
 const pendingMonths = new Map<string, Promise<void>>();
@@ -41,6 +43,13 @@ function set(patch: Partial<HistoryState>) {
   state = { ...state, ...patch };
   listeners.forEach((listener) => listener());
 }
+
+// Signed out or someone else signed in: forget this person's data.
+onUserChange(() => {
+  pendingMonths.clear();
+  collectKeys.clear();
+  set(initialState);
+});
 
 const monthKey = ({ year, month }: MonthRef) => `${year}-${String(month + 1).padStart(2, '0')}`;
 

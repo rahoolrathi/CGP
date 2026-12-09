@@ -16,6 +16,7 @@ import { lastQatarDays } from './qatarDay';
 import { connectivity } from '../../shared/network/connectivity';
 import { preferences } from '../../shared/storage';
 import { sessionActions } from '../auth/data/session';
+import { onUserChange } from '../../shared/userScope';
 
 type SyncState = 'idle' | 'syncing' | 'synced' | 'offline';
 
@@ -71,6 +72,9 @@ async function askForBackgroundOnce(): Promise<void> {
  * active"). Identical days sent within a few seconds share one request.
  */
 let lastSync: { key: string; at: number; result: ReturnType<typeof syncActivity> } | null = null;
+onUserChange(() => {
+  lastSync = null;
+});
 const SYNC_REUSE_MS = 5000;
 
 function syncOnce(employeeId: string, totals: DayTotals[]) {

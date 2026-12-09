@@ -20,6 +20,9 @@ public interface IAuthService
 
     Task ResetPasswordAsync(TicketPasswordRequest request, CancellationToken cancellationToken);
 
+    /// <summary>Ends every session of this person except the calling device. Returns how many ended.</summary>
+    Task<int> SignOutOtherDevicesAsync(Guid employeeId, Guid deviceId, CancellationToken cancellationToken);
+
     Task ChangePasswordAsync(Guid employeeId, Guid deviceId, ChangePasswordRequest request, CancellationToken cancellationToken);
 
     Task<SignInResponse> RefreshAsync(string refreshToken, bool adminOnly, CancellationToken cancellationToken);

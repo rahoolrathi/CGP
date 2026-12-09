@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { HttpAnnouncementsRepository } from './HttpAnnouncementsRepository';
 import type { Announcement } from './model';
+import { onUserChange } from '../../../shared/userScope';
 
 const repository = new HttpAnnouncementsRepository();
 
@@ -9,13 +10,19 @@ export interface AnnouncementsState {
   status: 'idle' | 'loading' | 'ready' | 'error';
 }
 
-let state: AnnouncementsState = { items: [], status: 'idle' };
+const initialState: AnnouncementsState = { items: [], status: 'idle' };
+let state: AnnouncementsState = initialState;
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<AnnouncementsState>) {
   state = { ...state, ...patch };
   listeners.forEach((listener) => listener());
 }
+
+// Signed out or someone else signed in: forget this person's data.
+onUserChange(() => {
+  set(initialState);
+});
 
 function patchItem(id: string, change: Partial<Announcement>) {
   set({ items: state.items.map((a) => (a.id === id ? { ...a, ...change } : a)) });

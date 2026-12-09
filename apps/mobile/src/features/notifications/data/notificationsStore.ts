@@ -5,6 +5,7 @@ import {
   type NotificationFilter,
   type NotificationPrefs,
 } from './index';
+import { onUserChange } from '../../../shared/userScope';
 
 export interface NotificationsState {
   items: AppNotification[];
@@ -13,7 +14,13 @@ export interface NotificationsState {
   prefs: NotificationPrefs | null;
 }
 
-let state: NotificationsState = { items: [], status: 'loading', filter: 'all', prefs: null };
+const initialState: NotificationsState = {
+  items: [],
+  status: 'loading',
+  filter: 'all',
+  prefs: null,
+};
+let state: NotificationsState = initialState;
 const listeners = new Set<() => void>();
 
 /** How long Undo stays available after a remove. */
@@ -25,6 +32,14 @@ function set(patch: Partial<NotificationsState>) {
   state = { ...state, ...patch };
   listeners.forEach((listener) => listener());
 }
+
+// Signed out or someone else signed in: forget this person's data.
+onUserChange(() => {
+  pending.forEach((timer) => clearTimeout(timer));
+  pending.clear();
+  lastRemoved = null;
+  set(initialState);
+});
 
 /** Every change shows at once and is rolled back if the server refuses. */
 export const notificationsActions = {

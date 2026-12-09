@@ -13,6 +13,7 @@ import {
 } from './index';
 import { toggleReaction } from './logic';
 import { publishCoinBalance } from '../../../shared/coins/coinBalance';
+import { onUserChange } from '../../../shared/userScope';
 
 export interface KudosState {
   status: 'idle' | 'loading' | 'ready' | 'error';
@@ -30,7 +31,7 @@ export interface KudosState {
 /** Result of an action: `null` when it worked, otherwise an error code for a message. */
 export type ActionResult = KudosErrorCode | null;
 
-let state: KudosState = {
+const initialState: KudosState = {
   status: 'idle',
   refreshing: false,
   loadingMore: false,
@@ -41,6 +42,7 @@ let state: KudosState = {
   wallet: null,
   directory: null,
 };
+let state: KudosState = initialState;
 
 const listeners = new Set<() => void>();
 
@@ -49,6 +51,12 @@ function set(patch: Partial<KudosState>) {
   state = { ...state, ...patch };
   listeners.forEach((listener) => listener());
 }
+
+// Signed out or someone else signed in: forget this person's data.
+onUserChange(() => {
+  feedRequest += 1;
+  set(initialState);
+});
 
 function findPost(postId: string): KudosPost | undefined {
   return state.posts.find((p) => p.id === postId) ?? state.opened[postId];

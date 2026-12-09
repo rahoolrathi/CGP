@@ -144,9 +144,11 @@ function Spotlight() {
         tourActions.next();
         return;
       }
-      // Keep the spotlight inside the visible band (a tall card is cut to what shows).
-      const top = Math.max(found.y - HALO, bandTop - HALO);
-      const bottom = Math.min(found.y + found.height + HALO, bandBottom + HALO);
+      // Controls inside the scrolling content were scrolled into the band between header and
+      // tab bar; the header and tab bar themselves are targets too (menu, Kudos tab), so the
+      // spotlight is only kept on screen, never cut to the band.
+      const top = Math.max(found.y - HALO, insets.top);
+      const bottom = Math.min(found.y + found.height + HALO, screenH - insets.bottom);
       if (bottom - top < 24) {
         tourActions.next();
         return;
@@ -195,7 +197,19 @@ function Spotlight() {
     };
     // `frame` is read only to know whether this is the first step.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, geo, card, reduceMotion, t, bandTop, bandBottom, screenW]);
+  }, [
+    id,
+    geo,
+    card,
+    reduceMotion,
+    t,
+    bandTop,
+    bandBottom,
+    screenW,
+    screenH,
+    insets.top,
+    insets.bottom,
+  ]);
 
   useEffect(() => {
     if (reduceMotion) return;

@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import { preferences } from '../../../shared/storage';
 import { clearQueryCache } from '../../../shared/query/queryClient';
+import { resetUserScope } from '../../../shared/userScope';
 
 const employeeSchema = z.object({
   id: z.string().min(1).max(64),
@@ -50,6 +51,12 @@ function set(patch: Partial<SessionState>) {
   listeners.forEach((listener) => listener());
 }
 
+/** Cached server data and in-memory stores belong to the person signing out. */
+function forgetUser() {
+  clearQueryCache();
+  resetUserScope();
+}
+
 export const sessionActions = {
   finishOnboarding() {
     preferences.set('onboarded', '1');
@@ -57,6 +64,8 @@ export const sessionActions = {
   },
 
   signedIn(employee: SessionEmployee) {
+    // A different person on this phone: drop everything cached for the previous one.
+    if (state.employee && state.employee.id !== employee.id) forgetUser();
     preferences.set('currentEmployee', JSON.stringify(employeeSchema.parse(employee)));
     healthSetup = 'fresh';
     set({ employee, onboarded: true });
@@ -72,8 +81,7 @@ export const sessionActions = {
 
   signOut() {
     preferences.remove('currentEmployee');
-    // Cached server data belongs to the person signing out.
-    clearQueryCache();
+    forgetUser();
     healthSetup = 'none';
     set({ employee: null });
   },

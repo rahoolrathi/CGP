@@ -51,6 +51,11 @@
         "admin": "Admins are removed by another admin from the dashboard.",
         "network": "Couldn't connect. Try again."
       }
+    },
+    "signOutOthersConfirm": {
+      "title": "Sign out of other devices?",
+      "body": "Every other phone signed in to your account is signed out now. This phone stays signed in.",
+      "confirm": "Sign out others"
     }
   },
   "tabs": {

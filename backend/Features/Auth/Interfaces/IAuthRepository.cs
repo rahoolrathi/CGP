@@ -35,7 +35,9 @@ public interface IAuthRepository
 
     Task<IReadOnlyList<DeviceResponse>> ListDevicesAsync(Guid employeeId, Guid currentDeviceId, CancellationToken cancellationToken);
 
-    Task RevokeDevicesAsync(Guid accountId, Guid? keepDeviceId, DateTimeOffset now, CancellationToken cancellationToken);
+    Task<List<Guid>> ActiveDeviceIdsAsync(Guid accountId, CancellationToken cancellationToken);
+
+    Task<int> RevokeDevicesAsync(Guid accountId, Guid? keepDeviceId, DateTimeOffset now, CancellationToken cancellationToken);
 
     void Add(object entity);
 
