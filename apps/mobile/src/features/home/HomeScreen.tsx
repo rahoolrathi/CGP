@@ -28,6 +28,7 @@ import { AnnouncementCard } from '../announcements/AnnouncementCard';
 import { AnnouncementSheet } from '../announcements/AnnouncementSheet';
 import { announcementsActions, useAnnouncements } from '../announcements/data/announcementsStore';
 import { useDrawer } from '../../shared/navigation/DrawerContext';
+import { formatInQatar } from '../../shared/dates';
 
 const DEFAULT_DAILY_GOAL = 10_000;
 
@@ -119,7 +120,7 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
   );
 
   const firstName = employee.fullName.split(' ')[0] ?? employee.fullName;
-  const dateTime = now.toLocaleString(i18n.language, {
+  const dateTime = formatInQatar(now, i18n.language, {
     weekday: 'short',
     day: '2-digit',
     month: 'short',

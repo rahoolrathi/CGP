@@ -17,6 +17,7 @@ public sealed partial class ResilientDistributedCache(
 {
     private static readonly TimeSpan PauseAfterFailure = TimeSpan.FromSeconds(30);
     private long pausedUntilTicks;
+    private int reachedOnce;
 
     public byte[]? Get(string key) => Run(c => c.Get(key));
 
@@ -68,7 +69,13 @@ public sealed partial class ResilientDistributedCache(
 
         try
         {
-            return await action(inner);
+            var result = await action(inner);
+            if (Interlocked.Exchange(ref reachedOnce, 1) == 0)
+            {
+                LogReachable(logger);
+            }
+
+            return result;
         }
         catch (OperationCanceledException)
         {
@@ -88,6 +95,9 @@ public sealed partial class ResilientDistributedCache(
         Interlocked.Exchange(ref pausedUntilTicks, (clock.GetUtcNow() + PauseAfterFailure).UtcTicks);
         LogUnavailable(logger, exception);
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Redis is reachable; sign-in limits and caches are shared by every instance")]
+    private static partial void LogReachable(ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Redis is unavailable; using memory on this instance for 30 seconds. Check REDIS_URL")]
     private static partial void LogUnavailable(ILogger logger, Exception exception);

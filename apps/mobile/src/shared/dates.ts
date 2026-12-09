@@ -90,3 +90,14 @@ export function formatQatarTime(at: string | number | Date, language: string): s
     timeZone: 'UTC',
   }).format(new Date(ms + QATAR_OFFSET_MS));
 }
+
+/** Any date/time format, shown in Qatar time whatever the phone's time zone. */
+export function formatInQatar(
+  at: Date,
+  language: string,
+  options: Intl.DateTimeFormatOptions,
+): string {
+  return new Intl.DateTimeFormat(language, { ...options, timeZone: 'UTC' }).format(
+    new Date(at.getTime() + QATAR_OFFSET_MS),
+  );
+}

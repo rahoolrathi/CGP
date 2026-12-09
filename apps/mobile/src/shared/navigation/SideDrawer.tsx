@@ -80,8 +80,14 @@ export function SideDrawer() {
 
   const percent = profile ? Math.round(completion(profile.details).share * 100) : 0;
   const summary = history.summary;
-  const todaySteps = summary ? (history.days.get(summary.today)?.steps ?? 0) : null;
-  const streak = summary ? summary.streak.current : null;
+  // A brand-new account has no history yet: once loading has finished, that is 0, not "—".
+  const settled = history.status === 'ready' || history.status === 'error';
+  const todaySteps = summary
+    ? (history.days.get(summary.today)?.steps ?? 0)
+    : settled
+      ? 0
+      : null;
+  const streak = summary ? summary.streak.current : settled ? 0 : null;
   // The shared balance is known as soon as any screen loaded it, even before History has.
   const coins = useCoinBalance(summary ? summary.coinBalance : null);
   const [mounted, setMounted] = useState(false);
