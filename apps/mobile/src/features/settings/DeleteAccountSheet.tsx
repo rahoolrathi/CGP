@@ -8,10 +8,9 @@ import { useTheme } from '../../shared/theme/ThemeProvider';
 import { BottomSheet } from '../../shared/ui/BottomSheet';
 import { Icon } from '../../shared/ui/Icon';
 import { PressableScale } from '../../shared/ui/PressableScale';
-import { sessionActions } from '../auth/data/session';
+import { sessionEnd } from '../auth/data/sessionEnd';
 import { AuthField, RevealButton } from '../auth/ui/AuthField';
 import { ErrorBanner } from '../auth/ui/parts';
-import { profileActions } from '../profile/data/profileStore';
 
 type Failure = 'password' | 'admin' | 'network' | null;
 
@@ -48,11 +47,14 @@ export function DeleteAccountSheet({
     if (!password || busy) return;
     setBusy(true);
     setFailure(null);
+    sessionEnd.selfDeleting(true);
     try {
       await apiRequest('POST', '/me/account/delete', z.unknown(), { password });
-      profileActions.clear();
-      sessionActions.signOut();
+      // Signs out and shows "Your account is deleted" (unless the server's event got there first).
+      sessionEnd.end('selfDeleted');
+      sessionEnd.selfDeleting(false);
     } catch (error) {
+      sessionEnd.selfDeleting(false);
       setBusy(false);
       setShake((n) => n + 1);
       if (error instanceof ApiError && error.status === 400) setFailure('password');

@@ -1,4 +1,3 @@
-import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 import { useReduceMotion } from '../../shared/useReduceMotion';
@@ -30,7 +29,6 @@ export function LaunchSplash({ onFinish }: { onFinish?: () => void }) {
 
   return (
     <Animated.View style={[styles.cover, { opacity: fade }]}>
-      <StatusBar style="light" />
       <BrandSplash onDone={done} duration={LAUNCH_MS} />
     </Animated.View>
   );

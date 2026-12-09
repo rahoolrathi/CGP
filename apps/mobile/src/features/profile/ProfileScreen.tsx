@@ -185,7 +185,11 @@ export function ProfileScreen() {
             </Text>
             <View style={styles.metaRow}>
               <Icon name="building" color={colors.textSecondary} size={14} />
-              <Text style={[styles.meta, { color: colors.textSecondary }]} numberOfLines={1}>
+              <Text
+                style={[styles.meta, { color: colors.textSecondary }]}
+                numberOfLines={2}
+                ellipsizeMode="tail"
+              >
                 {employee.departmentName}
               </Text>
             </View>
@@ -554,15 +558,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     boxShadow: '0 3px 8px rgba(94, 14, 38, 0.25)',
   },
-  identityText: { flex: 1, gap: 4 },
+  identityText: { flex: 1, minWidth: 0, gap: 4 },
   name: {
     fontSize: 22,
     fontWeight: typography.weight.heavy,
     letterSpacing: -0.3,
     textAlign: 'left',
   },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  meta: { fontSize: 14, fontWeight: typography.weight.semibold },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' },
+  meta: { flexShrink: 1, fontSize: 14, fontWeight: typography.weight.semibold },
   idChip: {
     alignSelf: 'flex-start',
     flexDirection: 'row',

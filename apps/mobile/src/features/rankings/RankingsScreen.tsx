@@ -298,6 +298,10 @@ export function RankingsScreen() {
               accessory={scopeToggle}
               items={podium}
               playKey={currentKey(state)}
+              emptyTitle={t(
+                isPeople ? 'rankings.empty.peopleTitle' : 'rankings.empty.departmentsTitle',
+              )}
+              emptyBody={t('rankings.empty.body')}
             />
 
             {isPeople && people && (
@@ -337,16 +341,18 @@ export function RankingsScreen() {
                     onPress={() => showDepartment(mine.id)}
                   />
                 )}
-                <View style={[styles.list, { backgroundColor: colors.surface }]}>
-                  {deptEntries.map((d) => (
-                    <DepartmentRow
-                      key={d.id}
-                      entry={d}
-                      leaderAverage={deptEntries[0]?.averageSteps ?? 0}
-                      onPress={() => showDepartment(d.id)}
-                    />
-                  ))}
-                </View>
+                {deptEntries.length > 0 && (
+                  <View style={[styles.list, { backgroundColor: colors.surface }]}>
+                    {deptEntries.map((d) => (
+                      <DepartmentRow
+                        key={d.id}
+                        entry={d}
+                        leaderAverage={deptEntries[0]?.averageSteps ?? 0}
+                        onPress={() => showDepartment(d.id)}
+                      />
+                    ))}
+                  </View>
+                )}
               </>
             )}
           </>

@@ -1138,6 +1138,11 @@
     },
     "errors": {
       "detail": "We couldn't load the top walkers."
+    },
+    "empty": {
+      "peopleTitle": "No rankings yet",
+      "departmentsTitle": "No department rankings yet",
+      "body": "Walk today and sync to put yourself on the board. Rankings refresh every few minutes."
     }
   },
   "challenges": {
@@ -1165,7 +1170,9 @@
       "open": "You've joined every challenge running now",
       "upcoming": "Nothing new is planned yet",
       "finished": "No finished challenges yet",
-      "seeOpen": "See challenges to join"
+      "seeOpen": "See challenges to join",
+      "mineSubUpcoming": "New challenges start soon; they are listed below.",
+      "mineSubNone": "None are running right now. We'll let you know when one opens."
     },
     "kind": {
       "departmentRace": "Department race",
@@ -1609,6 +1616,10 @@
       "expired": {
         "title": "Session ended",
         "body": "For your security, please sign in again."
+      },
+      "selfDeleted": {
+        "title": "Your account is deleted",
+        "body": "Your CGB Steps account and data are gone. You can sign up again with your Employee ID at any time."
       }
     }
   },
@@ -2167,7 +2178,7 @@
       "challenges": {
         "filters": {
           "title": "Find a challenge",
-          "body": "Filter by joined, open, upcoming or finished, then tap one to see it."
+          "body": "Filter by joined, open, upcoming or finished. Challenges appear here when your admins start them."
         }
       },
       "badges": {

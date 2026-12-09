@@ -20,7 +20,12 @@ import {
   type NotificationPrefKey,
   type NotificationType,
 } from './data';
-import { notificationsActions, UNDO_MS, useNotificationsState } from './data/notificationsStore';
+import {
+  notificationsActions,
+  markNotificationsSeen,
+  UNDO_MS,
+  useNotificationsState,
+} from './data/notificationsStore';
 import { NotificationRow, type RowTone } from './ui/NotificationRow';
 import { Bone, Skeleton } from '../../shared/ui/Skeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
@@ -120,6 +125,11 @@ export function NotificationsScreen() {
   const show = useCallback((text: string, undo?: () => void) => {
     setNotice({ text, undo, key: Date.now() });
   }, []);
+
+  // Opening the list clears the bell's badge, also for items that arrive while it is open.
+  useEffect(() => {
+    markNotificationsSeen();
+  }, [items]);
 
   useEffect(() => {
     void notificationsActions.load(true);

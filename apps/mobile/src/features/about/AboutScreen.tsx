@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, Easing, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { appInfo } from '../../shared/appInfo';
@@ -102,7 +101,6 @@ export function AboutScreen() {
         </View>
       </ScrollView>
 
-      <StatusBar style="light" />
       <PressableScale
         onPress={goBack}
         accessibilityRole="button"

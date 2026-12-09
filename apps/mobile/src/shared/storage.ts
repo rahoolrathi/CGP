@@ -11,7 +11,8 @@ type PreferenceKey =
   | 'healthBackgroundAsked'
   | 'workEmailDomain'
   | 'toursSeen'
-  | 'completeProfile';
+  | 'completeProfile'
+  | 'notificationsSeenAt';
 
 const store = createMMKV({ id: 'cgb-preferences' });
 

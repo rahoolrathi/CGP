@@ -29,7 +29,7 @@ import {
   type CalorieEntry,
   type CalorieKind,
 } from './data';
-import { formatDay } from '../../shared/dates';
+import { formatDay, formatQatarTime } from '../../shared/dates';
 import { DayBar } from '../../shared/tracker/DayBar';
 import { ReminderCard } from '../../shared/tracker/ReminderCard';
 import {
@@ -357,10 +357,7 @@ export function CaloriesScreen() {
                     key={entry.localKey ?? entry.id}
                     entry={entry}
                     divider={i > 0}
-                    time={new Date(entry.at).toLocaleTimeString(i18n.language, {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
+                    time={formatQatarTime(entry.at, i18n.language)}
                     label={`${format(entry.kcal)} ${t('calories.kcal')}`}
                     editLabel={t('calories.edit')}
                     name={entry.name ?? t(`calories.kinds.${entry.kind}`)}

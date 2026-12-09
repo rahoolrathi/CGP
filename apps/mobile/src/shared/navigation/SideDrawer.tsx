@@ -32,6 +32,7 @@ import { PressableScale } from '../ui/PressableScale';
 import { useReduceMotion } from '../useReduceMotion';
 import { useDrawer } from './DrawerContext';
 import { featureIcons } from './features';
+import { useCoinBalance } from '../coins/coinBalance';
 
 interface MenuItem {
   key: string;
@@ -81,7 +82,8 @@ export function SideDrawer() {
   const summary = history.summary;
   const todaySteps = summary ? (history.days.get(summary.today)?.steps ?? 0) : null;
   const streak = summary ? summary.streak.current : null;
-  const coins = summary ? summary.coinBalance : null;
+  // The shared balance is known as soon as any screen loaded it, even before History has.
+  const coins = useCoinBalance(summary ? summary.coinBalance : null);
   const [mounted, setMounted] = useState(false);
   // Mount as soon as it opens; unmount only after the closing slide has finished.
   if (isOpen && !mounted) setMounted(true);

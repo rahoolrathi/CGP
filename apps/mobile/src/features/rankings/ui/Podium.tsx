@@ -4,6 +4,7 @@ import { Animated, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { PressableScale } from '../../../shared/ui/PressableScale';
 import { useReduceMotion } from '../../../shared/useReduceMotion';
+import { Icon } from '../../../shared/ui/Icon';
 
 export interface PodiumItem {
   key: string;
@@ -23,6 +24,9 @@ interface PodiumProps {
   items: PodiumItem[];
   /** Changes whenever the data changes, to replay the rise. */
   playKey: string;
+  /** Shown on the stage when nobody has steps yet for this period. */
+  emptyTitle?: string;
+  emptyBody?: string;
 }
 
 const MEDALS = {
@@ -35,7 +39,15 @@ const BLOCK = { 1: 100, 2: 74, 3: 56 } as const;
 const ORDER = [2, 1, 3] as const;
 
 /** Maroon hero with the top three on a podium. Steps rise in, number one gets a crown. */
-export function Podium({ title, subtitle, accessory, items, playKey }: PodiumProps) {
+export function Podium({
+  title,
+  subtitle,
+  accessory,
+  items,
+  playKey,
+  emptyTitle,
+  emptyBody,
+}: PodiumProps) {
   const reduceMotion = useReduceMotion();
   const [rise] = useState(() => new Animated.Value(1));
 
@@ -75,95 +87,120 @@ export function Podium({ title, subtitle, accessory, items, playKey }: PodiumPro
         {accessory}
       </View>
 
-      <View style={styles.stage}>
-        {ORDER.map((place, index) => {
-          const item = items.find((i) => i.place === place);
-          if (!item) return <View key={place} style={styles.column} />;
-          const first = place === 1;
-          const size = first ? 72 : 58;
-          const delay = [0.15, 0, 0.3][index] ?? 0;
-          const progress = rise.interpolate({
-            inputRange: [delay, Math.min(delay + 0.7, 1)],
-            outputRange: [0, 1],
-            extrapolate: 'clamp',
-          });
-          return (
-            <PressableScale
-              key={item.key}
-              onPress={item.onPress}
-              accessibilityRole="button"
-              accessibilityLabel={item.accessibilityLabel}
-              style={styles.column}
-            >
-              <Animated.View
-                style={[
-                  styles.person,
-                  {
-                    opacity: progress,
-                    transform: [
-                      {
-                        scale: progress.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }),
-                      },
-                    ],
-                  },
-                ]}
+      {items.length === 0 && emptyTitle ? (
+        <View style={styles.emptyStage} accessible accessibilityRole="text">
+          <View style={styles.emptyIcon}>
+            <Icon name="trophy" color={palette.gold300} size={28} />
+          </View>
+          <Text style={styles.emptyTitle}>{emptyTitle}</Text>
+          {emptyBody ? <Text style={styles.emptyBody}>{emptyBody}</Text> : null}
+        </View>
+      ) : (
+        <View style={styles.stage}>
+          {ORDER.map((place, index) => {
+            const item = items.find((i) => i.place === place);
+            if (!item) return <View key={place} style={styles.column} />;
+            const first = place === 1;
+            const size = first ? 72 : 58;
+            const delay = [0.15, 0, 0.3][index] ?? 0;
+            const progress = rise.interpolate({
+              inputRange: [delay, Math.min(delay + 0.7, 1)],
+              outputRange: [0, 1],
+              extrapolate: 'clamp',
+            });
+            return (
+              <PressableScale
+                key={item.key}
+                onPress={item.onPress}
+                accessibilityRole="button"
+                accessibilityLabel={item.accessibilityLabel}
+                style={styles.column}
               >
-                {first && (
-                  <Svg width={30} height={30} viewBox="0 0 24 24" style={styles.crown}>
-                    <Path
-                      d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"
-                      fill={palette.gold300}
-                      stroke={palette.gold500}
-                      strokeWidth={1.2}
-                    />
-                  </Svg>
-                )}
-                <View>
-                  {item.renderBadge(size, first ? palette.gold300 : 'rgba(255,255,255,0.7)')}
-                  <View
-                    style={[
-                      styles.medal,
-                      { backgroundColor: MEDALS[place][0], borderColor: MEDALS[place][1] },
-                    ]}
-                  >
-                    <Text style={styles.medalText}>{place}</Text>
+                <Animated.View
+                  style={[
+                    styles.person,
+                    {
+                      opacity: progress,
+                      transform: [
+                        {
+                          scale: progress.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: [0.6, 1],
+                          }),
+                        },
+                      ],
+                    },
+                  ]}
+                >
+                  {first && (
+                    <Svg width={30} height={30} viewBox="0 0 24 24" style={styles.crown}>
+                      <Path
+                        d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"
+                        fill={palette.gold300}
+                        stroke={palette.gold500}
+                        strokeWidth={1.2}
+                      />
+                    </Svg>
+                  )}
+                  <View>
+                    {item.renderBadge(size, first ? palette.gold300 : 'rgba(255,255,255,0.7)')}
+                    <View
+                      style={[
+                        styles.medal,
+                        { backgroundColor: MEDALS[place][0], borderColor: MEDALS[place][1] },
+                      ]}
+                    >
+                      <Text style={styles.medalText}>{place}</Text>
+                    </View>
                   </View>
-                </View>
-                <Text style={styles.name} numberOfLines={1}>
-                  {item.name}
-                </Text>
-                <Text style={styles.value} numberOfLines={1}>
-                  {item.value}
-                </Text>
-              </Animated.View>
-              <Animated.View
-                style={[
-                  styles.block,
-                  first && styles.blockFirst,
-                  {
-                    height: BLOCK[place],
-                    transform: [
-                      {
-                        translateY: progress.interpolate({
-                          inputRange: [0, 1],
-                          outputRange: [BLOCK[place], 0],
-                        }),
-                      },
-                    ],
-                  },
-                ]}
-              >
-                <Text style={styles.blockText}>{place}</Text>
-              </Animated.View>
-            </PressableScale>
-          );
-        })}
-      </View>
+                  <Text style={styles.name} numberOfLines={1}>
+                    {item.name}
+                  </Text>
+                  <Text style={styles.value} numberOfLines={1}>
+                    {item.value}
+                  </Text>
+                </Animated.View>
+                <Animated.View
+                  style={[
+                    styles.block,
+                    first && styles.blockFirst,
+                    {
+                      height: BLOCK[place],
+                      transform: [
+                        {
+                          translateY: progress.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: [BLOCK[place], 0],
+                          }),
+                        },
+                      ],
+                    },
+                  ]}
+                >
+                  <Text style={styles.blockText}>{place}</Text>
+                </Animated.View>
+              </PressableScale>
+            );
+          })}
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  emptyStage: { alignItems: 'center', gap: 8, paddingVertical: 28, paddingHorizontal: 24 },
+  emptyIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    marginBottom: 4,
+  },
+  emptyTitle: { color: '#FFFFFF', fontSize: 17, fontWeight: '700', textAlign: 'center' },
+  emptyBody: { color: 'rgba(255,255,255,0.8)', fontSize: 14, textAlign: 'center', lineHeight: 20 },
   card: {
     borderRadius: radius.xl,
     overflow: 'hidden',

@@ -27,6 +27,7 @@ import { Bone, Skeleton } from '../../shared/ui/Skeleton';
 import { AnnouncementCard } from '../announcements/AnnouncementCard';
 import { AnnouncementSheet } from '../announcements/AnnouncementSheet';
 import { announcementsActions, useAnnouncements } from '../announcements/data/announcementsStore';
+import { useDrawer } from '../../shared/navigation/DrawerContext';
 
 const DEFAULT_DAILY_GOAL = 10_000;
 
@@ -80,7 +81,12 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
     void announcementsActions.load();
   }, []);
 
+  // Never stack the announcement sheet over the open side drawer.
+  const drawer = useDrawer();
+  if (drawer.isOpen && openId) setOpenId(null);
+
   const openAnnouncement = (id: string) => {
+    if (drawer.isOpen) return;
     setOpenId(id);
     void announcementsActions.markRead(id);
   };

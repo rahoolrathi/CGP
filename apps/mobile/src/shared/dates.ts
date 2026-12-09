@@ -75,3 +75,18 @@ export function formatDay(date: string, language: string, options: Intl.DateTime
     new Date(toUtc(date)),
   );
 }
+
+/** The hour (0-23) in Qatar, whatever the phone's time zone. */
+export function qatarHour(now = new Date()): number {
+  return new Date(now.getTime() + QATAR_OFFSET_MS).getUTCHours();
+}
+
+/** A clock time in Qatar time, like the server's days, whatever the phone's time zone. */
+export function formatQatarTime(at: string | number | Date, language: string): string {
+  const ms = at instanceof Date ? at.getTime() : typeof at === 'number' ? at : Date.parse(at);
+  return new Intl.DateTimeFormat(language, {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'UTC',
+  }).format(new Date(ms + QATAR_OFFSET_MS));
+}

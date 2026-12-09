@@ -11,6 +11,7 @@ import { PrimaryButton } from './PrimaryButton';
 
 const ICONS: Record<SessionEndReason, IconName> = {
   accountRemoved: 'user',
+  selfDeleted: 'check',
   signedOut: 'logout',
   passwordReset: 'key',
   expired: 'clock',

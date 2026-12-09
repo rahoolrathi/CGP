@@ -2,7 +2,13 @@ import { requireOptionalNativeModule } from 'expo';
 import * as SystemUI from 'expo-system-ui';
 import { palette } from '@cgb/ui-tokens';
 import { useEffect, useState } from 'react';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationTheme } from 'expo-router';
+import {
+  DarkTheme,
+  DefaultTheme,
+  Stack,
+  ThemeProvider as NavigationTheme,
+  usePathname,
+} from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../shared/i18n';
@@ -31,6 +37,7 @@ function ThemedStack() {
   // The launch splash covers the app on start; until it has faded, keep the window brand
   // maroon so nothing paints white between the restart and the splash's first frame.
   const [launched, setLaunched] = useState(false);
+  const pathname = usePathname();
   // Paints the window behind the system navigation bar so it matches the app in both themes.
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(launched ? colors.background : palette.maroon500);
@@ -55,9 +62,13 @@ function ThemedStack() {
     },
   };
 
+  const lightIcons = scheme === 'dark' || !launched || MAROON_TOP.has(pathname);
+
   return (
     <>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      {/* One status bar for the whole app, so overlays and screens never fight over it:
+          light icons over maroon (splash, sign-in screens, About) and in dark mode. */}
+      <StatusBar style={lightIcons ? 'light' : 'dark'} />
       <NavigationTheme value={navTheme}>
         <Stack
           screenOptions={{
@@ -105,6 +116,9 @@ function ThemedStack() {
     </>
   );
 }
+
+/** Screens whose top edge is maroon, so the status bar needs light icons. */
+const MAROON_TOP = new Set(['/sign-in', '/about']);
 
 export default function RootLayout() {
   return (

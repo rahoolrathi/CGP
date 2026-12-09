@@ -6,6 +6,7 @@ import {
   type NotificationPrefs,
 } from './index';
 import { onUserChange } from '../../../shared/userScope';
+import { preferences } from '../../../shared/storage';
 
 export interface NotificationsState {
   items: AppNotification[];
@@ -137,6 +138,29 @@ export function useNotificationsState(): NotificationsState {
 }
 
 /** Unread count for the bell in the app header. */
+/**
+ * The bell's badge counts notifications that arrived since the list was last opened (like iOS):
+ * opening Notifications clears it, while the list keeps each unread item highlighted.
+ */
+let seenAt = preferences.get('notificationsSeenAt') ?? '';
+
+export function markNotificationsSeen() {
+  const newest = state.items[0]?.createdAt ?? new Date().toISOString();
+  const next = newest > seenAt ? newest : seenAt;
+  if (next === seenAt) return;
+  seenAt = next;
+  preferences.set('notificationsSeenAt', seenAt);
+  set({});
+}
+
+onUserChange(() => {
+  seenAt = '';
+  preferences.remove('notificationsSeenAt');
+});
+
 export function useUnreadCount(): number {
-  return useSyncExternalStore(subscribe, () => state.items.filter((n) => !n.read).length);
+  return useSyncExternalStore(
+    subscribe,
+    () => state.items.filter((n) => !n.read && n.createdAt > seenAt).length,
+  );
 }

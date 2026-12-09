@@ -254,7 +254,13 @@ export function ChallengesScreen() {
                         {t('challenges.empty.mineTitle')}
                       </Text>
                       <Text style={[styles.dashedSub, { color: colors.textSecondary }]}>
-                        {t('challenges.empty.mineSub')}
+                        {t(
+                          groups.open.length
+                            ? 'challenges.empty.mineSub'
+                            : groups.upcoming.length
+                              ? 'challenges.empty.mineSubUpcoming'
+                              : 'challenges.empty.mineSubNone',
+                        )}
                       </Text>
                     </View>
                   </View>

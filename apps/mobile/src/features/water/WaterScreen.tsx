@@ -26,7 +26,7 @@ import { waterActions, useWaterState } from './data/waterStore';
 import { Bottle } from './ui/Bottle';
 import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
-import { formatDay } from '../../shared/dates';
+import { formatDay, formatQatarTime } from '../../shared/dates';
 import { DayBar } from '../../shared/tracker/DayBar';
 import { ReminderCard } from '../../shared/tracker/ReminderCard';
 import {
@@ -329,10 +329,7 @@ export function WaterScreen() {
               {entries.map((entry, i) => {
                 const canEdit = isToday && !entry.id.startsWith('local-');
                 const amount = `${format(entry.ml)} ${t('water.ml')}`;
-                const time = new Date(entry.at).toLocaleTimeString(i18n.language, {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                });
+                const time = formatQatarTime(entry.at, i18n.language);
                 return (
                   <PressableScale
                     key={entry.id}
