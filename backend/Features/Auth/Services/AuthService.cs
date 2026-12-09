@@ -353,16 +353,38 @@ public sealed partial class AuthService(
     {
         if (employee.WorkEmail is { } roster)
         {
-            return workEmail.Matches(roster, typed) ? workEmail.AddressFor(roster) : null;
-        }
+            if (workEmail.Matches(roster, typed))
+            {
+                return workEmail.AddressFor(roster);
+            }
 
-        if (purpose != CodePurpose.SignUp || workEmail.OwnAddress(typed) is not { } own)
-        {
+            LogEmailRejected(logger, "not_the_roster_email");
             return null;
         }
 
-        return await auth.WorkEmailTakenAsync(own, employee.Id, cancellationToken) ? null : own;
+        if (purpose != CodePurpose.SignUp)
+        {
+            LogEmailRejected(logger, "no_saved_email");
+            return null;
+        }
+
+        if (workEmail.OwnAddress(typed) is not { } own)
+        {
+            LogEmailRejected(logger, "not_at_work_domain");
+            return null;
+        }
+
+        if (await auth.WorkEmailTakenAsync(own, employee.Id, cancellationToken))
+        {
+            LogEmailRejected(logger, "used_by_another_employee");
+            return null;
+        }
+
+        return own;
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Email not accepted: {Detail}")]
+    private static partial void LogEmailRejected(ILogger logger, string detail);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "No {Purpose} code sent: {Reason}")]
     private static partial void LogCodeSkipped(ILogger logger, CodePurpose purpose, string reason);
