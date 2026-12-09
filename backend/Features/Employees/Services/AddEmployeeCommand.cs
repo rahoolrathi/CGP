@@ -16,17 +16,18 @@ public sealed partial class AddEmployeeCommand(AppDbContext db, TimeProvider clo
     public async Task<bool> RunAsync(string employeeId, string workEmail, string fullName, string departmentName, CancellationToken cancellationToken)
     {
         var id = EmployeeRules.NormalizeEmployeeId(employeeId);
-        var email = EmployeeRules.NormalizeEmail(workEmail);
+        // "-" or empty: no roster email; the employee gives it at sign-up.
+        var email = string.IsNullOrWhiteSpace(workEmail) || workEmail.Trim() == "-" ? null : EmployeeRules.NormalizeEmail(workEmail);
         var name = fullName.Trim();
         var departmentTitle = departmentName.Trim();
-        if (!EmployeeRules.IsValidEmployeeId(id) || !EmployeeRules.IsValidEmail(email)
+        if (!EmployeeRules.IsValidEmployeeId(id) || (email is not null && !EmployeeRules.IsValidEmail(email))
             || !EmployeeRules.IsValidFullName(name) || !EmployeeRules.IsValidDepartmentName(departmentTitle))
         {
             LogInvalid(logger);
             return false;
         }
 
-        if (await db.Employees.AnyAsync(e => e.EmployeeId == id || e.WorkEmail == email, cancellationToken))
+        if (await db.Employees.AnyAsync(e => e.EmployeeId == id || (email != null && e.WorkEmail == email), cancellationToken))
         {
             LogExists(logger, id);
             return false;
