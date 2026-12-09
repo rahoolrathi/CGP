@@ -37,6 +37,13 @@ export function ProfileScreen() {
   const { badges } = useBadgesState();
   const { days } = useActivity(employee.id);
   const toast = useToast();
+  // A failed save rolls the control back; say so instead of flipping back silently.
+  const saveSetting = async <K extends 'dailyGoal' | 'hideSteps'>(
+    key: K,
+    value: Parameters<typeof profileActions.setSetting<K>>[1],
+  ) => {
+    if (!(await profileActions.setSetting(key, value))) toast.show(t('common.saveFailed'), 'error');
+  };
   // Settings links here with ?sheet=password|devices|signOut to open that sheet straight away.
   const { sheet: asked } = useLocalSearchParams<{ sheet?: string }>();
   const [sheet, setSheet] = useState<AccountSheet | null>(() =>
@@ -257,12 +264,8 @@ export function ProfileScreen() {
           <Stepper
             value={format(goal)}
             unit={t('home.pill.steps')}
-            onMinus={() =>
-              void profileActions.setSetting('dailyGoal', Math.max(goal - GOAL_STEP, GOAL_MIN))
-            }
-            onPlus={() =>
-              void profileActions.setSetting('dailyGoal', Math.min(goal + GOAL_STEP, GOAL_MAX))
-            }
+            onMinus={() => void saveSetting('dailyGoal', Math.max(goal - GOAL_STEP, GOAL_MIN))}
+            onPlus={() => void saveSetting('dailyGoal', Math.min(goal + GOAL_STEP, GOAL_MAX))}
             canMinus={goal > GOAL_MIN}
             canPlus={goal < GOAL_MAX}
             minusLabel={t('profile.goalLess')}
@@ -357,7 +360,7 @@ export function ProfileScreen() {
                 value={settings.hideSteps}
                 label={t('profile.hideSteps')}
                 onChange={(value) => {
-                  void profileActions.setSetting('hideSteps', value);
+                  void saveSetting('hideSteps', value);
                   toast.show(t(value ? 'profile.hiddenOn' : 'profile.hiddenOff'));
                 }}
               />

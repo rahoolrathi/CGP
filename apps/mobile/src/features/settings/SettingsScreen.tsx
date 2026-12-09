@@ -37,6 +37,13 @@ export function SettingsScreen() {
   const { colors, preference, setPreference } = useTheme();
   const insets = useSafeAreaInsets();
   const toast = useToast();
+  // A failed save rolls the control back; say so instead of flipping back silently.
+  const saveSetting = async <K extends 'dailyGoal' | 'hideSteps'>(
+    key: K,
+    value: Parameters<typeof profileActions.setSetting<K>>[1],
+  ) => {
+    if (!(await profileActions.setSetting(key, value))) toast.show(t('common.saveFailed'), 'error');
+  };
   const { profile } = useProfileState();
   const language = currentLanguage();
   const employee = useCurrentEmployee();
@@ -226,7 +233,7 @@ export function SettingsScreen() {
                   value={hidden}
                   label={t('profile.hideSteps')}
                   onChange={(value) => {
-                    void profileActions.setSetting('hideSteps', value);
+                    void saveSetting('hideSteps', value);
                     toast.show(t(value ? 'profile.hiddenOn' : 'profile.hiddenOff'));
                   }}
                 />

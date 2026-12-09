@@ -3,7 +3,6 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Animated,
-  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -15,6 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
+import { useKeyboardHeight } from '../useKeyboardHeight';
 import { useReduceMotion } from '../useReduceMotion';
 
 interface BottomSheetProps {
@@ -133,22 +133,6 @@ export function BottomSheet({
       </KeyboardAvoidingView>
     </Modal>
   );
-}
-
-/** Height of the on-screen keyboard while the sheet is open (0 when hidden). */
-function useKeyboardHeight(active: boolean): number {
-  const [height, setHeight] = useState(0);
-  useEffect(() => {
-    if (!active) return;
-    const show = Keyboard.addListener('keyboardDidShow', (e) => setHeight(e.endCoordinates.height));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setHeight(0));
-    return () => {
-      show.remove();
-      hide.remove();
-      setHeight(0);
-    };
-  }, [active]);
-  return height;
 }
 
 const styles = StyleSheet.create({

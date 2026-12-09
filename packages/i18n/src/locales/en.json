@@ -17,7 +17,8 @@
     "done": "Done",
     "undo": "Undo",
     "search": "Search",
-    "noResults": "No matches"
+    "noResults": "No matches",
+    "saveFailed": "Couldn't save. Check your connection and try again."
   },
   "settings": {
     "title": "Settings",
@@ -1545,7 +1546,9 @@
       "resend": "Resend",
       "resendIn_one": "Resend in {{count}} second",
       "resendIn_other": "Resend in {{count}} seconds",
-      "startAgain": "That took too long. Please start again."
+      "startAgain": "That took too long. Please start again.",
+      "noCodeSignUp": "No code after a minute? Check your spam folder and that the employee ID and email are right. Already signed up? Go back and use Forgot password.",
+      "noCodeReset": "No code after a minute? Check your spam folder and use the email you signed up with."
     },
     "password": {
       "strength": {

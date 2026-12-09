@@ -167,6 +167,10 @@ export function CodeFlowScreen({ purpose }: { purpose: VerificationPurpose }) {
       setCodeState('error');
       if (caught instanceof AuthError && caught.code === 'wrongCode') {
         setWrongTries((n) => n + 1);
+      } else if (caught instanceof AuthError && caught.code === 'expired') {
+        // A used-up or timed-out code: show "expired" under the boxes, not "couldn't connect".
+        setExpiresAt(Date.now());
+        setCodeState('idle');
       } else {
         failNetwork();
       }
@@ -361,6 +365,11 @@ export function CodeFlowScreen({ purpose }: { purpose: VerificationPurpose }) {
                   )}
                   <ResendButton secondsLeft={resendLeft} onPress={() => void sendCode()} />
                 </View>
+                {/* The server sends nothing when the details don't fit (no account enumeration),
+                    so say what that usually means instead of leaving people waiting. */}
+                <Text style={[styles.noCode, { color: colors.textSecondary }]}>
+                  {t(reset ? 'auth.code.noCodeReset' : 'auth.code.noCodeSignUp')}
+                </Text>
               </>
             )}
 
@@ -541,6 +550,7 @@ function ResetDone({ onSignIn }: { onSignIn: () => void }) {
 }
 
 const styles = StyleSheet.create({
+  noCode: { fontSize: 13, lineHeight: 18, textAlign: 'center', marginTop: spacing.sm },
   header: { overflow: 'hidden', paddingHorizontal: spacing.lg, paddingBottom: 72 },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   stepLabel: {

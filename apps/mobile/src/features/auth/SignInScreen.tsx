@@ -1,6 +1,6 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   KeyboardAvoidingView,
@@ -27,6 +27,7 @@ import { BiometricOfferSheet } from './ui/BiometricSheets';
 import { BrandBackdrop } from './ui/BrandBackdrop';
 import { ErrorBanner, Floating, HeroChip, HeroRing, LanguagePill } from './ui/parts';
 import { PrimaryButton } from './ui/PrimaryButton';
+import { useKeyboardHeight } from '../../shared/useKeyboardHeight';
 
 const HERO_HEIGHT = 330;
 
@@ -45,6 +46,14 @@ export function SignInScreen() {
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const passwordRef = useRef<TextInputInstance>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const keyboard = useKeyboardHeight();
+
+  // When the keyboard opens, bring the fields and the Sign in button above it.
+  useEffect(() => {
+    if (keyboard > 0)
+      requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
+  }, [keyboard]);
   // Fingerprint sign-in is set up on this phone for this employee.
   const [bioId, setBioId] = useState(() => (biometric.supported() ? biometric.employeeId() : null));
   const [offer, setOffer] = useState<{ employee: SessionEmployee; password: string } | null>(null);
@@ -142,10 +151,15 @@ export function SignInScreen() {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: colors.background }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + spacing.lg }}
+        ref={scrollRef}
+        contentContainerStyle={{
+          flexGrow: 1,
+          // Android: room for the keyboard, so the Sign in button can scroll above it.
+          paddingBottom: insets.bottom + spacing.lg + (Platform.OS === 'android' ? keyboard : 0),
+        }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         bounces={false}

@@ -39,17 +39,25 @@ export const profileActions = {
     }
   },
 
-  /** Optimistic: the switch or stepper moves at once and rolls back if the server refuses. */
-  async setSetting<K extends 'dailyGoal' | 'hideSteps'>(key: K, value: Profile['settings'][K]) {
+  /**
+   * Optimistic: the switch or stepper moves at once and rolls back if the server refuses.
+   * Returns false when it rolled back, so the screen can say so.
+   */
+  async setSetting<K extends 'dailyGoal' | 'hideSteps'>(
+    key: K,
+    value: Profile['settings'][K],
+  ): Promise<boolean> {
     const before = state.profile?.settings;
-    if (!before) return;
+    if (!before) return false;
     patchProfile({ settings: { ...before, [key]: value } });
     try {
       const settings = await profileRepository.saveSettings({ [key]: value });
       patchProfile({ settings });
       if (key === 'hideSteps') void profileActions.load(true);
+      return true;
     } catch {
       patchProfile({ settings: before });
+      return false;
     }
   },
 

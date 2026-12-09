@@ -43,8 +43,9 @@ export function CodeInput({ value, onChange, state }: CodeInputProps) {
   }, [state, shake, reduceMotion]);
 
   useEffect(() => {
-    const id = setTimeout(() => input.current?.focus(), 250);
-    return () => clearTimeout(id);
+    // Twice: right after the step changes, the keyboard may still be closing from the email field.
+    const ids = [250, 650].map((ms) => setTimeout(() => input.current?.focus(), ms));
+    return () => ids.forEach(clearTimeout);
   }, []);
 
   return (
