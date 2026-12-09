@@ -1,3 +1,4 @@
+using CgbSteps.Api.Features.Employees.Services;
 using System.Globalization;
 using CgbSteps.Api.Common.Data;
 using CgbSteps.Api.Common.Extensions;
@@ -66,6 +67,13 @@ try
         await using var scope = app.Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<DevDataCleaner>().RunAsync(args.Contains("--confirm"), args.Contains("--all-accounts"), CancellationToken.None);
         return 0;
+    }
+
+    if (args.Length == 5 && args[0] == "add-employee")
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var done = await scope.ServiceProvider.GetRequiredService<AddEmployeeCommand>().RunAsync(args[1], args[2], args[3], args[4], CancellationToken.None);
+        return done ? 0 : 1;
     }
 
     if (args.Length == 2 && args[0] == "make-admin")
