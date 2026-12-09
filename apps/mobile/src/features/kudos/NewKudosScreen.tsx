@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  ActivityIndicator,
   Animated,
   BackHandler,
   Easing,
@@ -285,19 +286,6 @@ export function NewKudosScreen() {
                 {t('kudos.compose.subtitle')}
               </Text>
             </View>
-            <PressableScale
-              onPress={() => void submit()}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !canPost }}
-              style={[
-                styles.headerPost,
-                { backgroundColor: colors.primary, opacity: canPost ? 1 : 0.45 },
-              ]}
-            >
-              <Text style={[styles.headerPostText, { color: colors.onPrimary }]}>
-                {t('kudos.compose.post')}
-              </Text>
-            </PressableScale>
           </View>
 
           <ScrollView
@@ -910,7 +898,11 @@ export function NewKudosScreen() {
                 { backgroundColor: colors.primary, opacity: canPost ? 1 : 0.5 },
               ]}
             >
-              <Icon name="send" color={colors.onPrimary} size={18} strokeWidth={2.2} />
+              {submitting ? (
+                <ActivityIndicator color={colors.onPrimary} size="small" />
+              ) : (
+                <Icon name="send" color={colors.onPrimary} size={18} strokeWidth={2.2} />
+              )}
               <Text style={[styles.postText, { color: colors.onPrimary }]}>
                 {coinTotal > 0
                   ? t('kudos.compose.postButtonCoins', { count: coinTotal })

@@ -142,7 +142,8 @@
     "pill": {
       "steps": "الخطوات",
       "ranking": "الترتيب",
-      "ofGoal": "من الهدف"
+      "ofGoal": "من الهدف",
+      "walkToRank": "امشِ لتظهر"
     },
     "banners": {
       "goal": {
@@ -985,7 +986,8 @@
       "statusCollected": "تم الاستلام",
       "statusReady": "جاهزة للاستلام",
       "statusLocked": "متبقٍ {{count}} أيام",
-      "statusLocked_one": "متبقٍ يوم واحد"
+      "statusLocked_one": "متبقٍ يوم واحد",
+      "title_zero": "ابدأ سلسلتك"
     },
     "coins": {
       "amount": "{{count}} عملة",
@@ -1171,7 +1173,8 @@
       "peopleTitle": "لا يوجد ترتيب بعد",
       "departmentsTitle": "لا يوجد ترتيب للإدارات بعد",
       "body": "امشِ اليوم وزامن خطواتك لتظهر في الترتيب. يتحدّث الترتيب كل بضع دقائق."
-    }
+    },
+    "updated_zero": "حُدّث الآن"
   },
   "challenges": {
     "title": "التحديات",
@@ -1878,7 +1881,7 @@
     "glasses_many": "≈ {{count}} كوبًا",
     "glasses_other": "≈ {{count}} كوب",
     "goalReached": "تم بلوغ الهدف",
-    "streak_zero": "بلا سلسلة",
+    "streak_zero": "ابدأ سلسلتك",
     "streak_one": "سلسلة يوم واحد",
     "streak_two": "سلسلة يومين",
     "streak_few": "سلسلة {{count}} أيام",
@@ -1923,7 +1926,7 @@
     "ofGoal": "من {{goal}} سعرة",
     "toGo": "المتبقي",
     "goalReached": "تم بلوغ الهدف",
-    "streak_zero": "بلا سلسلة",
+    "streak_zero": "ابدأ سلسلتك",
     "streak_one": "سلسلة يوم واحد",
     "streak_two": "سلسلة يومين",
     "streak_few": "سلسلة {{count}} أيام",

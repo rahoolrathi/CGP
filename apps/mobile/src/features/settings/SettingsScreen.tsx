@@ -152,13 +152,6 @@ export function SettingsScreen() {
             />
             <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <Row icon="logout" label={t('settings.signOutOthers')} onPress={signOutOthers} />
-            <View style={[styles.divider, { backgroundColor: colors.border }]} />
-            <Row
-              icon="trash"
-              label={t('settings.deleteAccount.row')}
-              tone="danger"
-              onPress={() => setDeleting(true)}
-            />
           </View>
         </Group>
 
@@ -277,6 +270,13 @@ export function SettingsScreen() {
               label={t('profile.signOut')}
               tone="danger"
               onPress={() => setSheet('signOut')}
+            />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
+            <Row
+              icon="trash"
+              label={t('settings.deleteAccount.row')}
+              tone="danger"
+              onPress={() => setDeleting(true)}
             />
           </View>
         </GroupCard>

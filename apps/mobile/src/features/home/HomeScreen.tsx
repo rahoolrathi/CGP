@@ -56,7 +56,9 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
   const rank =
     profile && !profile.settings.hideSteps && profile.stats.rank !== null
       ? `#${profile.stats.rank.toLocaleString(i18n.language)}`
-      : '—';
+      : profile && !profile.settings.hideSteps
+        ? t('home.pill.walkToRank')
+        : '—';
   const [refreshing, setRefreshing] = useState(false);
   const announcements = useAnnouncements();
   const pinned = announcements.items.find((a) => a.pinned && !a.dismissed);

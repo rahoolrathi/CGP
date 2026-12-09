@@ -138,7 +138,8 @@
     "pill": {
       "steps": "Steps",
       "ranking": "Ranking",
-      "ofGoal": "of goal"
+      "ofGoal": "of goal",
+      "walkToRank": "Walk to rank"
     },
     "banners": {
       "goal": {
@@ -957,7 +958,8 @@
       "statusCollected": "Collected",
       "statusReady": "Ready to collect",
       "statusLocked": "{{count}} more days",
-      "statusLocked_one": "1 more day"
+      "statusLocked_one": "1 more day",
+      "title_zero": "Start your streak"
     },
     "coins": {
       "amount": "{{count}} coins",
@@ -1143,7 +1145,8 @@
       "peopleTitle": "No rankings yet",
       "departmentsTitle": "No department rankings yet",
       "body": "Walk today and sync to put yourself on the board. Rankings refresh every few minutes."
-    }
+    },
+    "updated_zero": "Updated just now"
   },
   "challenges": {
     "title": "Challenges",
@@ -1807,7 +1810,8 @@
     "editEntry": "Edit drink",
     "save": "Save",
     "delete": "Delete",
-    "updated": "Updated"
+    "updated": "Updated",
+    "streak_zero": "Start your streak"
   },
   "calories": {
     "title": "Calories",
@@ -1849,7 +1853,8 @@
     "editEntry": "Edit entry",
     "save": "Save",
     "delete": "Delete",
-    "updated": "Updated"
+    "updated": "Updated",
+    "streak_zero": "Start your streak"
   },
   "tracker": {
     "today": "Today",
