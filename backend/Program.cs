@@ -65,7 +65,7 @@ try
     if (args.Contains("clean-data"))
     {
         await using var scope = app.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<DevDataCleaner>().RunAsync(args.Contains("--confirm"), args.Contains("--all-accounts"), CancellationToken.None);
+        await scope.ServiceProvider.GetRequiredService<DevDataCleaner>().RunAsync(args.Contains("--confirm"), args.Contains("--all-accounts"), args.Contains("--roster"), CancellationToken.None);
         return 0;
     }
 

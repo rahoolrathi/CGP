@@ -1,3 +1,4 @@
+using CgbSteps.Api.Common.Audit;
 using CgbSteps.Api.Features.Auth.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,8 @@ namespace CgbSteps.Api.Common.Data;
 ///           dotnet run -- clean-data --confirm  (deletes it)
 /// Add --all-accounts to remove admin accounts too (their MFA goes with them); then make the
 /// next admin with make-admin after they sign up.
+/// Add --roster to also remove roster employees with no account, then departments left empty
+/// (e.g. the fake seed roster before importing the real one).
 /// </summary>
 public sealed partial class DevDataCleaner(AppDbContext db, IHostEnvironment environment, ILogger<DevDataCleaner> logger)
 {
@@ -26,7 +29,7 @@ public sealed partial class DevDataCleaner(AppDbContext db, IHostEnvironment env
         "idempotency_records", "verification_codes",
     ];
 
-    public async Task RunAsync(bool confirm, bool allAccounts, CancellationToken cancellationToken)
+    public async Task RunAsync(bool confirm, bool allAccounts, bool roster, CancellationToken cancellationToken)
     {
         if (!environment.IsDevelopment())
         {
@@ -54,6 +57,20 @@ public sealed partial class DevDataCleaner(AppDbContext db, IHostEnvironment env
         LogTable(logger, allAccounts ? "accounts (all, admins too)" : "accounts (employees, admins kept)", accountCount);
         LogTable(logger, "devices of those accounts", deviceCount);
 
+        // Employees still holding an account after the delete above are kept, with their departments.
+        var keptAccounts = allAccounts ? db.Accounts.Where(a => false) : db.Accounts.Where(a => a.Role == AccountRole.Admin);
+        // Employees named in the audit log stay: the log is never rewritten.
+        var rosterEmployees = db.Employees.Where(e => !keptAccounts.Any(a => a.EmployeeId == e.Id)
+            && !db.Set<AuditEntry>().Any(l => l.ActorEmployeeId == e.Id));
+        var emptyDepartments = db.Departments.Where(d => !db.Employees.Any(e => e.DepartmentId == d.Id && keptAccounts.Any(a => a.EmployeeId == e.Id)));
+        if (roster)
+        {
+            var employeeCount = await rosterEmployees.LongCountAsync(cancellationToken);
+            var departmentCount = await emptyDepartments.LongCountAsync(cancellationToken);
+            LogTable(logger, "employees without a kept account", employeeCount);
+            LogTable(logger, "departments left empty", departmentCount);
+        }
+
         if (!confirm)
         {
             LogDryRun(logger);
@@ -74,6 +91,12 @@ public sealed partial class DevDataCleaner(AppDbContext db, IHostEnvironment env
             await db.RefreshTokens.Where(t => db.Devices.Any(d => d.Id == t.DeviceId && accountIds.Contains(d.AccountId))).ExecuteDeleteAsync(cancellationToken);
             await db.Devices.Where(d => accountIds.Contains(d.AccountId)).ExecuteDeleteAsync(cancellationToken);
             await employeeAccounts.ExecuteDeleteAsync(cancellationToken);
+            if (roster)
+            {
+                await rosterEmployees.ExecuteDeleteAsync(cancellationToken);
+                await db.Departments.Where(d => !db.Employees.Any(e => e.DepartmentId == d.Id)).ExecuteDeleteAsync(cancellationToken);
+            }
+
             await transaction.CommitAsync(cancellationToken);
         });
         LogDone(logger);
