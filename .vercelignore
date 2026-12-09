@@ -1,0 +1,14 @@
+# The admin site only needs apps/admin-web, packages/* and the root workspace files.
+# Skipping the rest keeps uploads small and avoids files locked by Gradle or the API.
+node_modules
+**/node_modules
+android
+apps/mobile
+backend
+screenshots
+.turbo
+**/dist
+**/dist-demo
+.env*
+**/.env*
+!apps/admin-web/.env.example
