@@ -33,8 +33,7 @@ function dayFromToday(offset: number) {
 
 const blank = (): ChallengeInput => ({
   kind: 'departmentRace',
-  titleEn: '',
-  titleAr: '',
+  title: '',
   startsOn: dayFromToday(1),
   endsOn: dayFromToday(14),
   theme: 'maroon',
@@ -50,7 +49,7 @@ const blank = (): ChallengeInput => ({
 });
 
 type Stop = { name: string; km: string };
-type Errors = Partial<Record<'titleEn' | 'titleAr' | 'endsOn' | 'target' | 'route', string>>;
+type Errors = Partial<Record<'title' | 'endsOn' | 'target' | 'route', string>>;
 
 export function ChallengeForm({
   editing,
@@ -62,7 +61,11 @@ export function ChallengeForm({
   const { t, i18n } = useTranslation();
   const { toast } = useFeedback();
   const save = useSaveChallenge();
-  const [value, setValue] = useState<ChallengeInput>(editing ?? blank);
+  const [value, setValue] = useState<ChallengeInput>(() => {
+    if (!editing) return blank();
+    const { titleEn, titleAr, ...rest } = editing;
+    return { ...rest, title: i18n.language.startsWith('ar') ? titleAr : titleEn };
+  });
   const [stops, setStops] = useState<Stop[]>(() =>
     (editing?.route ?? []).map((s) => ({ name: s.name, km: String(s.km) })),
   );
@@ -85,8 +88,7 @@ export function ChallengeForm({
     );
 
   const errors: Errors = {};
-  if (value.titleEn.trim().length < 3) errors.titleEn = t('admin.form.minLength', { count: 3 });
-  if (value.titleAr.trim().length < 3) errors.titleAr = t('admin.form.minLength', { count: 3 });
+  if (value.title.trim().length < 3) errors.title = t('admin.form.minLength', { count: 3 });
   if (value.endsOn < value.startsOn) errors.endsOn = t('admin.form.endAfterStart');
   if (value.kind === 'personalGoal' && !(value.targetSteps && value.targetSteps >= 1000)) {
     errors.target = t('admin.form.atLeast', { count: 1000 });
@@ -105,8 +107,7 @@ export function ChallengeForm({
     if (Object.keys(errors).length > 0) return;
     const input: ChallengeInput = {
       ...value,
-      titleEn: value.titleEn.trim(),
-      titleAr: value.titleAr.trim(),
+      title: value.title.trim(),
       targetSteps: value.kind === 'personalGoal' ? value.targetSteps : null,
       targetKm: value.kind === 'teamGoal' ? value.targetKm : null,
       route:
@@ -131,8 +132,7 @@ export function ChallengeForm({
     );
   };
 
-  const previewTitle =
-    (lang.startsWith('ar') ? value.titleAr : value.titleEn) || t('admin.challenges.untitled');
+  const previewTitle = value.title || t('admin.challenges.untitled');
 
   return (
     <Modal
@@ -162,27 +162,19 @@ export function ChallengeForm({
               ))}
             </div>
             <div className="form-grid">
-              <Field label={t('admin.challenges.titleEn')} error={shown('titleEn')}>
+              <Field label={t('admin.challenges.titleLabel')} error={shown('title')}>
                 <input
-                  value={value.titleEn}
-                  lang="en"
-                  dir="ltr"
+                  value={value.title}
+                  dir="auto"
                   maxLength={80}
-                  aria-invalid={!!shown('titleEn')}
-                  onChange={(e) => set('titleEn', e.target.value)}
-                />
-              </Field>
-              <Field label={t('admin.challenges.titleAr')} error={shown('titleAr')}>
-                <input
-                  value={value.titleAr}
-                  lang="ar"
-                  dir="rtl"
-                  maxLength={80}
-                  aria-invalid={!!shown('titleAr')}
-                  onChange={(e) => set('titleAr', e.target.value)}
+                  aria-invalid={!!shown('title')}
+                  onChange={(e) => set('title', e.target.value)}
                 />
               </Field>
             </div>
+            <p className="muted field-hint">
+              <Icon name="globe" size={14} /> {t('admin.form.autoTranslate')}
+            </p>
           </Section>
 
           <Section icon="calendar" title={t('admin.challenges.sections.schedule')}>

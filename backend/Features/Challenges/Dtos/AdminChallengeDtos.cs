@@ -5,8 +5,7 @@ namespace CgbSteps.Api.Features.Challenges.Dtos;
 
 public sealed record ChallengeRequest(
     ChallengeKind Kind,
-    [Required, StringLength(80, MinimumLength = 3)] string TitleEn,
-    [Required, StringLength(80, MinimumLength = 3)] string TitleAr,
+    [Required, StringLength(80, MinimumLength = 3)] string Title,
     DateOnly StartsOn,
     DateOnly EndsOn,
     [RegularExpression("^(maroon|teal|gold)$")] string Theme,

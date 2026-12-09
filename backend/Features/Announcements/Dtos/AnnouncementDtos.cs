@@ -3,12 +3,13 @@ using CgbSteps.Api.Features.Announcements.Entities;
 
 namespace CgbSteps.Api.Features.Announcements.Dtos;
 
-/// <summary>An empty department list sends to everyone. A null publishAt sends now.</summary>
+/// <summary>
+/// Title and body are typed once, in English or Arabic; the server fills in the other language.
+/// An empty department list sends to everyone. A null publishAt sends now.
+/// </summary>
 public sealed record AnnouncementRequest(
-    [Required, StringLength(80, MinimumLength = 3)] string TitleEn,
-    [Required, StringLength(80, MinimumLength = 3)] string TitleAr,
-    [Required, StringLength(600, MinimumLength = 3)] string BodyEn,
-    [Required, StringLength(600, MinimumLength = 3)] string BodyAr,
+    [Required, StringLength(80, MinimumLength = 3)] string Title,
+    [Required, StringLength(600, MinimumLength = 3)] string Body,
     [MaxLength(50)] IReadOnlyList<Guid>? DepartmentIds,
     bool Pinned,
     bool SendPush,

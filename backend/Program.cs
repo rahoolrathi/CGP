@@ -41,6 +41,7 @@ try
         .AddRepositories()
         .AddAppServices()
         .AddFeatures()
+        .AddTranslation(builder.Configuration)
         .AddPush(builder.Configuration)
         .AddPhotoStorage(builder.Configuration)
         .AddApiInfrastructure(builder.Configuration)

@@ -81,16 +81,19 @@ export function EmployeeRow({
 
   return (
     <tr>
-      <td>
+      <td className="cell-main">
         <span className="cell-status">
           <Person id={employee.id} name={employee.fullName} sub={employee.employeeId} />
           {employee.isAdmin ? <Chip tone="maroon">{t('admin.employees.adminBadge')}</Chip> : null}
         </span>
+        <span className="narrow-only muted" dir="ltr">
+          {employee.workEmail}
+        </span>
       </td>
-      <td dir="ltr" className="muted">
+      <td dir="ltr" className="muted col-email">
         {employee.workEmail}
       </td>
-      <td>
+      <td data-label={t('admin.employees.department')}>
         <span className="cell-select">
           <DepartmentTile id={employee.departmentId} name={employee.departmentName} size={28} />
           <DepartmentSelect
@@ -102,7 +105,7 @@ export function EmployeeRow({
           />
         </span>
       </td>
-      <td>
+      <td data-label={t('admin.employees.status.label')}>
         {employee.hasAccount ? (
           <span className="cell-status">
             <Chip tone="success">{t('admin.employees.status.joined')}</Chip>
@@ -121,7 +124,7 @@ export function EmployeeRow({
           <Chip tone="neutral">{t('admin.employees.status.pending')}</Chip>
         )}
       </td>
-      <td className="muted num">{formatDate(employee.createdAt, i18n.language)}</td>
+      <td className="muted num col-added">{formatDate(employee.createdAt, i18n.language)}</td>
       <td className="actions">
         {isMe ? null : (
           <IconButton

@@ -1,3 +1,4 @@
+using CgbSteps.Api.Common.Translation;
 using CgbSteps.Api.Common.Data;
 using CgbSteps.Api.Common.Exceptions;
 using CgbSteps.Api.Common.Helpers;
@@ -10,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CgbSteps.Api.Features.Challenges.Services;
 
-public sealed class AdminChallengeService(AppDbContext db, NotificationService notifications, IRealtime realtime, TimeProvider clock)
+public sealed class AdminChallengeService(AppDbContext db, NotificationService notifications, IRealtime realtime, ITextTranslator translator, TimeProvider clock)
 {
     public const string InvalidChallenge = "invalidChallenge";
     public const string AlreadyStarted = "alreadyStarted";
@@ -43,7 +44,7 @@ public sealed class AdminChallengeService(AppDbContext db, NotificationService n
         }
 
         var challenge = Challenge.Create(request.Kind, clock.GetUtcNow());
-        Apply(challenge, request);
+        Apply(challenge, request, await TitleAsync(request, cancellationToken));
         db.Add(challenge);
         await db.SaveChangesAsync(cancellationToken);
 
@@ -78,7 +79,7 @@ public sealed class AdminChallengeService(AppDbContext db, NotificationService n
             throw AppException.BadRequest(InvalidChallenge);
         }
 
-        Apply(challenge, request);
+        Apply(challenge, request, await TitleAsync(request, cancellationToken));
         await db.SaveChangesAsync(cancellationToken);
         await PushAsync(id, cancellationToken);
         return await ResponseAsync(challenge, cancellationToken);
@@ -113,7 +114,16 @@ public sealed class AdminChallengeService(AppDbContext db, NotificationService n
         await PushAsync(id, cancellationToken);
     }
 
-    private static void Apply(Challenge challenge, ChallengeRequest r)
+    /// <summary>The title is typed once; the other language is filled in, cut to the column size.</summary>
+    private async Task<BilingualText> TitleAsync(ChallengeRequest request, CancellationToken cancellationToken)
+    {
+        var title = (await translator.ToBothAsync([request.Title.Trim()], cancellationToken))[0];
+        return new BilingualText(Fit(title.En), Fit(title.Ar));
+
+        static string Fit(string text) => text.Length <= 80 ? text : text[..80].TrimEnd();
+    }
+
+    private static void Apply(Challenge challenge, ChallengeRequest r, BilingualText title)
     {
         var route = r.Route?.ToList() ?? [];
         var rewards = r.Rewards?.ToList() ?? [];
@@ -135,7 +145,7 @@ public sealed class AdminChallengeService(AppDbContext db, NotificationService n
         }
 
         challenge.Update(
-            r.TitleEn.Trim(), r.TitleAr.Trim(), r.StartsOn, r.EndsOn, r.Theme, r.Icon, string.IsNullOrWhiteSpace(r.EmblemText) ? null : r.EmblemText.Trim(),
+            title.En, title.Ar, r.StartsOn, r.EndsOn, r.Theme, r.Icon, string.IsNullOrWhiteSpace(r.EmblemText) ? null : r.EmblemText.Trim(),
             r.Kind == ChallengeKind.PersonalGoal ? r.TargetSteps : null,
             r.Kind == ChallengeKind.TeamGoal ? r.TargetKm : null,
             route, rewards, rules, string.IsNullOrWhiteSpace(r.Unlock) ? null : r.Unlock.Trim(), r.EntryCoins);

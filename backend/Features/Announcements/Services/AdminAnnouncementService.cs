@@ -1,3 +1,4 @@
+using CgbSteps.Api.Common.Translation;
 using CgbSteps.Api.Common.Data;
 using CgbSteps.Api.Common.Exceptions;
 using CgbSteps.Api.Common.Helpers;
@@ -8,10 +9,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CgbSteps.Api.Features.Announcements.Services;
 
-public sealed class AdminAnnouncementService(AppDbContext db, AnnouncementDelivery delivery, TimeProvider clock)
+public sealed class AdminAnnouncementService(AppDbContext db, AnnouncementDelivery delivery, ITextTranslator translator, TimeProvider clock)
 {
     public const string InvalidAnnouncement = "invalidAnnouncement";
     private const int MaxScheduleDays = 60;
+    private const int TitleMax = 80;
+    private const int BodyMax = 600;
     private const int MaxVisibleDays = 92;
 
     public async Task<IReadOnlyList<AdminAnnouncementResponse>> ListAsync(CancellationToken cancellationToken)
@@ -55,8 +58,9 @@ public sealed class AdminAnnouncementService(AppDbContext db, AnnouncementDelive
             throw AppException.BadRequest(AppConstants.ErrorCodes.InvalidDepartment);
         }
 
+        var text = await translator.ToBothAsync([request.Title.Trim(), request.Body.Trim()], cancellationToken);
         var announcement = Announcement.Create(
-            request.TitleEn.Trim(), request.TitleAr.Trim(), request.BodyEn.Trim(), request.BodyAr.Trim(),
+            Fit(text[0].En, TitleMax), Fit(text[0].Ar, TitleMax), Fit(text[1].En, BodyMax), Fit(text[1].Ar, BodyMax),
             departments, request.Pinned, request.SendPush, publishAt, request.VisibleUntil, adminId, now);
         db.Add(announcement);
 
@@ -101,6 +105,9 @@ public sealed class AdminAnnouncementService(AppDbContext db, AnnouncementDelive
             await delivery.BroadcastChangedAsync(announcement, cancellationToken);
         }
     }
+
+    /// <summary>A translation can come back longer than the text typed; cut it to the column size.</summary>
+    private static string Fit(string text, int max) => text.Length <= max ? text : text[..max].TrimEnd();
 
     private async Task<Announcement> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await db.Set<Announcement>().FirstOrDefaultAsync(a => a.Id == id, cancellationToken)

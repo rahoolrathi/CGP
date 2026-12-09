@@ -226,6 +226,12 @@ function departmentRoutes(method: string, parts: string[], body: Json) {
   return problem(404, 'not_found');
 }
 
+/** The demo has no translator: typed text is used for both languages, as the API does without a key. */
+function bothLanguages(body: Json) {
+  const { title, ...rest } = body;
+  return { ...rest, titleEn: String(title), titleAr: String(title) };
+}
+
 function challengeRoutes(method: string, parts: string[], body: Json) {
   const view = () =>
     db.challenges
@@ -234,7 +240,7 @@ function challengeRoutes(method: string, parts: string[], body: Json) {
   if (method === 'GET') return ok(view());
   if (method === 'POST' && parts.length === 0) {
     const challenge = {
-      ...(body as unknown as Challenge),
+      ...(bothLanguages(body) as unknown as Challenge),
       id: id(),
       participantCount: 0,
       settled: false,
@@ -247,7 +253,7 @@ function challengeRoutes(method: string, parts: string[], body: Json) {
   const challenge = db.challenges.find((c) => c.id === parts[0]);
   if (!challenge) return problem(404, 'notFound');
   if (method === 'PUT') {
-    Object.assign(challenge, body);
+    Object.assign(challenge, bothLanguages(body));
     challenge.status = challengeStatus(challenge);
     audit('challenge.update', challenge.id);
     return ok(challenge);
@@ -384,10 +390,10 @@ function announcementRoutes(method: string, parts: string[], body: Json) {
     ).length;
     const created: DemoAnnouncement = {
       id: id(),
-      titleEn: String(body.titleEn),
-      titleAr: String(body.titleAr),
-      bodyEn: String(body.bodyEn),
-      bodyAr: String(body.bodyAr),
+      titleEn: String(body.title),
+      titleAr: String(body.title),
+      bodyEn: String(body.body),
+      bodyAr: String(body.body),
       departmentIds,
       pinned: Boolean(body.pinned),
       sendPush: Boolean(body.sendPush),

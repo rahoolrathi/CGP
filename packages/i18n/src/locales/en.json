@@ -266,8 +266,6 @@
         "upcoming": "Upcoming",
         "finished": "Finished"
       },
-      "titleEn": "Title (English)",
-      "titleAr": "Title (Arabic)",
       "startsOn": "Starts",
       "endsOn": "Ends",
       "theme": "Colour",
@@ -309,7 +307,8 @@
         "maroon": "Maroon",
         "teal": "Teal",
         "gold": "Gold"
-      }
+      },
+      "titleLabel": "Title"
     },
     "announcements": {
       "title": "Announcements",
@@ -537,7 +536,8 @@
       "atLeast": "At least {{count}}",
       "endAfterStart": "Must be on or after the start date",
       "stopInvalid": "Each stop needs a name and a distance",
-      "fixErrors": "Check the highlighted fields"
+      "fixErrors": "Check the highlighted fields",
+      "autoTranslate": "Write in English or Arabic. It's translated automatically."
     }
   },
   "errors": {

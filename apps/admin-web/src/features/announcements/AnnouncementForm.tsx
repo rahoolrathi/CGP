@@ -9,8 +9,14 @@ import { qatarToday } from '../challenges/look';
 import { useDepartments } from '../departments/departmentsApi';
 import { useCreateAnnouncement, type AnnouncementInput } from './announcementsApi';
 
-type Lang = 'en' | 'ar';
-type Errors = Partial<Record<'en' | 'ar' | 'until' | 'sendAt', string>>;
+type Errors = Partial<Record<'text' | 'until' | 'sendAt', string>>;
+
+/** The language an admin is typing in, so the preview and caret direction follow it. */
+export function typedLang(text: string): 'en' | 'ar' {
+  const arabic = (text.match(/[؀-ۿ]/g) ?? []).length;
+  const latin = (text.match(/[A-Za-z]/g) ?? []).length;
+  return arabic > 0 && arabic >= latin ? 'ar' : 'en';
+}
 
 /** Qatar has no daylight saving, so its offset is always +03:00. */
 const QATAR_OFFSET = '+03:00';
@@ -27,8 +33,7 @@ export function AnnouncementForm({ onDone }: { onDone: () => void }) {
   const { toast } = useFeedback();
   const departments = useDepartments();
   const create = useCreateAnnouncement();
-  const [tab, setTab] = useState<Lang>(lang.startsWith('ar') ? 'ar' : 'en');
-  const [text, setText] = useState({ titleEn: '', titleAr: '', bodyEn: '', bodyAr: '' });
+  const [text, setText] = useState({ title: '', body: '' });
   const [audience, setAudience] = useState<string[]>([]);
   const [pinned, setPinned] = useState(true);
   const [until, setUntil] = useState(dayFromToday(7));
@@ -37,11 +42,15 @@ export function AnnouncementForm({ onDone }: { onDone: () => void }) {
   const [sendAt, setSendAt] = useState(`${dayFromToday(1)}T09:00`);
   const [tried, setTried] = useState(false);
 
-  // Placeholders and the preview speak the language being written, not the admin's UI language.
-  const tt = i18n.getFixedT(tab);
-  const titleKey = tab === 'en' ? 'titleEn' : 'titleAr';
-  const bodyKey = tab === 'en' ? 'bodyEn' : 'bodyAr';
-  const dir = tab === 'ar' ? 'rtl' : 'ltr';
+  // The preview speaks the language being typed; the server translates it into the other one.
+  const typed =
+    text.title || text.body
+      ? typedLang(`${text.title} ${text.body}`)
+      : lang.startsWith('ar')
+        ? 'ar'
+        : 'en';
+  const tt = i18n.getFixedT(typed);
+  const dir = typed === 'ar' ? 'rtl' : 'ltr';
   const all = departments.data ?? [];
   const reach =
     audience.length === 0
@@ -49,12 +58,10 @@ export function AnnouncementForm({ onDone }: { onDone: () => void }) {
       : all.filter((d) => audience.includes(d.id)).reduce((sum, d) => sum + d.employeeCount, 0);
   const sendDay = scheduled ? sendAt.slice(0, 10) : qatarToday();
 
-  const missing = (l: Lang) =>
-    (l === 'en' ? text.titleEn : text.titleAr).trim().length < 3 ||
-    (l === 'en' ? text.bodyEn : text.bodyAr).trim().length < 3;
   const errors: Errors = {};
-  if (missing('en')) errors.en = t('admin.announcements.needText');
-  if (missing('ar')) errors.ar = t('admin.announcements.needText');
+  if (text.title.trim().length < 3 || text.body.trim().length < 3) {
+    errors.text = t('admin.announcements.needText');
+  }
   if (until < sendDay) errors.until = t('admin.form.endAfterStart');
   if (scheduled && new Date(`${sendAt}:00${QATAR_OFFSET}`) <= new Date()) {
     errors.sendAt = t('admin.announcements.inFuture');
@@ -68,16 +75,10 @@ export function AnnouncementForm({ onDone }: { onDone: () => void }) {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setTried(true);
-    if (Object.keys(errors).length > 0) {
-      if (errors.en && !errors.ar) setTab('en');
-      else if (errors.ar && !errors.en) setTab('ar');
-      return;
-    }
+    if (Object.keys(errors).length > 0) return;
     const input: AnnouncementInput = {
-      titleEn: text.titleEn.trim(),
-      titleAr: text.titleAr.trim(),
-      bodyEn: text.bodyEn.trim(),
-      bodyAr: text.bodyAr.trim(),
+      title: text.title.trim(),
+      body: text.body.trim(),
       departmentIds: audience,
       pinned,
       sendPush,
@@ -94,57 +95,39 @@ export function AnnouncementForm({ onDone }: { onDone: () => void }) {
     });
   };
 
-  const previewTitle = text[titleKey].trim() || tt('admin.announcements.titlePlaceholder');
-  const previewBody = text[bodyKey].trim() || tt('admin.announcements.messagePlaceholder');
+  const previewTitle = text.title.trim() || tt('admin.announcements.titlePlaceholder');
+  const previewBody = text.body.trim() || tt('admin.announcements.messagePlaceholder');
 
   return (
     <Modal title={t('admin.announcements.newTitle')} icon="megaphone" wide onClose={onDone}>
       <form className="form-layout" onSubmit={submit} noValidate>
         <div>
           <Section icon="compose" title={t('admin.announcements.message')}>
-            <div className="segments" role="tablist" aria-label={t('common.language')}>
-              {(['en', 'ar'] as const).map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  role="tab"
-                  className="segment"
-                  aria-selected={tab === l}
-                  aria-pressed={tab === l}
-                  lang={l}
-                  onClick={() => setTab(l)}
-                >
-                  {l === 'en' ? 'English' : 'العربية'}
-                  {tried && errors[l] && <span className="lang-dot" aria-label={errors[l]} />}
-                </button>
-              ))}
-            </div>
+            <p className="muted field-hint">
+              <Icon name="globe" size={14} /> {t('admin.form.autoTranslate')}
+            </p>
             <Field label={t('admin.announcements.titleLabel')}>
               <input
-                key={`t-${tab}`}
-                value={text[titleKey]}
-                lang={tab}
-                dir={dir}
+                value={text.title}
+                dir="auto"
                 maxLength={80}
-                placeholder={tt('admin.announcements.titlePlaceholder')}
-                aria-invalid={tried && !!errors[tab]}
-                onChange={(e) => setText({ ...text, [titleKey]: e.target.value })}
+                placeholder={t('admin.announcements.titlePlaceholder')}
+                aria-invalid={tried && !!errors.text}
+                onChange={(e) => setText({ ...text, title: e.target.value })}
               />
             </Field>
             <Field
               label={t('admin.announcements.messageLabel')}
-              error={tried ? errors[tab] : undefined}
+              error={tried ? errors.text : undefined}
             >
               <textarea
-                key={`b-${tab}`}
                 rows={4}
-                value={text[bodyKey]}
-                lang={tab}
-                dir={dir}
+                value={text.body}
+                dir="auto"
                 maxLength={600}
-                placeholder={tt('admin.announcements.messagePlaceholder')}
-                aria-invalid={tried && !!errors[tab]}
-                onChange={(e) => setText({ ...text, [bodyKey]: e.target.value })}
+                placeholder={t('admin.announcements.messagePlaceholder')}
+                aria-invalid={tried && !!errors.text}
+                onChange={(e) => setText({ ...text, body: e.target.value })}
               />
             </Field>
           </Section>
@@ -248,7 +231,7 @@ export function AnnouncementForm({ onDone }: { onDone: () => void }) {
           <div
             className="phone-preview"
             dir={dir}
-            lang={tab}
+            lang={typed}
             aria-label={t('admin.announcements.preview')}
           >
             <div className="phone-preview__hero" />

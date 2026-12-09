@@ -1,4 +1,5 @@
 using CgbSteps.Api.Common.Jobs;
+using CgbSteps.Api.Common.Translation;
 using CgbSteps.Api.Features.Activity.Services;
 using CgbSteps.Api.Features.Announcements.Services;
 using CgbSteps.Api.Features.Badges.Interfaces;
@@ -19,6 +20,22 @@ namespace CgbSteps.Api.Common.Extensions;
 
 internal static class FeatureServiceExtensions
 {
+    /// <summary>Azure AI Translator when AZURE_TRANSLATOR_KEY is set; otherwise admin text is used as typed.</summary>
+    public static IServiceCollection AddTranslation(this IServiceCollection services, IConfiguration configuration)
+    {
+        if (TranslatorSettings.Load(configuration) is { } settings)
+        {
+            services.AddSingleton(settings);
+            services.AddHttpClient<ITextTranslator, AzureTextTranslator>(http => http.Timeout = TimeSpan.FromSeconds(5)).RemoveAllLoggers();
+        }
+        else
+        {
+            services.AddSingleton<ITextTranslator, CopyTextTranslator>();
+        }
+
+        return services;
+    }
+
     public static IServiceCollection AddFeatures(this IServiceCollection services)
     {
         services.AddSingleton<ActivitySignal>();

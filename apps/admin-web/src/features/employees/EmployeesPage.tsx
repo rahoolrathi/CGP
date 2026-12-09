@@ -89,14 +89,14 @@ export function EmployeesPage() {
       <ErrorAlert error={rowError ?? employees.error} />
 
       <div className="table-wrap">
-        <table className="table">
+        <table className="table table--responsive">
           <thead>
             <tr>
               <th>{t('admin.employees.fullName')}</th>
-              <th>{t('admin.employees.workEmail')}</th>
+              <th className="col-email">{t('admin.employees.workEmail')}</th>
               <th>{t('admin.employees.department')}</th>
               <th>{t('admin.employees.status.label')}</th>
-              <th>{t('admin.departments.created')}</th>
+              <th className="col-added">{t('admin.departments.created')}</th>
               <th>
                 <span className="visually-hidden">{t('common.delete')}</span>
               </th>

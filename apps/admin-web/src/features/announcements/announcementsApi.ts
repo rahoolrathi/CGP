@@ -24,11 +24,10 @@ const announcementSchema = z.object({
 
 export type AdminAnnouncement = z.infer<typeof announcementSchema>;
 
+/** Title and body are typed once, in English or Arabic; the server translates them. */
 export interface AnnouncementInput {
-  titleEn: string;
-  titleAr: string;
-  bodyEn: string;
-  bodyAr: string;
+  title: string;
+  body: string;
   /** Empty sends to everyone. */
   departmentIds: string[];
   pinned: boolean;

@@ -41,7 +41,11 @@ const challengeSchema = z.object({
 });
 
 export type AdminChallenge = z.infer<typeof challengeSchema>;
-export type ChallengeInput = Omit<AdminChallenge, 'id' | 'status' | 'participantCount' | 'settled'>;
+/** The title is typed once, in English or Arabic; the server translates it. */
+export type ChallengeInput = Omit<
+  AdminChallenge,
+  'id' | 'status' | 'participantCount' | 'settled' | 'titleEn' | 'titleAr'
+> & { title: string };
 
 const key = ['admin', 'challenges'] as const;
 
