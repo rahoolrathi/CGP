@@ -51,7 +51,11 @@ public sealed partial class WorkEmailPolicy
     public string? OwnAddress(string typed)
     {
         var address = EmployeeRules.NormalizeEmail(typed);
-        return EmployeeRules.IsValidEmail(address) && address.EndsWith($"@{Domain}", StringComparison.Ordinal)
+        var local = address.Length > Domain.Length + 1 ? address[..^(Domain.Length + 1)] : string.Empty;
+        // No "+tag" sub-addresses: one mailbox must not claim several employee IDs.
+        return EmployeeRules.IsValidEmail(address)
+            && address.EndsWith($"@{Domain}", StringComparison.Ordinal)
+            && !local.Contains('+', StringComparison.Ordinal)
             ? address
             : null;
     }

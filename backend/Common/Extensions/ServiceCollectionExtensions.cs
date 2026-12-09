@@ -1,3 +1,5 @@
+using CgbSteps.Api.Features.Auth.Helpers;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
@@ -72,11 +74,24 @@ internal static class ServiceCollectionExtensions
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddOpenApi();
 
+        // Behind Railway's edge the client IP arrives in X-Forwarded-For. Only the last hop (the
+        // one the edge appended) is used, so a client cannot choose its own IP by sending the
+        // header. With no proxy in front (TRUST_PROXY unset, e.g. local runs), the header is ignored.
+        var behindProxy = configuration.GetValue("TRUST_PROXY", configuration["RAILWAY_ENVIRONMENT"] is not null);
         services.Configure<ForwardedHeadersOptions>(options =>
         {
-            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.ForwardedHeaders = behindProxy
+                ? ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+                : ForwardedHeaders.None;
+            options.ForwardLimit = 1;
             options.KnownIPNetworks.Clear();
             options.KnownProxies.Clear();
+        });
+
+        services.AddHsts(options =>
+        {
+            options.MaxAge = TimeSpan.FromDays(365);
+            options.IncludeSubDomains = true;
         });
 
         services.AddCors(options => options.AddPolicy(AppConstants.AdminWebCorsPolicy, policy => policy
@@ -89,14 +104,27 @@ internal static class ServiceCollectionExtensions
         {
             var permitLimit = configuration.GetValue("RateLimiting:PermitsPerMinute", 120);
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            // Signed-in callers are limited per person (a whole office shares one NAT IP);
+            // anonymous ones per IP. A sliding window has no burst at the window edge.
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-                RateLimitPartition.GetFixedWindowLimiter(
-                    context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                    _ => new FixedWindowRateLimiterOptions
+                RateLimitPartition.GetSlidingWindowLimiter(
+                    context.User.FindFirst(AuthClaims.Subject)?.Value is { } subject
+                        ? $"user:{subject}"
+                        : $"ip:{context.Connection.RemoteIpAddress}",
+                    _ => new SlidingWindowRateLimiterOptions
                     {
                         PermitLimit = permitLimit,
                         Window = TimeSpan.FromMinutes(1),
+                        SegmentsPerWindow = 6,
                     }));
+            options.OnRejected = (context, _) =>
+            {
+                var seconds = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retry)
+                    ? (int)Math.Ceiling(retry.TotalSeconds)
+                    : 60;
+                context.HttpContext.Response.Headers.RetryAfter = seconds.ToString(CultureInfo.InvariantCulture);
+                return ValueTask.CompletedTask;
+            };
             options.AddAuthRateLimit(configuration);
         });
 

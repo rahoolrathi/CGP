@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using CgbSteps.Api.Common.Exceptions;
 using CgbSteps.Api.Common.Helpers;
 using CgbSteps.Api.Common.Realtime;
@@ -19,6 +20,7 @@ public sealed partial class AuthService(
     TimeProvider clock,
     DeviceSessionGuard sessionGuard,
     IRealtime realtime,
+    SignInThrottle throttle,
     ILogger<AuthService> logger) : IAuthService
 {
     private static readonly TimeSpan ResendAfter = TimeSpan.FromSeconds(30);
@@ -42,35 +44,47 @@ public sealed partial class AuthService(
 
     public async Task<Account> CheckPasswordAsync(SignInRequest request, bool adminOnly, CancellationToken cancellationToken)
     {
-        var now = clock.GetUtcNow();
-        var account = await auth.FindAccountAsync(EmployeeRules.NormalizeEmployeeId(request.EmployeeId), cancellationToken);
+        var started = Stopwatch.GetTimestamp();
+        var id = EmployeeRules.NormalizeEmployeeId(request.EmployeeId);
+        await throttle.ThrowIfBlockedAsync(id, cancellationToken);
+
+        var account = await auth.FindAccountAsync(id, cancellationToken);
+        bool ok;
         if (account is null)
         {
             PasswordHasher.VerifyDummy(request.Password);
-            throw Invalid;
+            ok = false;
         }
-
-        ThrowIfLocked(account, now);
-
-        if (!PasswordHasher.Verify(request.Password, account.PasswordHash))
+        else
         {
-            account.RecordFailedSignIn(now);
-            await auth.SaveChangesAsync(cancellationToken);
-            ThrowIfLocked(account, now);
-            throw Invalid;
+            ok = PasswordHasher.Verify(request.Password, account.PasswordHash);
         }
 
-        if (adminOnly && account.Role != AccountRole.Admin)
+        if (!ok || account is null || (adminOnly && account.Role != AccountRole.Admin))
         {
+            // Unknown IDs, wrong passwords and non-admins look the same: same count, same answer,
+            // same minimum time.
+            await throttle.RecordFailureAsync(id, cancellationToken);
+            await throttle.PadAsync(started, cancellationToken);
             throw Invalid;
         }
 
+        await throttle.ResetAsync(id, cancellationToken);
         account.RecordSignIn();
         await auth.SaveChangesAsync(cancellationToken);
         return account;
     }
 
     public async Task SendCodeAsync(SendCodeRequest request, bool arabic, CancellationToken cancellationToken)
+    {
+        // Every outcome takes the same minimum time and the email goes out in the background,
+        // so neither timing nor the answer shows whether the ID and address matched.
+        var started = Stopwatch.GetTimestamp();
+        await SendCodeCoreAsync(request, arabic, cancellationToken);
+        await throttle.PadAsync(started, cancellationToken);
+    }
+
+    private async Task SendCodeCoreAsync(SendCodeRequest request, bool arabic, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         var purpose = ParsePurpose(request.Purpose);
@@ -104,7 +118,21 @@ public sealed partial class AuthService(
         auth.Add(VerificationCode.Create(id, employee.Id, purpose, HashCode(id, code, address), now));
         await auth.SaveChangesAsync(cancellationToken);
 
-        await email.SendCodeAsync(employee.EmployeeId, address, purpose, code, arabic, cancellationToken);
+        _ = SendInBackgroundAsync(employee.EmployeeId, address, purpose, code, arabic);
+    }
+
+    private async Task SendInBackgroundAsync(string employeeId, string address, CodePurpose purpose, string code, bool arabic)
+    {
+        try
+        {
+            await email.SendCodeAsync(employeeId, address, purpose, code, arabic, CancellationToken.None);
+        }
+#pragma warning disable CA1031 // A failed send must not crash the process; it is logged.
+        catch (Exception exception)
+#pragma warning restore CA1031
+        {
+            LogSendFailed(logger, exception, purpose);
+        }
     }
 
     public async Task<TicketResponse> VerifyCodeAsync(VerifyCodeRequest request, CancellationToken cancellationToken)
@@ -315,17 +343,6 @@ public sealed partial class AuthService(
         return code;
     }
 
-    private static void ThrowIfLocked(Account account, DateTimeOffset now)
-    {
-        if (account.IsLocked(now))
-        {
-            throw new AppException(StatusCodes.Status423Locked, AppConstants.ErrorCodes.AccountLocked)
-            {
-                RetryAfterSeconds = (int)Math.Ceiling((account.LockedUntil!.Value - now).TotalSeconds),
-            };
-        }
-    }
-
     private async Task RequireStrongPasswordAsync(string password, CancellationToken cancellationToken)
     {
         if (!PasswordRules.IsAcceptable(password))
@@ -382,6 +399,9 @@ public sealed partial class AuthService(
 
         return own;
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The {Purpose} code email could not be sent")]
+    private static partial void LogSendFailed(ILogger logger, Exception exception, CodePurpose purpose);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Email not accepted: {Detail}")]
     private static partial void LogEmailRejected(ILogger logger, string detail);

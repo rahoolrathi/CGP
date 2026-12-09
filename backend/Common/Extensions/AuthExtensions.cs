@@ -23,6 +23,8 @@ internal static class AuthExtensions
         services.AddSingleton(signingKey);
         services.AddScoped<IAuthRepository, AuthRepository>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddHttpContextAccessor();
+        services.AddScoped<SignInThrottle>();
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<MakeAdminCommand>();
         services.AddScoped<Features.Employees.Services.AddEmployeeCommand>();
@@ -83,9 +85,9 @@ internal static class AuthExtensions
     {
         var permitLimit = configuration.GetValue("RateLimiting:AuthPermitsPerMinute", 20);
         options.AddPolicy(AuthPolicies.AuthRateLimit, context =>
-            RateLimitPartition.GetFixedWindowLimiter(
+            RateLimitPartition.GetSlidingWindowLimiter(
                 context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                _ => new FixedWindowRateLimiterOptions { PermitLimit = permitLimit, Window = TimeSpan.FromMinutes(1) }));
+                _ => new SlidingWindowRateLimiterOptions { PermitLimit = permitLimit, Window = TimeSpan.FromMinutes(1), SegmentsPerWindow = 6 }));
 
         var writes = configuration.GetValue("RateLimiting:WritesPerMinute", 30);
         options.AddPolicy(AuthPolicies.WriteRateLimit, context =>

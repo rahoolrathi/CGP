@@ -37,6 +37,11 @@ public static class CachingExtensions
                 options.Configuration.ChannelPrefix = RedisChannel.Literal("cgb-signalr");
             });
         }
+        else
+        {
+            // Counters such as sign-in throttling still need a store; memory is per instance.
+            services.AddDistributedMemoryCache();
+        }
 
         return services;
     }
