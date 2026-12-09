@@ -32,7 +32,9 @@
     },
     "general": "General",
     "account": "Account",
-    "viewProfile": "View profile"
+    "viewProfile": "View profile",
+    "showTips": "Show tips again",
+    "tipsReset": "Tips will show again on each screen"
   },
   "tabs": {
     "home": "Home",
@@ -1708,7 +1710,12 @@
       "gym": "Gym",
       "hike": "Hiking"
     },
-    "loadError": "Couldn't load your profile."
+    "loadError": "Couldn't load your profile.",
+    "welcome": {
+      "title": "Complete your profile",
+      "body": "Add a photo, your daily goal and a few details. It helps us tailor your goals, and you can change it anytime.",
+      "skip": "Skip"
+    }
   },
   "water": {
     "title": "Water",
@@ -2111,6 +2118,72 @@
     "calories": {
       "title": "Log your meal",
       "body": "Add what you ate so today's total stays right."
+    }
+  },
+  "tips": {
+    "gotIt": "Got it",
+    "history": {
+      "title": "Your history",
+      "intro": "Every day you walked, at a glance.",
+      "tip1": "Swipe the calendar to go back through earlier weeks and months.",
+      "tip2": "Tap a day to see its steps, distance, active minutes and calories.",
+      "tip3": "Days you reached your goal are marked, so you can watch your streak grow."
+    },
+    "rankings": {
+      "title": "Rankings",
+      "intro": "See how you and your department compare.",
+      "tip1": "Switch between people and departments at the top.",
+      "tip2": "Departments are ranked by average steps per person, so size does not matter.",
+      "tip3": "Want privacy? Turn on Hide my steps in Settings and your steps stay out of rankings."
+    },
+    "challenges": {
+      "title": "Challenges",
+      "intro": "Walk together toward a shared goal.",
+      "tip1": "Open a challenge to see its goal, dates and leaderboard.",
+      "tip2": "Join to start counting: your steps add up automatically.",
+      "tip3": "Only steps from Health Connect count, so every challenge stays fair."
+    },
+    "kudos": {
+      "title": "Kudos",
+      "intro": "Cheer on your colleagues.",
+      "tip1": "Tap Give kudos to thank a colleague with a message and a sticker.",
+      "tip2": "Tap Add reaction on a post to react with an emoji.",
+      "tip3": "Open a post to read the comments and add your own."
+    },
+    "badges": {
+      "title": "Badges",
+      "intro": "Unlock badges as you keep moving.",
+      "tip1": "Badges come from streaks, step milestones and challenges.",
+      "tip2": "Tap any badge to see what it takes to unlock it.",
+      "tip3": "Locked badges show your progress, so you know how close you are."
+    },
+    "water": {
+      "title": "Water",
+      "intro": "Keep track of what you drink.",
+      "tip1": "Tap + each time you finish a glass.",
+      "tip2": "Set your daily goal and turn on gentle reminders.",
+      "tip3": "Logged one by mistake? Remove it from today's list."
+    },
+    "calories": {
+      "title": "Calories",
+      "intro": "Track the calories you eat each day.",
+      "tip1": "Tap + to add calories after a meal or snack.",
+      "tip2": "Set a daily goal that fits you.",
+      "tip3": "Turn on reminders to get a nudge at meal times."
+    },
+    "profile": {
+      "title": "Your profile",
+      "intro": "Everything about you in one place.",
+      "tip1": "Tap the pencil to edit your photo, goal and details.",
+      "tip2": "Your recent badges and this week's steps are here too.",
+      "tip3": "Change your password and manage signed-in phones further down."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "intro": "Announcements, kudos and badges land here.",
+      "tip1": "Tap a notification to open it.",
+      "tip2": "Use the filters to see just one kind, such as kudos.",
+      "tip3": "Choose what you hear about with the settings button at the top."
     }
   }
 }

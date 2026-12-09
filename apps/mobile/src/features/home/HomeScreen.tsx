@@ -1,6 +1,7 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
-import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { preferences } from '../../shared/storage';
 import { useTranslation } from 'react-i18next';
 import { Animated, RefreshControl, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -86,11 +87,19 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
 
   // First launch: once Home has its real layout, offer the guided tour (shown once).
   const homeReady = health !== 'checking' || today !== undefined;
-  useEffect(() => {
-    if (!homeReady) return;
-    const timer = setTimeout(tourActions.offerOnce, 900);
-    return () => clearTimeout(timer);
-  }, [homeReady]);
+  useFocusEffect(
+    useCallback(() => {
+      // Just signed up: fill in the profile first; the tour waits until they come back.
+      if (preferences.get('completeProfile')) {
+        preferences.remove('completeProfile');
+        router.push('/profile/edit?welcome=1');
+        return;
+      }
+      if (!homeReady) return;
+      const timer = setTimeout(tourActions.offerOnce, 900);
+      return () => clearTimeout(timer);
+    }, [homeReady]),
+  );
   const goal = profile?.settings.dailyGoal ?? DEFAULT_DAILY_GOAL;
   const steps = today?.steps ?? 0;
   const shownSteps = useCountUp(steps);

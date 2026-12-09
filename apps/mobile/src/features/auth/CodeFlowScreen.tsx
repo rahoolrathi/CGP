@@ -32,6 +32,7 @@ import {
 } from './data';
 import { checkPassword, isEmployeeId, isWorkEmail, maskEmail } from './data/password';
 import { useWorkEmailDomain } from './data/workEmailDomain';
+import { preferences } from '../../shared/storage';
 import { sessionActions, type SessionEmployee } from './data/session';
 import { AuthField, RevealButton } from './ui/AuthField';
 import { BrandBackdrop } from './ui/BrandBackdrop';
@@ -206,7 +207,12 @@ export function CodeFlowScreen({ purpose }: { purpose: VerificationPurpose }) {
       <Welcome
         employee={employee}
         burst={burst}
-        onStart={() => employee && sessionActions.signedIn(employee)}
+        onStart={() => {
+          if (!employee) return;
+          // A brand-new account goes on to fill in its profile before Home.
+          preferences.set('completeProfile', '1');
+          sessionActions.signedIn(employee);
+        }}
       />
     );
   }

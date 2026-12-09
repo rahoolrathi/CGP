@@ -1,5 +1,5 @@
 import { radius, spacing, typography } from '@cgb/ui-tokens';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -46,6 +46,8 @@ const EMPTY: ProfileDetails = {
 
 export function EditProfileScreen() {
   const { t, i18n } = useTranslation();
+  // Opened right after sign-up: titled as a welcome step, with Skip instead of a back arrow.
+  const welcome = useLocalSearchParams<{ welcome?: string }>().welcome === '1';
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const employee = useCurrentEmployee();
@@ -103,12 +105,32 @@ export function EditProfileScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScreenHeader title={t('profile.edit')} />
+      <ScreenHeader
+        title={t(welcome ? 'profile.welcome.title' : 'profile.edit')}
+        end={
+          welcome ? (
+            <PressableScale
+              onPress={() => router.back()}
+              accessibilityRole="button"
+              style={styles.skip}
+            >
+              <Text style={[styles.skipText, { color: colors.primary }]}>
+                {t('profile.welcome.skip')}
+              </Text>
+            </PressableScale>
+          ) : undefined
+        }
+      />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 110 }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
+        {welcome ? (
+          <Text style={[styles.welcome, { color: colors.textSecondary }]}>
+            {t('profile.welcome.body')}
+          </Text>
+        ) : null}
         <View style={[styles.top, { backgroundColor: colors.surface, boxShadow: shadow }]}>
           <Pressable
             onPress={() => setPhotoSheet(true)}
@@ -389,6 +411,9 @@ function FieldLabel({ icon, text }: { icon: IconName; text: string }) {
 }
 
 const styles = StyleSheet.create({
+  skip: { minHeight: 44, minWidth: 44, paddingHorizontal: spacing.sm, justifyContent: 'center' },
+  skipText: { fontSize: 16, fontWeight: typography.weight.bold },
+  welcome: { fontSize: 15, lineHeight: 21, textAlign: 'center', marginBottom: spacing.md },
   content: { padding: spacing.lg, gap: spacing.md },
   top: {
     borderRadius: radius.lg + 2,

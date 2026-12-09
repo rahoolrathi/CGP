@@ -15,6 +15,7 @@ import { OfflineSheet } from '../shared/ui/OfflineSheet';
 import { PushBridge } from '../shared/push';
 import { RealtimeBridge } from '../shared/realtime';
 import { ReminderBridge } from '../shared/reminders/ReminderBridge';
+import { ScreenTips } from '../features/tips/ScreenTips';
 import { SessionEndedSheet } from '../features/auth/ui/SessionEndedSheet';
 
 // Optional so a dev build made before this module was added keeps running.
@@ -72,6 +73,7 @@ function ThemedStack() {
       {signedIn && <PushBridge />}
       {signedIn && <RealtimeBridge />}
       {signedIn && <ReminderBridge />}
+      {signedIn && <ScreenTips />}
       <OfflineBanner />
       <OfflineSheet />
       <SessionEndedSheet />
