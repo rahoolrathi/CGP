@@ -898,6 +898,21 @@
       "reactionsWithYou_one": "1 reaction, yours",
       "coinsTotal_one": "1 total",
       "coinsValue_one": "1 coin from {{givers}} people"
+    },
+    "report": {
+      "postLink": "Report this kudos",
+      "postTitle": "Report this kudos",
+      "commentTitle": "Report comment",
+      "commentHint": "Long press to report",
+      "hint": "An admin will review it. The author is not told who reported it.",
+      "sent": "Thanks. An admin will review it.",
+      "failed": "Couldn't send the report. Try again.",
+      "reasons": {
+        "offensive": "Offensive or inappropriate",
+        "harassment": "Bullying or harassment",
+        "spam": "Spam or misleading",
+        "other": "Something else"
+      }
     }
   },
   "history": {

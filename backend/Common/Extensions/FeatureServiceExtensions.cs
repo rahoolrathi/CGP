@@ -62,6 +62,7 @@ internal static class FeatureServiceExtensions
 
         services.AddScoped<KudosViews>();
         services.AddScoped<KudosService>();
+        services.AddSingleton<Features.Kudos.Helpers.KudosTextFilter>();
         services.AddScoped<KudosModerationService>();
         services.AddScoped<IBadgeMetricSource, KudosBadgeMetrics>();
 

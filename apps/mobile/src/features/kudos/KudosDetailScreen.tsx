@@ -45,6 +45,7 @@ import {
 import { Toast, useToast } from '../../shared/ui/Toast';
 import { WallSkeleton } from './ui/PostSkeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
+import { ReportSheet, type ReportTarget } from './ui/ReportSheet';
 
 type Sheet = 'people' | 'coins' | null;
 
@@ -101,6 +102,7 @@ function Detail({ post }: { post: KudosPost }) {
   const [sheet, setSheet] = useState<Sheet>(null);
   const [reactorsTab, setReactorsTab] = useState<string | null | undefined>(undefined);
   const [pickTarget, setPickTarget] = useState<ReactionTarget | null>(null);
+  const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
   const [gifting, setGifting] = useState(false);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
@@ -305,6 +307,19 @@ function Detail({ post }: { post: KudosPost }) {
           />
         </View>
 
+        {post.author.id !== me.id && (
+          <PressableScale
+            onPress={() => setReportTarget({ postId: post.id })}
+            accessibilityRole="button"
+            style={styles.reportLink}
+          >
+            <Icon name="flag" color={colors.textSecondary} size={15} />
+            <Text style={[styles.reportText, { color: colors.textSecondary }]}>
+              {t('kudos.report.postLink')}
+            </Text>
+          </PressableScale>
+        )}
+
         <Text style={[styles.section, { color: colors.textPrimary }]} accessibilityRole="header">
           {t('kudos.detail.comments', { count: post.comments.length })}
         </Text>
@@ -321,6 +336,11 @@ function Detail({ post }: { post: KudosPost }) {
             people={people}
             onReact={(emoji) => void react({ postId: post.id, commentId: comment.id }, emoji)}
             onPick={() => setPickTarget({ postId: post.id, commentId: comment.id })}
+            onReport={
+              comment.author.id === me.id
+                ? undefined
+                : () => setReportTarget({ postId: post.id, commentId: comment.id })
+            }
           />
         ))}
       </ScrollView>
@@ -412,6 +432,14 @@ function Detail({ post }: { post: KudosPost }) {
         bottom={96 + insets.bottom}
         onHide={toast.hide}
       />
+      <ReportSheet
+        target={reportTarget}
+        onClose={() => setReportTarget(null)}
+        onDone={(ok) => {
+          setReportTarget(null);
+          toast.show(t(ok ? 'kudos.report.sent' : 'kudos.report.failed'), ok ? 'success' : 'error');
+        }}
+      />
     </KeyboardAvoidingView>
   );
 }
@@ -465,9 +493,11 @@ interface CommentRowProps {
   people: Colleague[];
   onReact: (emoji: string) => void;
   onPick: () => void;
+  /** Long-press a colleague's comment to report it. */
+  onReport?: () => void;
 }
 
-function CommentRow({ comment, meId, people, onReact, onPick }: CommentRowProps) {
+function CommentRow({ comment, meId, people, onReact, onPick, onReport }: CommentRowProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const reactions: ReactionSummary[] = [...comment.reactions].sort((a, b) => b.count - a.count);
@@ -475,7 +505,16 @@ function CommentRow({ comment, meId, people, onReact, onPick }: CommentRowProps)
     <View style={styles.comment}>
       <Avatar person={comment.author} size={34} />
       <View style={styles.commentBody}>
-        <View style={[styles.bubbleBox, { backgroundColor: colors.surface }]}>
+        <PressableScale
+          onLongPress={onReport}
+          disabled={!onReport}
+          accessibilityHint={onReport ? t('kudos.report.commentHint') : undefined}
+          accessibilityActions={
+            onReport ? [{ name: 'report', label: t('kudos.report.commentTitle') }] : undefined
+          }
+          onAccessibilityAction={onReport}
+          style={[styles.bubbleBox, { backgroundColor: colors.surface }]}
+        >
           <Text style={[styles.commentName, { color: colors.textPrimary }]} numberOfLines={1}>
             {comment.author.id === meId ? t('kudos.card.you') : comment.author.fullName}
             <Text style={[styles.commentTime, { color: colors.textSecondary }]}>
@@ -487,7 +526,7 @@ function CommentRow({ comment, meId, people, onReact, onPick }: CommentRowProps)
             people={people}
             style={[styles.commentText, { color: colors.textPrimary }]}
           />
-        </View>
+        </PressableScale>
         <View style={styles.commentChips}>
           {reactions.map((reaction) => (
             <ReactionChip
@@ -526,6 +565,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   retryText: { fontSize: 14, fontWeight: typography.weight.bold },
+  reportLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    minHeight: 44,
+    paddingHorizontal: 4,
+  },
+  reportText: { fontSize: 13, fontWeight: typography.weight.semibold },
   content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: 14 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: spacing.sm },
   headText: { flex: 1, minWidth: 0 },

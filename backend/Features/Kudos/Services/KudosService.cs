@@ -27,7 +27,7 @@ public sealed class KudosService(
     NotificationService notifications,
     IRealtime realtime,
     ActivitySignal signal,
-    IConfiguration configuration,
+    KudosTextFilter textFilter,
     TimeProvider clock)
 {
     public const string CreatedEvent = "kudos.created";
@@ -352,9 +352,8 @@ public sealed class KudosService(
 
     private string CheckText(string value, int maxLength)
     {
-        var text = TextHelper.Clean(value);
-        var blocked = configuration.GetSection("Kudos:BlockedWords").Get<string[]>() ?? [];
-        if (text.Length == 0 || text.Length > maxLength || blocked.Any(w => text.Contains(w, StringComparison.OrdinalIgnoreCase)))
+        var text = KudosTextFilter.StripTags(TextHelper.Clean(value));
+        if (text.Length == 0 || text.Length > maxLength || textFilter.IsBlocked(text))
         {
             throw Invalid();
         }
