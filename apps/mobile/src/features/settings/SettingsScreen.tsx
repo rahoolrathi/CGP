@@ -122,12 +122,6 @@ export function SettingsScreen() {
               label={t('profile.changePassword')}
               onPress={() => router.push('/profile?sheet=password')}
             />
-            <View style={[styles.divider, { backgroundColor: colors.border }]} />
-            <Row
-              icon="phone"
-              label={t('profile.devices')}
-              onPress={() => router.push('/profile?sheet=devices')}
-            />
           </View>
         </Group>
 

@@ -2,7 +2,7 @@ import { requireOptionalNativeModule } from 'expo';
 import * as SystemUI from 'expo-system-ui';
 import { palette } from '@cgb/ui-tokens';
 import { useEffect, useState } from 'react';
-import { Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationTheme } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../shared/i18n';
@@ -38,37 +38,56 @@ function ThemedStack() {
   }, [colors.background, scheme, launched]);
   const { employee, onboarded } = useSession();
   const signedIn = employee !== null;
+  // Navigation's own default is a white card: screens mounting after sign-in (and every
+  // tab) would flash white before their content. Give it the app's colours instead.
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const navTheme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      background: colors.background,
+      card: colors.background,
+      primary: colors.primary,
+      text: colors.textPrimary,
+      border: colors.border,
+    },
+  };
 
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
-      >
-        <Stack.Protected guard={signedIn}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="profile" />
-          <Stack.Screen name="profile/edit" />
-          <Stack.Screen name="water" />
-          <Stack.Screen name="calories" />
-          <Stack.Screen name="badges" />
-          <Stack.Screen name="settings" />
-          <Stack.Screen name="challenges/[id]" />
-          <Stack.Screen name="kudos/[id]" />
-          <Stack.Screen name="kudos/new" />
-          <Stack.Screen name="notifications" />
-          <Stack.Screen name="help" />
-          <Stack.Screen name="about" />
-        </Stack.Protected>
-        <Stack.Protected guard={!signedIn && !onboarded}>
-          <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
-        </Stack.Protected>
-        <Stack.Protected guard={!signedIn}>
-          <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
-          <Stack.Screen name="sign-up" />
-          <Stack.Screen name="forgot-password" />
-        </Stack.Protected>
-      </Stack>
+      <NavigationTheme value={navTheme}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        >
+          <Stack.Protected guard={signedIn}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="profile" />
+            <Stack.Screen name="profile/edit" />
+            <Stack.Screen name="water" />
+            <Stack.Screen name="calories" />
+            <Stack.Screen name="badges" />
+            <Stack.Screen name="settings" />
+            <Stack.Screen name="challenges/[id]" />
+            <Stack.Screen name="kudos/[id]" />
+            <Stack.Screen name="kudos/new" />
+            <Stack.Screen name="notifications" />
+            <Stack.Screen name="help" />
+            <Stack.Screen name="about" />
+          </Stack.Protected>
+          <Stack.Protected guard={!signedIn && !onboarded}>
+            <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
+          </Stack.Protected>
+          <Stack.Protected guard={!signedIn}>
+            <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
+            <Stack.Screen name="sign-up" />
+            <Stack.Screen name="forgot-password" />
+          </Stack.Protected>
+        </Stack>
+      </NavigationTheme>
       {/* Covers every cold start and the restart a language switch needs, so the first
           route and its redirects never flash through. */}
       {signedIn && <PushBridge />}

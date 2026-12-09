@@ -371,12 +371,6 @@ export function ProfileScreen() {
             label={t('profile.changePassword')}
             onPress={() => setSheet('password')}
           />
-          <Row icon="phone" label={t('profile.devices')} onPress={() => setSheet('devices')} />
-          <Row
-            icon="settings"
-            label={t('settings.title')}
-            onPress={() => router.navigate('/settings')}
-          />
         </Section>
 
         <Section>
