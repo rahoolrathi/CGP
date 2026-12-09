@@ -30,6 +30,7 @@ public static class AppConstants
         public const string EmployeeIdExists = "employee_id_exists";
         public const string WorkEmailExists = "work_email_exists";
         public const string OwnAdminRole = "own_admin_role";
+        public const string AdminCannotSelfDelete = "admin_cannot_self_delete";
 
         public const string FileMissing = "file_missing";
         public const string FileTooLarge = "file_too_large";

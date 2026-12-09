@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Animated,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -49,6 +50,7 @@ export function BottomSheet({
   const { height } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
   const [rise] = useState(() => new Animated.Value(0));
+  const keyboard = useKeyboardHeight(visible);
 
   useEffect(() => {
     if (!visible) return;
@@ -70,7 +72,9 @@ export function BottomSheet({
         outputRange: [height * 0.6, 0],
         extrapolate: 'clamp',
       });
-  const maxHeight = height * 0.88;
+  // On Android a translucent modal is not resized for the keyboard, so lift the sheet by hand.
+  const lift = Platform.OS === 'android' ? keyboard : 0;
+  const maxHeight = Math.max(height * 0.88 - lift, 200);
 
   return (
     <Modal
@@ -100,7 +104,8 @@ export function BottomSheet({
               backgroundColor: colors.surface,
               maxHeight,
               height: heightRatio ? Math.min(height * heightRatio, maxHeight) : undefined,
-              paddingBottom: insets.bottom + spacing.md,
+              marginBottom: lift,
+              paddingBottom: (lift ? 0 : insets.bottom) + spacing.md,
               transform: [{ translateY }],
             },
           ]}
@@ -128,6 +133,22 @@ export function BottomSheet({
       </KeyboardAvoidingView>
     </Modal>
   );
+}
+
+/** Height of the on-screen keyboard while the sheet is open (0 when hidden). */
+function useKeyboardHeight(active: boolean): number {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    const show = Keyboard.addListener('keyboardDidShow', (e) => setHeight(e.endCoordinates.height));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setHeight(0));
+    return () => {
+      show.remove();
+      hide.remove();
+      setHeight(0);
+    };
+  }, [active]);
+  return height;
 }
 
 const styles = StyleSheet.create({

@@ -44,6 +44,7 @@ internal static class FeatureServiceExtensions
         services.AddScoped<CoinSettingsService>();
         services.AddScoped<DailyGoalRewarder>();
         services.AddScoped<ProfileService>();
+        services.AddScoped<AccountDeletionService>();
         services.AddScoped<HistoryService>();
         services.AddScoped<RankLookup>();
         services.AddScoped<NotificationService>();

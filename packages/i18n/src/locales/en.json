@@ -32,7 +32,25 @@
     },
     "general": "General",
     "account": "Account",
-    "viewProfile": "View profile"
+    "viewProfile": "View profile",
+    "signOutOthers": "Sign out of other devices",
+    "signedOutOthers_one": "Signed out of {{count}} other device",
+    "signedOutOthers_other": "Signed out of {{count}} other devices",
+    "signOutOthersError": "Couldn't sign out other devices. Try again.",
+    "deleteAccount": {
+      "row": "Delete account",
+      "title": "Delete your account?",
+      "steps": "Your steps, water, calories, profile details and photo are deleted.",
+      "social": "Your kudos, comments, reactions, coins and badges are deleted.",
+      "roster": "Your name stays on the CGB employee list from HR, so you can sign up again later.",
+      "confirm": "Delete my account",
+      "deleting": "Deleting…",
+      "errors": {
+        "password": "That password is not right.",
+        "admin": "Admins are removed by another admin from the dashboard.",
+        "network": "Couldn't connect. Try again."
+      }
+    }
   },
   "tabs": {
     "home": "Home",

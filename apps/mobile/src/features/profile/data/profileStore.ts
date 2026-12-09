@@ -86,6 +86,18 @@ export const profileActions = {
     }
   },
 
+  /** Ends every session except this phone's. Returns how many were ended, or null on failure. */
+  async signOutOtherDevices(): Promise<number | null> {
+    const others = state.profile?.devices.filter((d) => !d.current) ?? [];
+    try {
+      for (const device of others) await profileRepository.removeDevice(device.id);
+      patchProfile({ devices: state.profile?.devices.filter((d) => d.current) ?? [] });
+      return others.length;
+    } catch {
+      return null;
+    }
+  },
+
   /** Forget everything on sign-out. */
   clear() {
     set({ profile: null, status: 'loading' });

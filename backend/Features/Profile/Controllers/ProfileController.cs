@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.RateLimiting;
 using CgbSteps.Api.Features.Auth.Helpers;
 using CgbSteps.Api.Features.Profile.Dtos;
 using CgbSteps.Api.Features.Profile.Services;
@@ -7,7 +8,7 @@ namespace CgbSteps.Api.Features.Profile.Controllers;
 
 [ApiController]
 [Route("api/v1/me")]
-public sealed class ProfileController(ProfileService profiles) : ControllerBase
+public sealed class ProfileController(ProfileService profiles, AccountDeletionService deletion) : ControllerBase
 {
     [HttpGet("profile")]
     public Task<ProfileResponse> Get(CancellationToken cancellationToken) =>
@@ -31,6 +32,15 @@ public sealed class ProfileController(ProfileService profiles) : ControllerBase
     public async Task<IActionResult> DeletePhoto(CancellationToken cancellationToken)
     {
         await profiles.DeletePhotoAsync(User.GetEmployeeId(), cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>Deletes the caller's account and personal data. POST, so the password travels in a body.</summary>
+    [HttpPost("account/delete")]
+    [EnableRateLimiting(AuthPolicies.AuthRateLimit)]
+    public async Task<IActionResult> DeleteAccount(DeleteAccountRequest request, CancellationToken cancellationToken)
+    {
+        await deletion.DeleteAsync(User.GetEmployeeId(), request.Password, cancellationToken);
         return NoContent();
     }
 }

@@ -19,6 +19,8 @@ import { BiometricPasswordSheet } from '../auth/ui/BiometricSheets';
 import { useCurrentEmployee } from '../identity/currentEmployee';
 import { profileActions, useProfileState } from '../profile/data/profileStore';
 import { Row, Toggle } from '../profile/ui/controls';
+import { AccountSheets, type AccountSheet } from '../profile/ui/AccountSheets';
+import { DeleteAccountSheet } from './DeleteAccountSheet';
 
 type ThemePref = (typeof themePreferences)[number];
 
@@ -43,6 +45,15 @@ export function SettingsScreen() {
     () => biometric.employeeId() === employee.employeeId,
   );
   const [fingerprintSheet, setFingerprintSheet] = useState(false);
+  // Account sheets open here, so closing them returns to Settings (not to Profile).
+  const [sheet, setSheet] = useState<AccountSheet | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const signOutOthers = async () => {
+    const ended = await profileActions.signOutOtherDevices();
+    if (ended === null) toast.show(t('settings.signOutOthersError'), 'error');
+    else toast.show(t('settings.signedOutOthers', { count: ended }));
+  };
   const [fingerprintBusy, setFingerprintBusy] = useState(false);
 
   const setFingerprint = (on: boolean) => {
@@ -120,7 +131,20 @@ export function SettingsScreen() {
             <Row
               icon="key"
               label={t('profile.changePassword')}
-              onPress={() => router.push('/profile?sheet=password')}
+              onPress={() => setSheet('password')}
+            />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
+            <Row
+              icon="logout"
+              label={t('settings.signOutOthers')}
+              onPress={() => void signOutOthers()}
+            />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
+            <Row
+              icon="trash"
+              label={t('settings.deleteAccount.row')}
+              tone="danger"
+              onPress={() => setDeleting(true)}
             />
           </View>
         </Group>
@@ -239,7 +263,7 @@ export function SettingsScreen() {
               icon="logout"
               label={t('profile.signOut')}
               tone="danger"
-              onPress={() => router.push('/profile?sheet=signOut')}
+              onPress={() => setSheet('signOut')}
             />
           </View>
         </GroupCard>
@@ -248,6 +272,13 @@ export function SettingsScreen() {
           {`CGB Steps · v${appInfo.version} (${appInfo.build})`}
         </Text>
       </ScrollView>
+      <AccountSheets
+        sheet={sheet}
+        devices={profile?.devices ?? []}
+        onClose={() => setSheet(null)}
+        onToast={(message) => toast.show(message)}
+      />
+      <DeleteAccountSheet visible={deleting} onClose={() => setDeleting(false)} />
       <BiometricPasswordSheet
         visible={fingerprintSheet}
         busy={fingerprintBusy}
