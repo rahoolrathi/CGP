@@ -256,6 +256,7 @@ export function SettingsScreen() {
       />
       <Toast
         message={toast.message}
+        tone={toast.tone}
         id={toast.id}
         bottom={insets.bottom + 24}
         onHide={toast.hide}

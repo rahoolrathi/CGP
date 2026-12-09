@@ -69,7 +69,7 @@ export function BadgesScreen() {
     setOpenId(null);
     setRevealId(null);
     const ok = await badgesActions.share(badge.id);
-    toast.show(t(ok ? 'badges.shared' : 'badges.shareError'));
+    toast.show(t(ok ? 'badges.shared' : 'badges.shareError'), ok ? 'success' : 'error');
   };
 
   const openBadge = badges.find((b) => b.id === openId) ?? null;
@@ -274,6 +274,7 @@ export function BadgesScreen() {
       />
       <Toast
         message={toast.message}
+        tone={toast.tone}
         id={toast.id}
         bottom={insets.bottom + spacing.xl}
         onHide={toast.hide}

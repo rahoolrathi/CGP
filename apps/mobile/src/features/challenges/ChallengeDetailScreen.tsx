@@ -434,6 +434,7 @@ export function ChallengeDetailScreen({ challengeId }: { challengeId: string }) 
       <Confetti playKey={state.celebration} />
       <Toast
         message={toast.message}
+        tone={toast.tone}
         id={toast.id}
         bottom={insets.bottom + 96}
         onHide={toast.hide}

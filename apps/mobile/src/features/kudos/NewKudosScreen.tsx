@@ -145,7 +145,7 @@ export function NewKudosScreen() {
 
   const canPost = n > 0 && message.trim().length > 0 && !submitting;
   const error = (code: KudosErrorCode | 'needRecipient' | 'needMessage' | 'notEnough') =>
-    toast.show(t(`kudos.errors.${code}`, { max: kudosRules.maxRecipients }));
+    toast.show(t(`kudos.errors.${code}`, { max: kudosRules.maxRecipients }), 'error');
 
   // ── Actions ───────────────────────────────────────────────────────────────
   const addRecipient = (id: string): boolean => {
@@ -918,6 +918,7 @@ export function NewKudosScreen() {
 
         <Toast
           message={toast.message}
+          tone={toast.tone}
           id={toast.id}
           bottom={insets.bottom + 90}
           onHide={toast.hide}

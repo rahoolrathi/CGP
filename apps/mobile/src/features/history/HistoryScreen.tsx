@@ -69,7 +69,7 @@ export function HistoryScreen() {
   const collect = async (milestone: StreakMilestone) => {
     const error = await historyActions.collect(milestone.days);
     if (error) {
-      toast.show(t(`history.errors.${error}`));
+      toast.show(t(`history.errors.${error}`), 'error');
       return;
     }
     setCelebrate((n) => n + 1);
@@ -156,7 +156,13 @@ export function HistoryScreen() {
         streak={summary.streak}
         onClose={() => setStreakOpen(false)}
       />
-      <Toast message={toast.message} id={toast.id} bottom={clearance} onHide={toast.hide} />
+      <Toast
+        message={toast.message}
+        tone={toast.tone}
+        id={toast.id}
+        bottom={clearance}
+        onHide={toast.hide}
+      />
     </View>
   );
 }

@@ -1,76 +1,129 @@
 import { palette, radius, spacing, typography } from '@cgb/ui-tokens';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, StyleSheet, Text } from 'react-native';
-import { Icon } from './Icon';
+import { AccessibilityInfo, Animated, StyleSheet, Text, View } from 'react-native';
+import { useTheme } from '../theme/ThemeProvider';
+import { useReduceMotion } from '../useReduceMotion';
+import { Icon, type IconName } from './Icon';
+
+export type ToastTone = 'success' | 'error' | 'info';
 
 /** Short message shown above the tab bar, e.g. "Kudos posted". */
 export function useToast() {
   const [message, setMessage] = useState<string | null>(null);
+  const [tone, setTone] = useState<ToastTone>('success');
   const [id, setId] = useState(0);
-  const show = useCallback((text: string) => {
+  const show = useCallback((text: string, kind: ToastTone = 'success') => {
     setMessage(text);
+    setTone(kind);
     setId((value) => value + 1);
     AccessibilityInfo.announceForAccessibility(text);
   }, []);
   const hide = useCallback(() => setMessage(null), []);
-  return { message, id, show, hide };
+  return { message, tone, id, show, hide };
 }
 
 interface ToastProps {
   message: string | null;
+  tone?: ToastTone;
   /** Changes for every new message, so the same text shown twice restarts the timer. */
   id: number;
   bottom: number;
   onHide: () => void;
 }
 
-export function Toast({ message, id, bottom, onHide }: ToastProps) {
-  const [opacity] = useState(() => new Animated.Value(0));
+const ICONS: Record<ToastTone, IconName> = { success: 'tick', error: 'alert', info: 'info' };
+const SHOW_MS = 2400;
+
+/**
+ * A floating capsule, like iOS system notices: a tinted icon badge and the message, sprung
+ * up from the bottom and faded away. Errors read longer and carry the danger colour.
+ */
+export function Toast({ message, tone = 'success', id, bottom, onHide }: ToastProps) {
+  const { colors, scheme } = useTheme();
+  const reduceMotion = useReduceMotion();
+  const [enter] = useState(() => new Animated.Value(0));
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!message) return;
-    Animated.timing(opacity, { toValue: 1, duration: 160, useNativeDriver: true }).start();
-    timer.current = setTimeout(() => {
-      Animated.timing(opacity, { toValue: 0, duration: 200, useNativeDriver: true }).start(
-        ({ finished }) => finished && onHide(),
-      );
-    }, 2200);
+    enter.setValue(0);
+    const show = reduceMotion
+      ? Animated.timing(enter, { toValue: 1, duration: 120, useNativeDriver: true })
+      : Animated.spring(enter, { toValue: 1, useNativeDriver: true, speed: 16, bounciness: 8 });
+    show.start();
+    timer.current = setTimeout(
+      () => {
+        Animated.timing(enter, { toValue: 0, duration: 200, useNativeDriver: true }).start(
+          ({ finished }) => finished && onHide(),
+        );
+      },
+      tone === 'error' ? SHOW_MS + 1200 : SHOW_MS,
+    );
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [message, id, opacity, onHide]);
+  }, [message, id, tone, enter, onHide, reduceMotion]);
 
   if (!message) return null;
 
-  const translateY = opacity.interpolate({ inputRange: [0, 1], outputRange: [12, 0] });
+  const dark = scheme === 'dark';
+  const ink = tone === 'error' ? colors.danger : tone === 'info' ? colors.primary : colors.success;
 
   return (
-    <Animated.View
-      pointerEvents="none"
-      accessibilityLiveRegion="polite"
-      style={[styles.toast, { bottom, opacity, transform: [{ translateY }] }]}
-    >
-      <Icon name="check" color={palette.gold300} size={18} strokeWidth={2.6} />
-      <Text style={styles.text}>{message}</Text>
-    </Animated.View>
+    <View pointerEvents="none" style={[styles.wrap, { bottom }]}>
+      <Animated.View
+        accessibilityLiveRegion="polite"
+        style={[
+          styles.toast,
+          {
+            backgroundColor: dark ? palette.neutral800 : palette.neutral0,
+            borderColor: dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.04)',
+            opacity: enter,
+            transform: [
+              { translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) },
+              { scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) },
+            ],
+          },
+        ]}
+      >
+        <View style={[styles.badge, { backgroundColor: ink }]}>
+          <Icon name={ICONS[tone]} color={palette.neutral0} size={15} strokeWidth={3} />
+        </View>
+        <Text style={[styles.text, { color: colors.textPrimary }]} numberOfLines={2}>
+          {message}
+        </Text>
+      </Animated.View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  toast: {
+  wrap: {
     position: 'absolute',
     left: spacing.lg,
     right: spacing.lg,
     zIndex: 20,
+    alignItems: 'center',
+  },
+  toast: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderRadius: radius.lg - 4,
-    backgroundColor: palette.neutral900,
-    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.25)',
+    maxWidth: '100%',
+    minHeight: 48,
+    paddingStart: 10,
+    paddingEnd: spacing.lg,
+    paddingVertical: 10,
+    borderRadius: radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+    boxShadow: '0 12px 32px rgba(20, 6, 11, 0.18), 0 2px 6px rgba(20, 6, 11, 0.08)',
   },
-  text: { flex: 1, color: palette.neutral0, fontSize: 14, fontWeight: typography.weight.semibold },
+  badge: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  text: { flexShrink: 1, fontSize: 14, lineHeight: 19, fontWeight: typography.weight.semibold },
 });

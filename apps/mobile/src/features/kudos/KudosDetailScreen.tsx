@@ -122,12 +122,12 @@ function Detail({ post }: { post: KudosPost }) {
 
   const react = async (target: ReactionTarget, emoji: string) => {
     const error = await kudosActions.toggleReaction(target, emoji);
-    if (error) toast.show(errorText(error));
+    if (error) toast.show(errorText(error), 'error');
   };
 
   const openGift = () => {
     setSheet(null);
-    if (left <= 0) toast.show(errorText('dailyCapReached'));
+    if (left <= 0) toast.show(errorText('dailyCapReached'), 'error');
     else setGifting(true);
   };
 
@@ -137,7 +137,7 @@ function Detail({ post }: { post: KudosPost }) {
     setSending(true);
     const error = await kudosActions.addComment(post.id, text);
     setSending(false);
-    if (error) toast.show(errorText(error));
+    if (error) toast.show(errorText(error), 'error');
     else setDraft('');
   };
 
@@ -402,11 +402,12 @@ function Detail({ post }: { post: KudosPost }) {
         onClose={() => setGifting(false)}
         onDone={(error, summary) => {
           setGifting(false);
-          toast.show(error ? errorText(error) : summary);
+          toast.show(error ? errorText(error) : summary, error ? 'error' : 'success');
         }}
       />
       <Toast
         message={toast.message}
+        tone={toast.tone}
         id={toast.id}
         bottom={96 + insets.bottom}
         onHide={toast.hide}

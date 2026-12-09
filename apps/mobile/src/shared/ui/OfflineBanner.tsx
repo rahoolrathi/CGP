@@ -1,7 +1,7 @@
 import { palette, radius, typography } from '@cgb/ui-tokens';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Animated, StyleSheet, Text } from 'react-native';
+import { AccessibilityInfo, Animated, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnline } from '../network/connectivity';
 import { useTheme } from '../theme/ThemeProvider';
@@ -44,20 +44,24 @@ export function OfflineBanner() {
       ? Animated.timing(slide, { toValue: 1, duration: 0, useNativeDriver: true })
       : Animated.spring(slide, { toValue: 1, useNativeDriver: true, speed: 14, bounciness: 6 });
     show.start();
-    const timer = setTimeout(() => {
-      Animated.timing(slide, {
-        toValue: 0,
-        duration: reduceMotion ? 0 : 220,
-        useNativeDriver: true,
-      }).start(({ finished }) => finished && setShown(null));
-    }, shown === 'back' ? BACK_ONLINE_MS : OFFLINE_MS);
+    const timer = setTimeout(
+      () => {
+        Animated.timing(slide, {
+          toValue: 0,
+          duration: reduceMotion ? 0 : 220,
+          useNativeDriver: true,
+        }).start(({ finished }) => finished && setShown(null));
+      },
+      shown === 'back' ? BACK_ONLINE_MS : OFFLINE_MS,
+    );
     return () => clearTimeout(timer);
   }, [shown, slide, reduceMotion, t]);
 
   if (shown === null) return null;
 
   const offline = shown === 'offline';
-  const bg = offline ? (scheme === 'dark' ? colors.surface : palette.neutral900) : colors.success;
+  const dark = scheme === 'dark';
+  const accent = offline ? palette.ember500 : colors.success;
 
   return (
     <Animated.View
@@ -66,28 +70,38 @@ export function OfflineBanner() {
       style={[
         styles.pill,
         {
-          top: insets.top + 8,
-          backgroundColor: bg,
-          borderColor: offline && scheme === 'dark' ? colors.border : 'transparent',
+          top: insets.top + 6,
+          backgroundColor: dark ? palette.neutral800 : palette.neutral900,
+          borderColor: dark ? 'rgba(255,255,255,0.08)' : 'transparent',
           opacity: slide,
           transform: [
-            { translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [-16, 0] }) },
-            { scale: slide.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) },
+            { translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [-20, 0] }) },
+            { scale: slide.interpolate({ inputRange: [0, 1], outputRange: [0.86, 1] }) },
           ],
         },
       ]}
     >
-      <Icon
-        name={offline ? 'cloudOff' : 'check'}
-        color={palette.neutral0}
-        size={16}
-        strokeWidth={2.4}
-      />
-      <Text style={styles.text}>{t(offline ? 'network.offline' : 'network.back')}</Text>
+      <View style={[styles.badge, { backgroundColor: accent }]}>
+        <Icon
+          name={offline ? 'wifiOff' : 'check'}
+          color={palette.neutral0}
+          size={14}
+          strokeWidth={2.6}
+        />
+      </View>
+      <View style={styles.words}>
+        <Text style={styles.title} numberOfLines={1}>
+          {t(offline ? 'network.offlineTitle' : 'network.back')}
+        </Text>
+        <Text style={styles.sub} numberOfLines={1}>
+          {t(offline ? 'network.savedData' : 'network.backShort')}
+        </Text>
+      </View>
     </Animated.View>
   );
 }
 
+/** A Dynamic-Island-like capsule: dark, compact, a coloured status dot and two short lines. */
 const styles = StyleSheet.create({
   pill: {
     position: 'absolute',
@@ -95,12 +109,23 @@ const styles = StyleSheet.create({
     zIndex: 1000,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    height: 34,
-    paddingHorizontal: 14,
+    gap: 10,
+    minHeight: 46,
+    paddingStart: 8,
+    paddingEnd: 18,
+    paddingVertical: 7,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    boxShadow: '0 8px 20px rgba(0,0,0,0.22)',
+    borderWidth: StyleSheet.hairlineWidth,
+    boxShadow: '0 10px 28px rgba(0,0,0,0.28)',
   },
-  text: { color: palette.neutral0, fontSize: 13, fontWeight: typography.weight.bold },
+  badge: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  words: { gap: 1 },
+  title: { color: palette.neutral0, fontSize: 13, fontWeight: typography.weight.bold },
+  sub: { color: 'rgba(255,255,255,0.7)', fontSize: 12, fontWeight: typography.weight.medium },
 });

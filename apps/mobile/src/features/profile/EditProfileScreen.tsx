@@ -91,7 +91,7 @@ export function EditProfileScreen() {
     const ok = await profileActions.saveDetails(draft);
     setSaving(false);
     if (ok) router.back();
-    else toast.show(t('auth.errors.network'));
+    else toast.show(t('auth.errors.network'), 'error');
   };
 
   const dobLabel = draft.dateOfBirth
@@ -392,6 +392,7 @@ export function EditProfileScreen() {
       />
       <Toast
         message={toast.message}
+        tone={toast.tone}
         id={toast.id}
         bottom={insets.bottom + 96}
         onHide={toast.hide}

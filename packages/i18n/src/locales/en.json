@@ -2055,7 +2055,9 @@
     "offlineBody": "Check your Wi-Fi or mobile data. We'll reload as soon as you're back.",
     "sheetBody": "Check your Wi-Fi or mobile data, then try again.",
     "backBody": "You're connected. Carry on where you left off.",
-    "openSettings": "Network settings"
+    "openSettings": "Network settings",
+    "savedData": "Showing your saved data",
+    "backShort": "All synced up"
   },
   "tour": {
     "welcome": "Welcome to CGB Steps",

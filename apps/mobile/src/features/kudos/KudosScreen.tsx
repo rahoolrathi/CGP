@@ -113,7 +113,7 @@ export function KudosScreen() {
   const onReact = useCallback(
     async (target: ReactionTarget, emoji: string) => {
       const error = await kudosActions.toggleReaction(target, emoji);
-      if (error) toast.show(errorText(error));
+      if (error) toast.show(errorText(error), 'error');
     },
     [toast, errorText],
   );
@@ -125,11 +125,11 @@ export function KudosScreen() {
   const onGift = useCallback(
     (post: KudosPost) => {
       if (post.recipients.some((r) => r.id === me.id)) {
-        toast.show(errorText('selfGift'));
+        toast.show(errorText('selfGift'), 'error');
         return;
       }
       if (left <= 0) {
-        toast.show(errorText('dailyCapReached'));
+        toast.show(errorText('dailyCapReached'), 'error');
         return;
       }
       setGiftPost(post);
@@ -376,7 +376,7 @@ export function KudosScreen() {
         onClose={() => setGiftPost(null)}
         onDone={(error, summary) => {
           setGiftPost(null);
-          toast.show(error ? errorText(error) : summary);
+          toast.show(error ? errorText(error) : summary, error ? 'error' : 'success');
         }}
       />
 
@@ -384,6 +384,7 @@ export function KudosScreen() {
 
       <Toast
         message={toast.message}
+        tone={toast.tone}
         id={toast.id}
         bottom={clearance + FAB_SIZE + spacing.md}
         onHide={toast.hide}

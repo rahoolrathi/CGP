@@ -85,7 +85,7 @@ export function ChallengesScreen() {
 
   const remind = async (c: ChallengeSummary) => {
     const on = await challengesActions.toggleReminder(c.id);
-    if (on === null) toast.show(t('challenges.errors.reminder'));
+    if (on === null) toast.show(t('challenges.errors.reminder'), 'error');
     else
       toast.show(
         on
@@ -414,6 +414,7 @@ export function ChallengesScreen() {
       <Confetti playKey={state.celebration} />
       <Toast
         message={toast.message}
+        tone={toast.tone}
         id={toast.id}
         bottom={clearance + spacing.sm}
         onHide={toast.hide}
