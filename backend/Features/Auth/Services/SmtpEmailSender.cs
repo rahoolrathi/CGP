@@ -8,7 +8,7 @@ namespace CgbSteps.Api.Features.Auth.Services;
 /// <summary>SMTP settings from SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, SMTP_FROM.</summary>
 public sealed record SmtpSettings(string Host, int Port, string? Username, string? Password, string From)
 {
-    /// <summary>Null when SMTP_HOST is empty: codes are then only logged, in Development.</summary>
+    /// <summary>Null when SMTP_HOST is empty or SMTP_FROM/SMTP_USERNAME isn't an email address.</summary>
     public static SmtpSettings? Load(IConfiguration configuration)
     {
         var host = configuration["SMTP_HOST"]?.Trim();
@@ -25,9 +25,10 @@ public sealed record SmtpSettings(string Host, int Port, string? Username, strin
             from = username;
         }
 
-        if (string.IsNullOrEmpty(from))
+        // A missing or placeholder address means SMTP isn't really set up: fall back to logging.
+        if (string.IsNullOrEmpty(from) || !MailAddress.TryCreate(from, out _))
         {
-            throw new InvalidOperationException("Set SMTP_FROM (or SMTP_USERNAME) when SMTP_HOST is set.");
+            return null;
         }
 
         return new SmtpSettings(host, port, username, configuration["SMTP_PASSWORD"], from);
@@ -83,7 +84,7 @@ public sealed partial class SmtpEmailSender(SmtpSettings settings, ILogger<SmtpE
             await client.SendMailAsync(message, cancellationToken);
             LogSent(logger, employeeId);
         }
-        catch (SmtpException ex)
+        catch (Exception ex) when (ex is SmtpException or FormatException or InvalidOperationException or IOException)
         {
             // The caller always answers 202, so a failed send must not leak; the person can resend.
             LogFailed(logger, ex, employeeId);
