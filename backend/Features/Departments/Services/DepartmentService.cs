@@ -1,3 +1,5 @@
+using CgbSteps.Api.Common.Caching;
+using Microsoft.Extensions.Caching.Hybrid;
 using CgbSteps.Api.Common.Exceptions;
 using CgbSteps.Api.Common.Helpers;
 using CgbSteps.Api.Features.Departments.Dtos;
@@ -6,7 +8,7 @@ using CgbSteps.Api.Features.Departments.Interfaces;
 
 namespace CgbSteps.Api.Features.Departments.Services;
 
-public sealed class DepartmentService(IDepartmentRepository departments, TimeProvider clock) : IDepartmentService
+public sealed class DepartmentService(IDepartmentRepository departments, HybridCache cache, TimeProvider clock) : IDepartmentService
 {
     public Task<IReadOnlyList<DepartmentResponse>> ListAsync(CancellationToken cancellationToken) =>
         departments.ListAsync(cancellationToken);
@@ -25,6 +27,7 @@ public sealed class DepartmentService(IDepartmentRepository departments, TimePro
         var department = Department.Create(name, clock.GetUtcNow());
         departments.Add(department);
         await departments.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync(CacheKeys.RankingsTag, cancellationToken);
 
         return new DepartmentResponse(department.Id, department.Name, 0, department.CreatedAt);
     }
@@ -41,5 +44,6 @@ public sealed class DepartmentService(IDepartmentRepository departments, TimePro
 
         departments.Remove(department);
         await departments.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync(CacheKeys.RankingsTag, cancellationToken);
     }
 }

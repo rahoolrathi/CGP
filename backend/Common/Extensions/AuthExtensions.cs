@@ -1,3 +1,4 @@
+using CgbSteps.Api.Common.Caching;
 using System.Threading.RateLimiting;
 using CgbSteps.Api.Common.Realtime;
 using CgbSteps.Api.Features.Auth.Entities;
@@ -72,7 +73,7 @@ internal static class AuthExtensions
             .AddPolicy(AuthPolicies.Admin, policy => policy.RequireRole(nameof(AccountRole.Admin)))
             .AddPolicy(AuthPolicies.SelfOrAdmin, policy => policy.RequireAssertion(IsSelfOrAdmin));
 
-        services.AddSignalR();
+        services.AddCaching(configuration, services.AddSignalR());
         services.AddSingleton<IRealtime, Realtime.Realtime>();
 
         return services;

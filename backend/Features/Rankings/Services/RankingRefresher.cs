@@ -1,3 +1,5 @@
+using CgbSteps.Api.Common.Caching;
+using Microsoft.Extensions.Caching.Hybrid;
 using CgbSteps.Api.Common.Data;
 using CgbSteps.Api.Common.Realtime;
 using CgbSteps.Api.Features.Auth.Entities;
@@ -7,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CgbSteps.Api.Features.Rankings.Services;
 
 /// <summary>Rebuilds the ranking snapshot tables. Flagged days never count.</summary>
-public sealed class RankingRefresher(AppDbContext db, IRealtime realtime, TimeProvider clock)
+public sealed class RankingRefresher(AppDbContext db, IRealtime realtime, HybridCache cache, TimeProvider clock)
 {
     public const string UpdatedEvent = "rankings.updated";
 
@@ -94,6 +96,7 @@ public sealed class RankingRefresher(AppDbContext db, IRealtime realtime, TimePr
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync(CacheKeys.RankingsTag, cancellationToken);
         await realtime.SendToAllAsync(UpdatedEvent, new { updatedAt = now }, cancellationToken);
     }
 }

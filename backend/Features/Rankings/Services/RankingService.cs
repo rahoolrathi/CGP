@@ -6,7 +6,9 @@ using CgbSteps.Api.Features.Departments.Helpers;
 using CgbSteps.Api.Features.Profile.Entities;
 using CgbSteps.Api.Features.Rankings.Dtos;
 using CgbSteps.Api.Features.Rankings.Entities;
+using CgbSteps.Api.Common.Caching;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Hybrid;
 
 namespace CgbSteps.Api.Features.Rankings.Services;
 
@@ -14,7 +16,7 @@ namespace CgbSteps.Api.Features.Rankings.Services;
 /// Reads the snapshots. Anyone who hides their steps keeps their place, but their id, name
 /// and steps are removed here, on the server.
 /// </summary>
-public sealed class RankingService(AppDbContext db, TimeProvider clock)
+public sealed class RankingService(AppDbContext db, HybridCache cache, TimeProvider clock)
 {
     private const int PageSize = 50;
 
@@ -45,10 +47,28 @@ public sealed class RankingService(AppDbContext db, TimeProvider clock)
     public async Task<DepartmentRankingResponse> DepartmentsAsync(Guid me, string period, CancellationToken cancellationToken)
     {
         var myDepartmentId = await MyDepartmentAsync(me, cancellationToken);
-        var entries = await Departments(period).OrderBy(d => d.Row.Rank).ToListAsync(cancellationToken);
-        var updatedAt = await db.Set<DepartmentRanking>().Where(r => r.Period == period).MaxAsync(r => (DateTimeOffset?)r.UpdatedAt, cancellationToken) ?? clock.GetUtcNow();
+
+        // The board is the same for everyone until the next ranking job, so it is cached
+        // (shared through Redis); only "is mine" and my steps are worked out per person.
+        var board = await cache.GetOrCreateAsync(
+            CacheKeys.DepartmentRanking(period),
+            async ct =>
+            {
+                var rows = await Departments(period).OrderBy(d => d.Row.Rank).ToListAsync(ct);
+                var updated = await db.Set<DepartmentRanking>().Where(r => r.Period == period)
+                    .MaxAsync(r => (DateTimeOffset?)r.UpdatedAt, ct);
+                return new DepartmentBoard(updated, [.. rows.Select(d => ToEntry(d, Guid.Empty))]);
+            },
+            tags: [CacheKeys.RankingsTag],
+            cancellationToken: cancellationToken);
+
         var mySteps = await db.Set<PersonRanking>().Where(r => r.Period == period && r.EmployeeId == me).Select(r => r.Steps).FirstOrDefaultAsync(cancellationToken);
-        return new DepartmentRankingResponse(period, updatedAt, [.. entries.Select(d => ToEntry(d, myDepartmentId))], mySteps);
+        var myId = myDepartmentId.ToString();
+        return new DepartmentRankingResponse(
+            period,
+            board.UpdatedAt ?? clock.GetUtcNow(),
+            [.. board.Entries.Select(e => e with { IsMine = e.Id == myId })],
+            mySteps);
     }
 
     public async Task<DepartmentDetail> DepartmentAsync(Guid me, Guid departmentId, string period, CancellationToken cancellationToken)
@@ -136,6 +156,9 @@ public sealed class RankingService(AppDbContext db, TimeProvider clock)
             r.Rank, r.PreviousRank is { } p ? p - r.Rank : null, r.DepartmentId.ToString(), d.Name, DepartmentNames.Initials(d.Name),
             r.MemberCount, r.AverageSteps, r.TotalSteps, r.DepartmentId == myDepartmentId);
     }
+
+    /// <summary>The cached, person-independent part of the department board.</summary>
+    public sealed record DepartmentBoard(DateTimeOffset? UpdatedAt, IReadOnlyList<DepartmentEntry> Entries);
 
     private sealed class RankedDepartment
     {
