@@ -41,7 +41,7 @@ export function WaterTile({ style }: { style: ViewStyle }) {
           <Icon name="droplet" color={palette.water500} size={18} />
         </View>
         <PressableScale
-          ref={tourRef('water')}
+          ref={tourRef('home.water')}
           onPress={() => void waterActions.add(QUICK_ML)}
           disabled={!data}
           hitSlop={8}

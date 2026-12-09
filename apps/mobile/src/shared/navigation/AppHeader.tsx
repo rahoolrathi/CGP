@@ -68,7 +68,7 @@ export function AppHeader({
       ]}
     >
       <PressableScale
-        ref={tourTarget ? tourRef('menu') : undefined}
+        ref={tourTarget ? tourRef('home.menu') : undefined}
         onPress={open}
         accessibilityRole="button"
         accessibilityLabel={t('drawer.open')}

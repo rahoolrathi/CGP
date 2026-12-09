@@ -70,7 +70,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
             return (
               <View key={route.key} style={styles.centerSlot}>
                 <PressableScale
-                  ref={tourRef('kudos')}
+                  ref={tourRef('home.kudos')}
                   onPress={onPress}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: focused }}

@@ -27,11 +27,11 @@ const rose = { tint: '#FDEBEF', ink: '#C2416A' };
 /** Every guided tour: Home on first launch, the rest on a screen's first visit. */
 export const TOURS = {
   home: [
-    { id: 'ring', icon: 'timer', ...maroon, round: true },
-    { id: 'rank', icon: 'trophy', ...gold },
-    { id: 'water', icon: 'droplet', ...water, round: true },
-    { id: 'kudos', icon: 'heart', ...maroon, round: true },
-    { id: 'menu', icon: 'menu', ...grey, round: true },
+    { id: 'home.ring', icon: 'timer', ...maroon, round: true },
+    { id: 'home.rank', icon: 'trophy', ...gold },
+    { id: 'home.water', icon: 'droplet', ...water, round: true },
+    { id: 'home.kudos', icon: 'heart', ...maroon, round: true },
+    { id: 'home.menu', icon: 'menu', ...grey, round: true },
   ],
   history: [
     { id: 'history.streak', icon: 'flame', ...ember },
@@ -131,6 +131,66 @@ export function measureTarget(id: string): Promise<Frame | null> {
       resolve(width > 0 && height > 0 ? { x, y, width, height } : null),
     ),
   );
+}
+
+/** The part of a ScrollView the tour needs to bring a control into view. */
+interface Scroller {
+  scrollTo(options: { y: number; animated?: boolean }): void;
+  getInnerViewRef?: () => unknown;
+  getInnerViewNode?: () => unknown;
+}
+
+const scrollers = new Map<TourId, Scroller>();
+const scrollRefs = new Map<TourId, (node: Scroller | null) => void>();
+
+/** Ref for a screen's main ScrollView, so its tour can scroll a control into view first. */
+export function tourScrollRef(tour: TourId): (node: Scroller | null) => void {
+  let ref = scrollRefs.get(tour);
+  if (!ref) {
+    ref = (node) => {
+      if (node) scrollers.set(tour, node);
+      else scrollers.delete(tour);
+    };
+    scrollRefs.set(tour, ref);
+  }
+  return ref;
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Measures a control and, when it is hidden under the header or tab bar, scrolls the screen
+ * so it sits just below the top of the visible band, then measures again.
+ */
+export async function revealTarget(
+  id: string,
+  band: { top: number; bottom: number },
+  animated: boolean,
+): Promise<Frame | null> {
+  const frame = await measureTarget(id);
+  if (!frame) return null;
+  const visible = frame.y >= band.top && frame.y + frame.height <= band.bottom;
+  const scroller = scrollers.get(state.tour);
+  const node = targets.get(id);
+  if (visible || !scroller || !node) return frame;
+  const inner = (scroller.getInnerViewRef?.() ?? scroller.getInnerViewNode?.()) as
+    Parameters<TourNode['measureLayout']>[0] | undefined;
+  if (!inner) return frame;
+  const offset = await new Promise<number | null>((resolve) => {
+    try {
+      node.measureLayout(
+        inner,
+        (_x, y) => resolve(y),
+        () => resolve(null),
+      );
+    } catch {
+      resolve(null);
+    }
+  });
+  if (offset === null) return frame;
+  scroller.scrollTo({ y: Math.max(0, offset - 24), animated });
+  await wait(animated ? 420 : 60);
+  return measureTarget(id);
 }
 
 const seenList = () => new Set((preferences.get('toursSeen') ?? '').split(',').filter(Boolean));

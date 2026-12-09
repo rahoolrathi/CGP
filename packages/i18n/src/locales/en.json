@@ -2067,14 +2067,6 @@
     "next": "Next",
     "done": "Let's go",
     "steps": {
-      "ring": {
-        "title": "Your daily goal",
-        "body": "Fills as you walk. Tap for your history."
-      },
-      "rank": {
-        "title": "Your ranking",
-        "body": "See where you stand among colleagues."
-      },
       "water": {
         "hero": {
           "title": "Today's water",
@@ -2094,10 +2086,6 @@
           "title": "Give kudos",
           "body": "Thank a colleague with a message and a sticker."
         }
-      },
-      "menu": {
-        "title": "Everything else",
-        "body": "Badges, water, settings and help."
       },
       "history": {
         "streak": {
@@ -2156,7 +2144,7 @@
         },
         "stats": {
           "title": "Your numbers",
-          "body": "Steps, streak and badges at a glance."
+          "body": "Steps, streak and rank at a glance."
         }
       },
       "notifications": {
@@ -2167,6 +2155,28 @@
         "filters": {
           "title": "Filter",
           "body": "Show just kudos, badges, challenges or reminders."
+        }
+      },
+      "home": {
+        "ring": {
+          "title": "Your daily goal",
+          "body": "Fills as you walk. Tap for your history."
+        },
+        "rank": {
+          "title": "Your ranking",
+          "body": "See where you stand among colleagues."
+        },
+        "water": {
+          "title": "Log water",
+          "body": "One tap adds a glass."
+        },
+        "kudos": {
+          "title": "Send kudos",
+          "body": "Cheer a colleague on."
+        },
+        "menu": {
+          "title": "Everything else",
+          "body": "Badges, water, settings and help."
         }
       }
     }

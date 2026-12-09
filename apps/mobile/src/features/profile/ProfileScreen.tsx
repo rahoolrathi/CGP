@@ -26,7 +26,7 @@ import { AccountSheets, type AccountSheet } from './ui/AccountSheets';
 import { PhotoEditSheet } from './ui/PhotoEditSheet';
 import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
-import { tourRef } from '../tour/tourStore';
+import { tourRef, tourScrollRef } from '../tour/tourStore';
 
 export function ProfileScreen() {
   const { t, i18n } = useTranslation();
@@ -123,6 +123,7 @@ export function ProfileScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       {header}
       <ScrollView
+        ref={tourScrollRef('profile')}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxl }]}
         showsVerticalScrollIndicator={false}
       >

@@ -24,6 +24,7 @@ import { StreakCard } from './ui/StreakCard';
 import { HistorySkeleton } from './ui/HistorySkeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
 import { TourTarget } from '../tour/TourTarget';
+import { tourScrollRef } from '../tour/tourStore';
 
 /**
  * History: streak and coin unlocks, a month calendar of day rings, an activity chart
@@ -93,6 +94,7 @@ export function HistoryScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <AppHeader title={t('history.title')} />
       <ScrollView
+        ref={tourScrollRef('history')}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: clearance + spacing.lg }]}
         refreshControl={

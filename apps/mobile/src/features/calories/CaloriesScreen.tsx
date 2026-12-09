@@ -43,6 +43,7 @@ import { CalorieRing } from './ui/CalorieRing';
 import { FadeUp } from '../../shared/ui/motion';
 import { useCountUp } from './ui/useCountUp';
 import { TourTarget } from '../tour/TourTarget';
+import { tourScrollRef } from '../tour/tourStore';
 
 const ICONS: Record<CalorieKind, IconName> = {
   drink: 'cup',
@@ -203,6 +204,7 @@ export function CaloriesScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       {header}
       <ScrollView
+        ref={tourScrollRef('calories')}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
         showsVerticalScrollIndicator={false}
       >

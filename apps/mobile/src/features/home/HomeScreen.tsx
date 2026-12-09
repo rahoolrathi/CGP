@@ -22,7 +22,7 @@ import { WeekBars, type WeekDay } from './WeekBars';
 import { profileActions, useProfileState } from '../profile/data/profileStore';
 import { CaloriesTile } from '../calories/CaloriesTile';
 import { WaterTile } from '../water/WaterTile';
-import { tourActions } from '../tour/tourStore';
+import { tourActions, tourScrollRef } from '../tour/tourStore';
 import { Bone, Skeleton } from '../../shared/ui/Skeleton';
 import { AnnouncementCard } from '../announcements/AnnouncementCard';
 import { AnnouncementSheet } from '../announcements/AnnouncementSheet';
@@ -184,6 +184,7 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Animated.ScrollView
+        ref={tourScrollRef('home')}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
           useNativeDriver: true,
         })}

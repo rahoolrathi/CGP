@@ -16,7 +16,7 @@ import { BadgeSheet } from './ui/BadgeSheet';
 import { MedalArt } from './ui/MedalArt';
 import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
-import { tourRef } from '../tour/tourStore';
+import { tourRef, tourScrollRef } from '../tour/tourStore';
 
 const filterIcon: Record<BadgeCategory, IconName> = {
   steps: 'footprints',
@@ -104,6 +104,7 @@ export function BadgesScreen() {
         <ErrorState message={t('badges.loadError')} onRetry={() => void badgesActions.load(true)} />
       ) : (
         <ScrollView
+          ref={tourScrollRef('badges')}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
         >

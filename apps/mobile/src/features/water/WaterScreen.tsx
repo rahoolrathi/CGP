@@ -35,7 +35,7 @@ import {
   type TrackerPalette,
 } from '../../shared/tracker/HistoryCard';
 import { useCachedLoad, useDayBrowser } from '../../shared/tracker/useDayBrowser';
-import { tourRef } from '../tour/tourStore';
+import { tourRef, tourScrollRef } from '../tour/tourStore';
 
 const iconFor = (ml: number): IconName => (ml <= 150 ? 'cup' : ml <= 300 ? 'glass' : 'bottle');
 
@@ -166,6 +166,7 @@ export function WaterScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       {header}
       <ScrollView
+        ref={tourScrollRef('water')}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
         showsVerticalScrollIndicator={false}
       >

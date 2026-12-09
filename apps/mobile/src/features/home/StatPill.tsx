@@ -55,12 +55,12 @@ export function StatPill(props: StatPillProps) {
           value={props.rank}
           label={props.rankLabel}
           onPress={props.onRankPress}
-          targetRef={tourRef('rank')}
+          targetRef={tourRef('home.rank')}
         />
       </View>
 
       <PressableScale
-        ref={tourRef('ring')}
+        ref={tourRef('home.ring')}
         onPress={props.onRingPress}
         accessibilityRole="button"
         accessibilityLabel={props.ringLabel}

@@ -19,7 +19,7 @@ import { Icon } from '../../shared/ui/Icon';
 import { PressableScale } from '../../shared/ui/PressableScale';
 import { useReduceMotion } from '../../shared/useReduceMotion';
 import {
-  measureTarget,
+  revealTarget,
   stepsOf,
   tourActions,
   useTourState,
@@ -28,7 +28,7 @@ import {
 } from './tourStore';
 
 const FALLBACK: TourStep = {
-  id: 'ring',
+  id: 'home.ring',
   icon: 'timer',
   tint: palette.maroon100,
   ink: palette.maroon500,
@@ -37,6 +37,13 @@ const FALLBACK: TourStep = {
 const SCRIM = 'rgba(24, 10, 15, 0.8)';
 /** Space between a control and the spotlight edge. */
 const HALO = 8;
+/** Room kept for the screen header and the tab bar, which the spotlight never goes under. */
+const HEADER_H = 56;
+const TAB_BAR_H = 76;
+/** Rough height of the tip card, used to choose above or below and keep it on screen. */
+const CARD_H = 190;
+/** Border thickness of the scrim; covers any screen from any hole position. */
+const SCRIM_W = 3000;
 
 /**
  * Guided tours: on first launch a welcome card then a spotlight over Home; on each other
@@ -108,6 +115,9 @@ function Spotlight() {
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
   const { width: screenW, height: screenH } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const bandTop = insets.top + HEADER_H;
+  const bandBottom = screenH - insets.bottom - TAB_BAR_H;
   const { tour, step } = useTourState();
   const steps = stepsOf(tour);
   const look = steps[step] ?? FALLBACK;
@@ -127,21 +137,33 @@ function Spotlight() {
   // Find the control, then glide the spotlight to it.
   useEffect(() => {
     let live = true;
-    void measureTarget(id).then((found) => {
+    const first = frame === null;
+    void revealTarget(id, { top: bandTop, bottom: bandBottom }, !reduceMotion).then((found) => {
       if (!live) return;
       if (!found) {
         tourActions.next();
         return;
       }
+      // Keep the spotlight inside the visible band (a tall card is cut to what shows).
+      const top = Math.max(found.y - HALO, bandTop - HALO);
+      const bottom = Math.min(found.y + found.height + HALO, bandBottom + HALO);
+      if (bottom - top < 24) {
+        tourActions.next();
+        return;
+      }
       const f: Frame = {
-        x: found.x - HALO,
-        y: found.y - HALO,
-        width: found.width + HALO * 2,
-        height: found.height + HALO * 2,
+        x: Math.max(found.x - HALO, 4),
+        y: top,
+        width: Math.min(found.width + HALO * 2, screenW - 8),
+        height: bottom - top,
       };
       setFrame(f);
       const to = { x: f.x, y: f.y, w: f.width, h: f.height };
       card.setValue(0);
+      // The first spotlight appears in place; later ones glide from the previous control.
+      if (reduceMotion || first) {
+        (Object.keys(to) as (keyof typeof to)[]).forEach((k) => geo[k].setValue(to[k]));
+      }
       if (reduceMotion) {
         (Object.keys(to) as (keyof typeof to)[]).forEach((k) => geo[k].setValue(to[k]));
         card.setValue(1);
@@ -171,7 +193,9 @@ function Spotlight() {
     return () => {
       live = false;
     };
-  }, [id, geo, card, reduceMotion, t]);
+    // `frame` is read only to know whether this is the first step.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, geo, card, reduceMotion, t, bandTop, bandBottom, screenW]);
 
   useEffect(() => {
     if (reduceMotion) return;
@@ -190,7 +214,16 @@ function Spotlight() {
   const round = (f: Frame | null) =>
     f && look.round ? Math.min(f.width, f.height) / 2 : radius.xl + 4;
   const corner = round(frame);
-  const below = frame ? frame.y + frame.height / 2 < screenH / 2 : true;
+  // Prefer the side with room for the card; if neither has room, overlap the control's end.
+  const roomBelow = frame ? screenH - insets.bottom - (frame.y + frame.height + 14) : 0;
+  const roomAbove = frame ? frame.y - 14 - insets.top : 0;
+  const below = roomBelow >= CARD_H || (roomBelow >= roomAbove && roomAbove < CARD_H);
+  const cardTop = frame
+    ? Math.min(frame.y + frame.height + 14, screenH - insets.bottom - CARD_H - spacing.md)
+    : 0;
+  const cardBottom = frame
+    ? Math.min(screenH - frame.y + 14, screenH - insets.top - CARD_H - spacing.md)
+    : 0;
   const centreX = frame ? frame.x + frame.width / 2 : screenW / 2;
   const arrowLeft = Math.min(Math.max(centreX - spacing.lg - 9, 20), screenW - spacing.lg * 2 - 38);
   const dir = I18nManager.isRTL;
@@ -206,17 +239,21 @@ function Spotlight() {
       />
       {/* Measured frames are physical, so the spotlight lays out left-to-right in Arabic too. */}
       <View pointerEvents="none" style={[styles.fill, styles.ltr]}>
+        {/* The scrim is one view with a very thick border around the hole: a huge box shadow
+            draws streaks on some Android GPUs. Nothing is drawn until the control is found. */}
         <Animated.View
           pointerEvents="none"
           style={[
             styles.spot,
             {
-              left: geo.x,
-              top: geo.y,
-              width: geo.w,
-              height: geo.h,
-              borderRadius: corner,
-              boxShadow: `0 0 0 2400px ${SCRIM}`,
+              opacity: frame ? 1 : 0,
+              left: Animated.subtract(geo.x, SCRIM_W),
+              top: Animated.subtract(geo.y, SCRIM_W),
+              width: Animated.add(geo.w, SCRIM_W * 2),
+              height: Animated.add(geo.h, SCRIM_W * 2),
+              borderWidth: SCRIM_W,
+              borderColor: SCRIM,
+              borderRadius: corner + SCRIM_W,
             },
           ]}
         />
@@ -246,7 +283,7 @@ function Spotlight() {
         <Animated.View
           style={[
             styles.card,
-            below ? { top: frame.y + frame.height + 14 } : { bottom: screenH - frame.y + 14 },
+            below ? { top: cardTop } : { bottom: cardBottom },
             {
               backgroundColor: colors.surface,
               opacity: card,
