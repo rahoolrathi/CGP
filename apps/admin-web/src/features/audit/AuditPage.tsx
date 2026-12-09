@@ -91,7 +91,7 @@ export function AuditPage() {
       <ErrorAlert error={audit.error} />
 
       <div className="table-wrap">
-        <table className="table">
+        <table className="table table--responsive">
           <thead>
             <tr>
               <th>{t('admin.audit.action')}</th>
@@ -118,7 +118,7 @@ export function AuditPage() {
                         </span>
                       </span>
                     </td>
-                    <td>
+                    <td data-label={t('admin.audit.who')}>
                       <Person
                         id={entry.actorEmployeeId}
                         name={entry.actorName}
@@ -126,12 +126,12 @@ export function AuditPage() {
                         size={32}
                       />
                     </td>
-                    <td>
+                    <td data-label={t('admin.audit.target')}>
                       {entry.target ? (
                         <code title={entry.target}>{shortTarget(entry.target)}</code>
                       ) : null}
                     </td>
-                    <td className="muted num nowrap">
+                    <td className="muted num nowrap" data-label={t('admin.audit.when')}>
                       {formatDateTime(entry.occurredAt, i18n.language)}
                     </td>
                   </tr>

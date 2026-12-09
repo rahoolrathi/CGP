@@ -78,6 +78,7 @@ export function EmployeesPage() {
         <DepartmentSelect
           label={t('admin.employees.department')}
           emptyLabel={t('admin.employees.allDepartments')}
+          variant="pill"
           value={departmentId}
           onChange={(id) => {
             setDepartmentId(id);

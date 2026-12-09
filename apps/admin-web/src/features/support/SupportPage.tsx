@@ -87,7 +87,7 @@ export function SupportPage() {
       <ErrorAlert error={resolve.error ?? reports.error} />
 
       <div className="table-wrap">
-        <table className="table">
+        <table className="table table--responsive">
           <thead>
             <tr>
               <th>{t('admin.support.employee')}</th>
@@ -114,13 +114,13 @@ export function SupportPage() {
                         sub={`${report.employeeId} · ${report.departmentName}`}
                       />
                     </td>
-                    <td>
+                    <td data-label={t('admin.support.category')}>
                       <span className={`chip chip--plain tone-${look.tone}`}>
                         <Icon name={look.icon} size={14} />
                         {t(`admin.support.categories.${report.category}`)}
                       </span>
                     </td>
-                    <td className="wrap">
+                    <td className="wrap cell-full">
                       {report.message}
                       <div className="cell-meta">
                         <code>{report.ticket}</code>
@@ -132,7 +132,7 @@ export function SupportPage() {
                         )}
                       </div>
                     </td>
-                    <td className="muted num nowrap">
+                    <td className="muted num nowrap" data-label={t('admin.support.received')}>
                       {formatDateTime(report.createdAt, i18n.language)}
                     </td>
                     <td className="actions">

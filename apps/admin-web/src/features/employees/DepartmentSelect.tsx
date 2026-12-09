@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { DepartmentTile } from '../../ui/people';
+import { Picker } from '../../ui/Picker';
 import { useDepartments } from '../departments/departmentsApi';
 
 interface DepartmentSelectProps {
@@ -7,8 +9,10 @@ interface DepartmentSelectProps {
   /** Text for the empty option, for example "All departments". */
   emptyLabel: string;
   label: string;
+  /** When set, the empty option is not offered: a department must be picked. */
   required?: boolean;
   disabled?: boolean;
+  variant?: 'field' | 'pill' | 'ghost';
 }
 
 export function DepartmentSelect({
@@ -18,24 +22,25 @@ export function DepartmentSelect({
   label,
   required,
   disabled,
+  variant = 'field',
 }: DepartmentSelectProps) {
   const { t } = useTranslation();
   const departments = useDepartments();
+  const options = (departments.data ?? []).map((d) => ({
+    value: d.id,
+    label: d.name,
+    leading: <DepartmentTile id={d.id} name={d.name} size={24} />,
+  }));
 
   return (
-    <select
-      aria-label={label}
+    <Picker
+      label={label}
       value={value}
-      onChange={(e) => onChange(e.target.value)}
-      required={required}
+      onChange={onChange}
+      variant={variant}
       disabled={disabled ?? departments.isPending}
-    >
-      <option value="">{departments.isPending ? t('common.loading') : emptyLabel}</option>
-      {departments.data?.map((department) => (
-        <option key={department.id} value={department.id}>
-          {department.name}
-        </option>
-      ))}
-    </select>
+      placeholder={departments.isPending ? t('common.loading') : emptyLabel}
+      options={required ? options : [{ value: '', label: emptyLabel }, ...options]}
+    />
   );
 }

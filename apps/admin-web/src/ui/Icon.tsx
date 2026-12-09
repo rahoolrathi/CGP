@@ -47,6 +47,7 @@ const icons = {
       <path d="M12 17h.01" />
     </>
   ),
+  chevronDown: <path d="m6 9 6 6 6-6" />,
   check: (
     <>
       <circle cx="12" cy="12" r="10" />

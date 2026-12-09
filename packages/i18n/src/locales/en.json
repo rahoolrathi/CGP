@@ -15,7 +15,9 @@
     "close": "Close",
     "cancel": "Cancel",
     "done": "Done",
-    "undo": "Undo"
+    "undo": "Undo",
+    "search": "Search",
+    "noResults": "No matches"
   },
   "settings": {
     "title": "Settings",
@@ -529,7 +531,9 @@
       "search": "Search employees",
       "collapse": "Collapse menu",
       "expand": "Expand menu",
-      "open": "{{count}} open"
+      "open": "{{count}} open",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
     },
     "form": {
       "minLength": "At least {{count}} characters",

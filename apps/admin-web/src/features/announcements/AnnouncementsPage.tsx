@@ -136,7 +136,7 @@ export function AnnouncementsPage() {
         <EmptyState icon="megaphone" title={t('admin.announcements.empty')} />
       ) : (
         <div className="table-wrap">
-          <table className="table">
+          <table className="table table--responsive">
             <thead>
               <tr>
                 <th>{t('admin.announcements.announcement')}</th>
@@ -196,13 +196,13 @@ export function AnnouncementsPage() {
                           </span>
                         </span>
                       </td>
-                      <td>{audience(a)}</td>
-                      <td>
+                      <td data-label={t('admin.announcements.audience')}>{audience(a)}</td>
+                      <td data-label={t('admin.announcements.status')}>
                         <Chip tone={statusTone[a.status]}>
                           {t(`admin.announcements.statuses.${a.status}`)}
                         </Chip>
                       </td>
-                      <td>
+                      <td data-label={t('admin.announcements.read')}>
                         {a.publishedAt ? (
                           <span
                             className="read-meter"

@@ -3,7 +3,7 @@ import { formatDate } from '../../lib/format';
 import { Chip, IconButton } from '../../ui/common';
 import { Icon } from '../../ui/Icon';
 import { useFeedback } from '../../ui/feedback';
-import { DepartmentTile, Person } from '../../ui/people';
+import { Person } from '../../ui/people';
 import { DepartmentSelect } from './DepartmentSelect';
 import { useSession } from '../auth/authApi';
 import { useChangeDepartment, useDeleteEmployee, useSetAdmin, type Employee } from './employeesApi';
@@ -94,16 +94,15 @@ export function EmployeeRow({
         {employee.workEmail}
       </td>
       <td data-label={t('admin.employees.department')}>
-        <span className="cell-select">
-          <DepartmentTile id={employee.departmentId} name={employee.departmentName} size={28} />
-          <DepartmentSelect
-            label={t('admin.employees.department')}
-            emptyLabel={employee.departmentName}
-            value={employee.departmentId}
-            onChange={move}
-            disabled={busy}
-          />
-        </span>
+        <DepartmentSelect
+          label={t('admin.employees.department')}
+          emptyLabel={employee.departmentName}
+          value={employee.departmentId}
+          onChange={move}
+          disabled={busy}
+          required
+          variant="ghost"
+        />
       </td>
       <td data-label={t('admin.employees.status.label')}>
         {employee.hasAccount ? (

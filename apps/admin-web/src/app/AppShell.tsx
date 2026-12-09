@@ -12,7 +12,22 @@ import { routeHref, type Route } from './routes';
 import { Sidebar } from './Sidebar';
 
 export function AppShell({ route, children }: { route: Route; children: ReactNode }) {
+  const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState(() => preferences.get('sidebar') === 'collapsed');
+  // On phones the sidebar is a drawer; it closes whenever the page changes.
+  const [drawer, setDrawer] = useState(false);
+  const [drawerRoute, setDrawerRoute] = useState(route);
+  if (drawerRoute !== route) {
+    setDrawerRoute(route);
+    setDrawer(false);
+  }
+
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setDrawer(false);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [drawer]);
 
   const toggle = () => {
     setCollapsed((was) => {
@@ -22,10 +37,17 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
   };
 
   return (
-    <div className="shell" data-collapsed={collapsed}>
+    <div className="shell" data-collapsed={collapsed} data-drawer={drawer}>
       <Sidebar current={route} collapsed={collapsed} onToggle={toggle} />
+      <button
+        type="button"
+        className="shell__scrim"
+        aria-label={t('admin.shell.closeMenu')}
+        tabIndex={drawer ? 0 : -1}
+        onClick={() => setDrawer(false)}
+      />
       <div className="shell__column">
-        <TopBar />
+        <TopBar onMenu={() => setDrawer(true)} />
         <main className="shell__main" id="main">
           {children}
         </main>
@@ -34,7 +56,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
   );
 }
 
-function TopBar() {
+function TopBar({ onMenu }: { onMenu: () => void }) {
   const { t, i18n } = useTranslation();
   const { scheme, setPreference } = useTheme();
   const language = currentLanguage(i18n.language);
@@ -54,6 +76,13 @@ function TopBar() {
 
   return (
     <header className="topbar">
+      <IconButton
+        className="topbar__menu"
+        icon="menu"
+        label={t('admin.shell.openMenu')}
+        variant="outlined"
+        onClick={onMenu}
+      />
       <form className="topbar__search" role="search" onSubmit={search}>
         <Icon name="search" size={18} />
         <input
