@@ -153,9 +153,10 @@ public sealed class KudosService(
             cancellationToken);
 
         var author = (await views.ColleaguesAsync([me], cancellationToken))[me];
-        for (var i = 0; i < recipientIds.Count; i++)
+        // Batched by coin amount (usually one group): one query and one save, not one per person.
+        foreach (var group in recipientIds.Select((id, i) => (id, coins: coins[i])).GroupBy(r => r.coins))
         {
-            await notifications.NotifyAsync(recipientIds[i], NotificationType.Kudos, new { name = author.FullName }, Extras(author, post.Id, coins[i]), cancellationToken);
+            await notifications.NotifyAsync([.. group.Select(r => r.id)], NotificationType.Kudos, new { name = author.FullName }, Extras(author, post.Id, group.Key), cancellationToken);
         }
 
         await realtime.SendToAllAsync(CreatedEvent, new { id = post.Id.ToString() }, cancellationToken);
@@ -222,10 +223,8 @@ public sealed class KudosService(
             cancellationToken);
 
         var giver = (await views.ColleaguesAsync([me], cancellationToken))[me];
-        foreach (var target in targets)
-        {
-            await notifications.NotifyAsync(target, NotificationType.Kudos, new { name = giver.FullName }, Extras(giver, postId, each), cancellationToken);
-        }
+        // One batch (one query and one save) instead of a round trip per person.
+        await notifications.NotifyAsync([.. targets], NotificationType.Kudos, new { name = giver.FullName }, Extras(giver, postId, each), cancellationToken);
 
         await PushUpdatedAsync(postId, cancellationToken);
         signal.Notify(me);

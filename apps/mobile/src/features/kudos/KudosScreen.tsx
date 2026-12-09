@@ -39,6 +39,7 @@ import { BrandLoader } from '../../shared/ui/BrandLoader';
 import { WallSkeleton } from './ui/PostSkeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
 import { tourRef } from '../tour/tourStore';
+import { useCoinBalance } from '../../shared/coins/coinBalance';
 
 const FAB_SIZE = 60;
 /** Scroll distance in one direction before the wallet hides or comes back. */
@@ -77,7 +78,10 @@ export function KudosScreen() {
 
   const people = useMemo(() => state.directory?.colleagues ?? [], [state.directory]);
   const wallet = state.wallet;
-  const left = wallet ? Math.max(wallet.dailyGiftCap - wallet.givenToday, 0) : 0;
+  // The shared balance is the freshest (a badge or streak award elsewhere updates it at once).
+  const balance = useCoinBalance(wallet?.balance ?? null) ?? 0;
+  // You can give what today's cap allows, but never more than you have.
+  const left = wallet ? Math.max(Math.min(wallet.dailyGiftCap - wallet.givenToday, balance), 0) : 0;
 
   const setHeader = useCallback(
     (hide: boolean) => {
@@ -174,14 +178,14 @@ export function KudosScreen() {
                 onPress={() => setWalletOpen(true)}
                 accessibilityRole="button"
                 accessibilityLabel={t('kudos.wallet.pillA11y', {
-                  balance: wallet.balance,
+                  balance,
                   left,
                 })}
                 style={[styles.pill, { backgroundColor: colors.coinMuted }]}
               >
                 <CoinIcon size={16} />
                 <Text style={[styles.pillText, { color: dark ? colors.coin : palette.gold700 }]}>
-                  {wallet.balance.toLocaleString()}
+                  {balance.toLocaleString()}
                 </Text>
               </PressableScale>
             </Animated.View>
@@ -256,9 +260,7 @@ export function KudosScreen() {
             onPress={() => setWalletOpen(true)}
             pressedScale={0.98}
             accessibilityRole="button"
-            accessibilityLabel={
-              wallet ? t('kudos.wallet.pillA11y', { balance: wallet.balance, left }) : undefined
-            }
+            accessibilityLabel={wallet ? t('kudos.wallet.pillA11y', { balance, left }) : undefined}
             style={styles.wallet}
           >
             <Svg style={StyleSheet.absoluteFill} viewBox="0 0 360 90" preserveAspectRatio="none">
@@ -276,9 +278,7 @@ export function KudosScreen() {
                 <Text style={styles.walletLabel}>{t('kudos.wallet.yourCoins')}</Text>
                 <View style={styles.walletBalance}>
                   <CoinIcon size={24} />
-                  <Text style={styles.walletValue}>
-                    {wallet ? wallet.balance.toLocaleString() : '—'}
-                  </Text>
+                  <Text style={styles.walletValue}>{wallet ? balance.toLocaleString() : '—'}</Text>
                   <Icon name="chevron" color={palette.neutral0} size={18} strokeWidth={2.6} />
                 </View>
               </View>

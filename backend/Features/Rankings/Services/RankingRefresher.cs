@@ -69,6 +69,9 @@ public sealed class RankingRefresher(AppDbContext db, IRealtime realtime, Hybrid
                     var total = ranked.Where(r => r.DepartmentId == d.Key).Sum(r => (long)r.Steps);
                     return (DepartmentId: d.Key, Members: d.Value, Total: total, Average: (double)total / d.Value);
                 })
+                // A department with no steps yet is not ranked: three departments at 0 under a
+                // crown say nothing. It joins the board with its first synced steps.
+                .Where(d => d.Total > 0)
                 .OrderByDescending(d => d.Average).ThenBy(d => d.DepartmentId)
                 .ToList();
             var oldDepartments = await db.Set<DepartmentRanking>().Where(r => r.Period == period).ToDictionaryAsync(r => r.DepartmentId, cancellationToken);

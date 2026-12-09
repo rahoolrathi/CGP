@@ -67,6 +67,27 @@ async function askForBackgroundOnce(): Promise<void> {
 }
 
 /**
+ * Home, Profile and Help can all ask to sync as the app opens (focus plus "app became
+ * active"). Identical days sent within a few seconds share one request.
+ */
+let lastSync: { key: string; at: number; result: ReturnType<typeof syncActivity> } | null = null;
+const SYNC_REUSE_MS = 5000;
+
+function syncOnce(employeeId: string, totals: DayTotals[]) {
+  const key = `${employeeId}:${JSON.stringify(totals)}`;
+  if (lastSync && lastSync.key === key && Date.now() - lastSync.at < SYNC_REUSE_MS) {
+    return lastSync.result;
+  }
+  const result = syncActivity(employeeId, totals);
+  lastSync = { key, at: Date.now(), result };
+  // A failed send must not be reused.
+  result.catch(() => {
+    if (lastSync?.result === result) lastSync = null;
+  });
+  return result;
+}
+
+/**
  * Reads the last 7 days from Health Connect, shows them right away, then sends them
  * to the server. Runs each time the screen comes into focus, the app comes back or goes to the
  * background; while the app is closed, the background job keeps syncing.
@@ -97,7 +118,7 @@ export function useActivity(employeeId: string) {
 
     setSync('syncing');
     try {
-      const saved = await syncActivity(employeeId, totals);
+      const saved = await syncOnce(employeeId, totals);
       setFlagged(saved.filter((day) => day.isFlagged));
       setSync('synced');
     } catch {

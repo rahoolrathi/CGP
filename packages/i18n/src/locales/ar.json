@@ -893,7 +893,6 @@
       "recognised": "تم شكرهم",
       "recognisedMany": "{{names}} و{{count}} آخرون",
       "coins": "العملات",
-      "coinsValue": "{{count}} عملة من {{givers}} أشخاص",
       "coinsNone": "لا توجد عملات بعد",
       "coinsTitle": "العملات على هذا الشكر",
       "coinsTotal": "المجموع {{count}}",
@@ -918,7 +917,18 @@
       "reactionsCount_one": "تفاعل واحد",
       "reactionsWithYou_one": "تفاعل واحد، وهو تفاعلك",
       "coinsTotal_one": "المجموع 1",
-      "coinsValue_one": "عملة واحدة من {{givers}} أشخاص"
+      "coinsAmount_zero": "لا عملات",
+      "coinsAmount_one": "عملة واحدة",
+      "coinsAmount_two": "عملتان",
+      "coinsAmount_few": "{{count}} عملات",
+      "coinsAmount_many": "{{count}} عملة",
+      "coinsAmount_other": "{{count}} عملة",
+      "fromGivers_zero": "",
+      "fromGivers_one": "من شخص واحد",
+      "fromGivers_two": "من شخصين",
+      "fromGivers_few": "من {{count}} أشخاص",
+      "fromGivers_many": "من {{count}} شخصاً",
+      "fromGivers_other": "من {{count}} شخص"
     },
     "report": {
       "postLink": "الإبلاغ عن هذه الإشادة",

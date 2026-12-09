@@ -873,7 +873,6 @@
       "recognised": "Recognised",
       "recognisedMany": "{{names}} and {{count}} more",
       "coins": "Coins",
-      "coinsValue": "{{count}} coins from {{givers}} people",
       "coinsNone": "No coins yet",
       "coinsTitle": "Coins on this kudos",
       "coinsTotal": "{{count}} total",
@@ -898,7 +897,10 @@
       "reactionsCount_one": "1 reaction",
       "reactionsWithYou_one": "1 reaction, yours",
       "coinsTotal_one": "1 total",
-      "coinsValue_one": "1 coin from {{givers}} people"
+      "coinsAmount_one": "1 coin",
+      "coinsAmount_other": "{{count}} coins",
+      "fromGivers_one": "from 1 person",
+      "fromGivers_other": "from {{count}} people"
     },
     "report": {
       "postLink": "Report this kudos",

@@ -46,6 +46,7 @@ import { Toast, useToast } from '../../shared/ui/Toast';
 import { WallSkeleton } from './ui/PostSkeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
 import { ReportSheet, type ReportTarget } from './ui/ReportSheet';
+import { useCoinBalance } from '../../shared/coins/coinBalance';
 
 type Sheet = 'people' | 'coins' | null;
 
@@ -109,7 +110,10 @@ function Detail({ post }: { post: KudosPost }) {
 
   const people = useMemo(() => state.directory?.colleagues ?? [], [state.directory]);
   const wallet = state.wallet;
-  const left = wallet ? Math.max(wallet.dailyGiftCap - wallet.givenToday, 0) : 0;
+  // The shared balance is the freshest (a badge or streak award elsewhere updates it at once).
+  const balance = useCoinBalance(wallet?.balance ?? null) ?? 0;
+  // You can give what today's cap allows, but never more than you have.
+  const left = wallet ? Math.max(Math.min(wallet.dailyGiftCap - wallet.givenToday, balance), 0) : 0;
   const iAmRecipient = post.recipients.some((r) => r.id === me.id);
   const many = post.recipients.length > 1;
   const totalReactions = post.reactions.reduce((sum, r) => sum + r.count, 0);
@@ -244,10 +248,10 @@ function Detail({ post }: { post: KudosPost }) {
             label={t('kudos.detail.coins')}
             value={
               post.coins > 0
-                ? t('kudos.detail.coinsValue', {
-                    count: post.coins,
-                    givers: new Set(post.coinEvents.map((e) => e.giver.id)).size,
-                  })
+                ? `${t('kudos.detail.coinsAmount', { count: post.coins })} ${t(
+                    'kudos.detail.fromGivers',
+                    { count: new Set(post.coinEvents.map((e) => e.giver.id)).size },
+                  )}`
                 : t('kudos.detail.coinsNone')
             }
             valueColor={post.coins > 0 ? coinColor : undefined}

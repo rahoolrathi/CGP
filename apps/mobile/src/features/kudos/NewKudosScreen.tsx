@@ -35,6 +35,7 @@ import {
 import { kudosActions, useKudosState } from './data/kudosStore';
 import { Avatar, CoinIcon, firstName, stickers } from './ui/parts';
 import { Toast, useToast } from '../../shared/ui/Toast';
+import { useCoinBalance } from '../../shared/coins/coinBalance';
 
 type CoinMode = 'split' | 'each';
 
@@ -118,7 +119,10 @@ export function NewKudosScreen() {
   const byId = useMemo(() => new Map(colleagues.map((p) => [p.id, p])), [colleagues]);
   const recipients = toIds.map((id) => byId.get(id)).filter((p): p is Colleague => !!p);
   const n = recipients.length;
-  const left = wallet ? Math.max(wallet.dailyGiftCap - wallet.givenToday, 0) : 0;
+  // The shared balance is the freshest (a badge or streak award elsewhere updates it at once).
+  const balance = useCoinBalance(wallet?.balance ?? null) ?? 0;
+  // You can give what today's cap allows, but never more than you have.
+  const left = wallet ? Math.max(Math.min(wallet.dailyGiftCap - wallet.givenToday, balance), 0) : 0;
 
   const isSplit = mode === 'split' || n <= 1;
   const each = n ? Math.floor(total / n) : 0;
