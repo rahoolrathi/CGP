@@ -18,7 +18,7 @@ namespace CgbSteps.Api.Features.Auth.Services;
 /// </list>
 /// Counters live in the distributed cache (Redis when configured), so every instance agrees.
 /// </summary>
-public sealed class SignInThrottle(IDistributedCache cache, IHttpContextAccessor http, TimeProvider clock)
+public sealed partial class SignInThrottle(IDistributedCache cache, IHttpContextAccessor http, TimeProvider clock, ILogger<SignInThrottle> logger)
 {
     public const int PerClientLimit = 5;
     public const int PerIdLimit = 30;
@@ -48,7 +48,7 @@ public sealed class SignInThrottle(IDistributedCache cache, IHttpContextAccessor
     }
 
     public Task ResetAsync(string employeeId, CancellationToken cancellationToken) =>
-        cache.RemoveAsync(ClientKey(employeeId), cancellationToken);
+        SafelyAsync(ct => cache.RemoveAsync(ClientKey(employeeId), ct), cancellationToken);
 
     /// <summary>Waits out the rest of <see cref="FailureFloor"/> since <paramref name="started"/>.</summary>
     public async Task PadAsync(long started, CancellationToken cancellationToken)
@@ -75,17 +75,45 @@ public sealed class SignInThrottle(IDistributedCache cache, IHttpContextAccessor
 
     private async Task<int> CountAsync(string key, CancellationToken cancellationToken)
     {
-        var value = await cache.GetStringAsync(key, cancellationToken);
+        string? value = null;
+        await SafelyAsync(async ct => value = await cache.GetStringAsync(key, ct), cancellationToken);
         return int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var count) ? count : 0;
     }
 
-    private async Task BumpAsync(string key, TimeSpan window, CancellationToken cancellationToken)
-    {
-        var count = await CountAsync(key, cancellationToken) + 1;
-        await cache.SetStringAsync(
-            key,
-            count.ToString(CultureInfo.InvariantCulture),
-            new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = window },
+    private Task BumpAsync(string key, TimeSpan window, CancellationToken cancellationToken) =>
+        SafelyAsync(
+            async ct =>
+            {
+                var count = await CountAsync(key, ct) + 1;
+                await cache.SetStringAsync(
+                    key,
+                    count.ToString(CultureInfo.InvariantCulture),
+                    new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = window },
+                    ct);
+            },
             cancellationToken);
+
+    /// <summary>
+    /// The cache (Redis in production) must never stop people signing in: if it is unreachable
+    /// or slow, the throttle is skipped for that call and a warning is logged. The per-IP rate
+    /// limiter still applies.
+    /// </summary>
+    private async Task SafelyAsync(Func<CancellationToken, Task> action, CancellationToken cancellationToken)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(CacheTimeout);
+        try
+        {
+            await action(timeout.Token);
+        }
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            LogCacheUnavailable(logger, exception);
+        }
     }
+
+    private static readonly TimeSpan CacheTimeout = TimeSpan.FromSeconds(2);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Sign-in throttle skipped: the distributed cache is unavailable")]
+    private static partial void LogCacheUnavailable(ILogger logger, Exception exception);
 }

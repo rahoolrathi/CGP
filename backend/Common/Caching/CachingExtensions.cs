@@ -1,3 +1,6 @@
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
+using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Caching.Hybrid;
 using StackExchange.Redis;
@@ -31,6 +34,11 @@ public static class CachingExtensions
                 options.ConfigurationOptions = redis;
                 options.InstanceName = "cgb:";
             });
+            // Decorate it: a Redis outage must degrade to cache misses, never to 500s.
+            services.AddSingleton<IDistributedCache>(sp => new ResilientDistributedCache(
+                new RedisCache(sp.GetRequiredService<IOptions<RedisCacheOptions>>()),
+                sp.GetRequiredService<ILogger<ResilientDistributedCache>>(),
+                sp.GetRequiredService<TimeProvider>()));
             signalR.AddStackExchangeRedis(options =>
             {
                 options.Configuration = redis.Clone();
@@ -68,6 +76,9 @@ public static class RedisUrl
             Ssl = uri.Scheme == "rediss",
             AbortOnConnectFail = false,
             ConnectRetry = 3,
+            ConnectTimeout = 5000,
+            SyncTimeout = 2000,
+            AsyncTimeout = 2000,
         };
         options.EndPoints.Add(uri.Host, uri.IsDefaultPort ? 6379 : uri.Port);
 
