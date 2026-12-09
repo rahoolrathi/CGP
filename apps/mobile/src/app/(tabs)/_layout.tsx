@@ -1,8 +1,9 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { useTranslation } from 'react-i18next';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTheme } from '../../shared/theme/ThemeProvider';
-import { DrawerProvider } from '../../shared/navigation/DrawerContext';
+import { DrawerProvider, useDrawer } from '../../shared/navigation/DrawerContext';
 import { SideDrawer } from '../../shared/navigation/SideDrawer';
 import { TabBar } from '../../shared/navigation/TabBar';
 
@@ -13,18 +14,37 @@ export default function TabsLayout() {
   return (
     <DrawerProvider>
       <View style={{ flex: 1, backgroundColor: colors.background }}>
-        <Tabs
-          screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
-          tabBar={(props) => <TabBar {...props} />}
-        >
-          <Tabs.Screen name="index" options={{ title: t('tabs.home') }} />
-          <Tabs.Screen name="rankings" options={{ title: t('tabs.rankings') }} />
-          <Tabs.Screen name="kudos" options={{ title: t('tabs.kudos') }} />
-          <Tabs.Screen name="challenges" options={{ title: t('tabs.challenges') }} />
-          <Tabs.Screen name="history" options={{ title: t('tabs.history') }} />
-        </Tabs>
+        <HiddenWhileDrawerOpen>
+          <Tabs
+            screenOptions={{
+              headerShown: false,
+              sceneStyle: { backgroundColor: colors.background },
+            }}
+            tabBar={(props) => <TabBar {...props} />}
+          >
+            <Tabs.Screen name="index" options={{ title: t('tabs.home') }} />
+            <Tabs.Screen name="rankings" options={{ title: t('tabs.rankings') }} />
+            <Tabs.Screen name="kudos" options={{ title: t('tabs.kudos') }} />
+            <Tabs.Screen name="challenges" options={{ title: t('tabs.challenges') }} />
+            <Tabs.Screen name="history" options={{ title: t('tabs.history') }} />
+          </Tabs>
+        </HiddenWhileDrawerOpen>
         <SideDrawer />
       </View>
     </DrawerProvider>
+  );
+}
+
+/** While the drawer is open, TalkBack must not reach the screen behind it. */
+function HiddenWhileDrawerOpen({ children }: { children: ReactNode }) {
+  const { isOpen } = useDrawer();
+  return (
+    <View
+      style={{ flex: 1 }}
+      importantForAccessibility={isOpen ? 'no-hide-descendants' : 'auto'}
+      accessibilityElementsHidden={isOpen}
+    >
+      {children}
+    </View>
   );
 }

@@ -2,7 +2,7 @@ import { minTouchTarget, palette, radius, spacing, typography } from '@cgb/ui-to
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, Easing, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
@@ -14,7 +14,7 @@ import { PressableScale } from '../../shared/ui/PressableScale';
 import { useReduceMotion } from '../../shared/useReduceMotion';
 import { BrandBackdrop } from '../auth/ui/BrandBackdrop';
 import { Section, Row } from '../profile/ui/controls';
-import { docSections, type AboutDoc } from './content';
+import { PRIVACY_URL, docSections, type AboutDoc } from './content';
 
 const FEATURES: { id: string; icon: IconName }[] = [
   { id: 'steps', icon: 'footprints' },
@@ -141,6 +141,18 @@ export function AboutScreen() {
                   </Text>
                 </View>
               ))}
+              {sheet === 'privacy' && (
+                <PressableScale
+                  onPress={() => void Linking.openURL(PRIVACY_URL)}
+                  accessibilityRole="link"
+                  style={[styles.fullLink, { backgroundColor: colors.surfaceMuted }]}
+                >
+                  <Text style={[styles.fullLinkText, { color: colors.primary }]}>
+                    {t('about.privacy.full')}
+                  </Text>
+                  <Icon name="chevron" color={colors.primary} size={16} />
+                </PressableScale>
+              )}
             </>
           )}
         </ScrollView>
@@ -208,6 +220,16 @@ function Logo() {
 }
 
 const styles = StyleSheet.create({
+  fullLink: {
+    minHeight: 48,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 8,
+  },
+  fullLinkText: { fontSize: 15, fontWeight: '700' },
   screen: { flex: 1 },
   hero: {
     alignItems: 'center',

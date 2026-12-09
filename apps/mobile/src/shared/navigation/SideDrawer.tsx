@@ -15,6 +15,7 @@ import {
   Text,
   useWindowDimensions,
   View,
+  ScrollView,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -356,13 +357,19 @@ export function SideDrawer() {
           </View>
         </View>
 
-        <View style={[styles.list, compact && styles.listCompact]}>
-          {items.map((item) => renderItem(item, TONES[item.key] ?? null))}
-        </View>
-        <View style={[styles.divider, { backgroundColor: colors.border }]} />
-        <View style={styles.list}>{more.map((item) => renderItem(item, null))}</View>
-
-        <View style={styles.spacer} />
+        {/* Scrolls on small screens and large text, so the footer is never pushed off. */}
+        <ScrollView
+          style={styles.spacer}
+          contentContainerStyle={styles.scrollBody}
+          showsVerticalScrollIndicator={false}
+          bounces={false}
+        >
+          <View style={[styles.list, compact && styles.listCompact]}>
+            {items.map((item) => renderItem(item, TONES[item.key] ?? null))}
+          </View>
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <View style={styles.list}>{more.map((item) => renderItem(item, null))}</View>
+        </ScrollView>
 
         <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
           <PressableScale
@@ -549,6 +556,7 @@ const styles = StyleSheet.create({
     marginVertical: spacing.sm,
   },
   spacer: { flex: 1 },
+  scrollBody: { paddingBottom: spacing.sm },
   footer: { paddingHorizontal: spacing.lg, gap: 10 },
   signOut: {
     flexDirection: 'row',

@@ -2053,20 +2053,29 @@
     "privacy": {
       "collect": {
         "title": "What we collect",
-        "body": "Your roster details (name, Employee ID, department, work email) and daily activity totals from Health Connect."
+        "body": "Roster details from HR (name, Employee ID, department, work email); your account and signed-in phones (device name, notification token); daily steps, distance, active minutes and calories from Health Connect, with the app that recorded them; and the water and calories you log. Steps typed in by hand are not counted."
       },
       "why": {
         "title": "Why",
-        "body": "To show your progress, run rankings and challenges, and award badges and coins."
+        "body": "To show your progress, run rankings, challenges and kudos, award badges and coins (no cash value), send the reminders you turned on, and keep the app fair and secure."
       },
       "choices": {
         "title": "Your choices",
-        "body": "Hide my steps removes you from public rankings. You can ask HR to delete your account and data."
+        "body": "Turn Health Connect access off at any time. Edit or remove optional details. Delete your account and data in Settings > Account > Delete account. Ask HR for a copy of your data."
       },
       "law": {
         "title": "Law",
         "body": "We follow Qatar Law No. 13 of 2016 on personal data privacy."
-      }
+      },
+      "optional": {
+        "title": "What you choose to add",
+        "body": "Profile photo, birth date, gender, height, weight and nationality; kudos, comments, reactions, coins given and received, badges, challenge entries and reports."
+      },
+      "who": {
+        "title": "Who sees it",
+        "body": "Colleagues see your name, department, kudos and ranking. Hide my steps hides your steps and place from everyone, on our servers. A few CGB admins manage the app; their actions are logged. Hosting providers store the data for us."
+      },
+      "full": "Read the full privacy notice"
     },
     "terms": {
       "who": {
