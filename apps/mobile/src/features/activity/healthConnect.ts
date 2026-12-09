@@ -4,6 +4,8 @@ import {
   getSdkStatus,
   initialize,
   openHealthConnectSettings,
+  readRecords,
+  RecordingMethod,
   requestPermission,
   SdkAvailabilityStatus,
 } from 'react-native-health-connect';
@@ -31,6 +33,10 @@ export interface DayTotals {
   activeMinutes: number;
   caloriesKcal: number;
   source: string | null;
+  /** Every app that contributed steps, so the server can check them against its allow-list. */
+  sources: string[];
+  /** Steps typed in by hand in some app; left out of `steps` and reported for review. */
+  manualSteps: number;
 }
 
 export async function getHealthStatus(): Promise<HealthStatus> {
@@ -106,12 +112,39 @@ async function readDay(day: QatarDay): Promise<DayTotals> {
     aggregateRecord({ recordType: 'ExerciseSession', timeRangeFilter }).catch(() => null),
   ]);
 
+  const manual = await manualStepsIn(timeRangeFilter).catch(() => 0);
+
   return {
     date: day.date,
-    steps: steps.COUNT_TOTAL,
+    steps: Math.max(0, steps.COUNT_TOTAL - manual),
     distanceMeters: Math.round(distance?.DISTANCE.inMeters ?? 0),
     activeMinutes: Math.round((exercise?.EXERCISE_DURATION_TOTAL.inSeconds ?? 0) / 60),
     caloriesKcal: Math.round(calories?.ACTIVE_CALORIES_TOTAL.inKilocalories ?? 0),
     source: steps.dataOrigins[0] ?? null,
+    sources: steps.dataOrigins.slice(0, 10),
+    manualSteps: manual,
   };
+}
+
+/**
+ * Health Connect's daily total includes steps a person typed in by hand. Only sensor-recorded
+ * steps count, so manual entries are summed here and taken off the total.
+ */
+async function manualStepsIn(timeRangeFilter: {
+  operator: 'between';
+  startTime: string;
+  endTime: string;
+}): Promise<number> {
+  let total = 0;
+  let pageToken: string | undefined;
+  do {
+    const page = await readRecords('Steps', { timeRangeFilter, pageSize: 1000, pageToken });
+    for (const record of page.records) {
+      if (record.metadata?.recordingMethod === RecordingMethod.RECORDING_METHOD_MANUAL_ENTRY) {
+        total += record.count;
+      }
+    }
+    pageToken = page.pageToken || undefined;
+  } while (pageToken);
+  return total;
 }

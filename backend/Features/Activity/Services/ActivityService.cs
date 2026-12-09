@@ -1,3 +1,4 @@
+using CgbSteps.Api.Features.Activity.Helpers;
 using CgbSteps.Api.Common.Exceptions;
 using CgbSteps.Api.Common.Helpers;
 using CgbSteps.Api.Common.Jobs;
@@ -13,6 +14,7 @@ public sealed class ActivityService(
     IEmployeeRepository employees,
     DailyGoalRewarder rewarder,
     ActivitySignal signal,
+    StepSourcePolicy stepSources,
     TimeProvider clock) : IActivityService
 {
     private const int MaxDaysBack = 30;
@@ -57,7 +59,9 @@ public sealed class ActivityService(
             }
 
             var source = string.IsNullOrWhiteSpace(day.Source) ? null : day.Source.Trim();
-            var isFlagged = day.Steps > FlagStepsAbove || (source is null && day.Steps > 0);
+            var isFlagged = day.Steps > FlagStepsAbove
+                || (source is null && day.Steps > 0)
+                || !stepSources.AllTrusted(day.Sources ?? (source is null ? [] : [source]));
 
             activity.Update(day.Steps, day.DistanceMeters, day.ActiveMinutes, day.CaloriesKcal, source, isFlagged, now);
         }

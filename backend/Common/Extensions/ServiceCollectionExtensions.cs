@@ -53,6 +53,7 @@ internal static class ServiceCollectionExtensions
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IEmployeeImportService, EmployeeImportService>();
         services.AddScoped<IActivityService, ActivityService>();
+        services.AddSingleton<Features.Activity.Helpers.StepSourcePolicy>();
         return services;
     }
 
