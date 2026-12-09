@@ -76,14 +76,17 @@ public sealed partial class AuthService(
         var purpose = ParsePurpose(request.Purpose);
         var employee = await auth.FindEmployeeAsync(EmployeeRules.NormalizeEmployeeId(request.EmployeeId), cancellationToken);
         var address = employee is null ? null : await CodeAddressAsync(employee, request.Email, purpose, cancellationToken);
+        // Every skip answers the same 202 (no account enumeration); the log says why, for support.
         if (employee is null || address is null)
         {
+            LogCodeSkipped(logger, purpose, employee is null ? "unknown_employee" : "email_not_accepted");
             return;
         }
 
         var hasAccount = await auth.AccountExistsAsync(employee.Id, cancellationToken);
         if (hasAccount != (purpose == CodePurpose.Reset))
         {
+            LogCodeSkipped(logger, purpose, hasAccount ? "already_signed_up" : "no_account");
             return;
         }
 
@@ -91,6 +94,7 @@ public sealed partial class AuthService(
         if (latest?.CreatedAt > now - ResendAfter
             || await auth.CountCodesSinceAsync(employee.Id, now.AddHours(-1), cancellationToken) >= MaxCodesPerHour)
         {
+            LogCodeSkipped(logger, purpose, "rate_limited");
             return;
         }
 
@@ -359,6 +363,9 @@ public sealed partial class AuthService(
 
         return await auth.WorkEmailTakenAsync(own, employee.Id, cancellationToken) ? null : own;
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "No {Purpose} code sent: {Reason}")]
+    private static partial void LogCodeSkipped(ILogger logger, CodePurpose purpose, string reason);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "A used refresh token was presented; device {DeviceId} was signed out")]
     private static partial void LogReuse(ILogger logger, Guid deviceId);
