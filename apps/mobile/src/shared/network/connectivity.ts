@@ -13,6 +13,14 @@ interface NetworkModule {
 // Optional so an older dev build without the module keeps working (it just never reports offline).
 const native = requireOptionalNativeModule<NetworkModule>('ExpoNetwork');
 
+/**
+ * A development API on this machine or the local network (for example localhost over
+ * `adb reverse`) works without internet, so the phone's internet state says nothing about it.
+ */
+const localApi = /^https?:\/\/(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(
+  process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost',
+);
+
 /** Online unless the OS says there is no connection or the internet is unreachable. */
 const isOnline = (s: NetworkState) => s.isConnected !== false && s.isInternetReachable !== false;
 
@@ -27,7 +35,7 @@ function set(next: boolean) {
 }
 
 function start() {
-  if (started || !native) return;
+  if (started || !native || localApi) return;
   started = true;
   void native.getNetworkStateAsync().then(
     (s) => set(isOnline(s)),
