@@ -1,9 +1,11 @@
-# The admin site only needs apps/admin-web, packages/* and the root workspace files.
+# The admin site is built from the repo root (see vercel.json); it needs apps/admin-web, packages/*
+# and the workspace files. apps/mobile keeps only package.json so the pnpm lockfile still matches.
 # Skipping the rest keeps uploads small and avoids files locked by Gradle or the API.
 node_modules
 **/node_modules
 android
-apps/mobile
+apps/mobile/*
+!apps/mobile/package.json
 backend
 screenshots
 .turbo
