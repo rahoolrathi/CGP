@@ -150,7 +150,7 @@ export function Picker({
       <button
         ref={buttonRef}
         type="button"
-        className={`picker picker--${variant}`}
+        className={`dropdown dropdown--${variant}`}
         aria-label={label}
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -165,17 +165,17 @@ export function Picker({
         }}
       >
         {selected?.leading}
-        <span className={`picker__value${selected ? '' : ' picker__value--empty'}`}>
+        <span className={`dropdown__value${selected ? '' : ' dropdown__value--empty'}`}>
           {selected?.label ?? placeholder ?? label}
         </span>
-        <Icon name="chevronDown" size={16} className="picker__chevron" />
+        <Icon name="chevronDown" size={16} className="dropdown__chevron" />
       </button>
       {open &&
         place &&
         createPortal(
           <div
             ref={menuRef}
-            className={`picker-menu${place.up ? ' picker-menu--up' : ''}`}
+            className={`dropdown-menu${place.up ? ' dropdown-menu--up' : ''}`}
             style={{
               top: place.up ? undefined : place.top,
               bottom: place.up ? window.innerHeight - place.top : undefined,
@@ -186,7 +186,7 @@ export function Picker({
             onKeyDown={onKey}
           >
             {searchable && (
-              <div className="picker-menu__search">
+              <div className="dropdown-menu__search">
                 <Icon name="search" size={16} />
                 <input
                   ref={searchRef}
@@ -206,7 +206,7 @@ export function Picker({
               id={`${id}-list`}
               role="listbox"
               aria-label={label}
-              className="picker-menu__list"
+              className="dropdown-menu__list"
               aria-activedescendant={shown[active] ? `${id}-${active}` : undefined}
             >
               {shown.map((option, index) => (
@@ -216,20 +216,20 @@ export function Picker({
                   data-index={index}
                   role="option"
                   aria-selected={option.value === value}
-                  className={`picker-menu__option${index === active ? ' is-active' : ''}`}
+                  className={`dropdown-menu__option${index === active ? ' is-active' : ''}`}
                   onMouseEnter={() => setActive(index)}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => choose(option)}
                 >
                   {option.leading}
-                  <span className="picker-menu__label">{option.label}</span>
+                  <span className="dropdown-menu__label">{option.label}</span>
                   {option.value === value && (
-                    <Icon name="tick" size={16} className="picker-menu__tick" />
+                    <Icon name="tick" size={16} className="dropdown-menu__tick" />
                   )}
                 </div>
               ))}
               {shown.length === 0 && (
-                <div className="picker-menu__empty">{t('common.noResults')}</div>
+                <div className="dropdown-menu__empty">{t('common.noResults')}</div>
               )}
             </div>
           </div>,

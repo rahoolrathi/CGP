@@ -144,7 +144,11 @@ export function ChallengeForm({
       <form className="form-layout" onSubmit={submit} noValidate>
         <div>
           <Section icon="flag" title={t('admin.challenges.sections.basics')}>
-            <div className="picker" role="radiogroup" aria-label={t('admin.challenges.kind')}>
+            <div
+              className="picker picker--segmented"
+              role="radiogroup"
+              aria-label={t('admin.challenges.kind')}
+            >
               {challengeKinds.map((kind) => (
                 <button
                   key={kind}

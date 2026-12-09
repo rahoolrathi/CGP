@@ -1678,21 +1678,77 @@ fieldset {
 .picker button {
   display: inline-grid;
   place-items: center;
-  min-width: 48px;
-  height: 48px;
+  min-width: 44px;
+  height: 44px;
   padding: 0 var(--space-md);
-  border: 2px solid var(--color-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  color: var(--color-text-primary);
+  color: var(--color-text-secondary);
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.picker button:hover:not(:disabled) {
+  border-color: var(--color-text-muted);
+  color: var(--color-text-primary);
+}
+
+.picker button:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .picker button[aria-pressed='true'] {
   border-color: var(--color-primary);
+  color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+.picker button:focus-visible {
+  outline: none;
   box-shadow: var(--ring);
+}
+
+/* iOS-style segmented control: a muted track with a raised white thumb. */
+.picker--segmented {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: calc(var(--radius-md) + 3px);
+  background: var(--color-surface-muted);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.picker--segmented button,
+.picker--segmented button[aria-pressed='true'] {
+  flex: 1 0 auto;
+  height: 38px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  box-shadow: none;
+}
+
+.picker--segmented button[aria-pressed='true'] {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 8%),
+    0 2px 8px rgb(0 0 0 / 6%);
+}
+
+.picker--segmented button:disabled:not([aria-pressed='true']) {
+  opacity: 0.4;
 }
 
 .swatch {
@@ -2887,9 +2943,9 @@ fieldset {
   font-size: 13px;
 }
 
-/* ---------- Picker (custom select) ---------- */
+/* ---------- Dropdown (custom select) ---------- */
 
-.picker {
+.dropdown {
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
@@ -2911,34 +2967,34 @@ fieldset {
     transform 0.12s;
 }
 
-.picker:hover:not(:disabled) {
+.dropdown:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--color-text-secondary) 45%, var(--color-border));
 }
 
-.picker:active:not(:disabled) {
+.dropdown:active:not(:disabled) {
   transform: scale(0.98);
 }
 
-.picker[aria-expanded='true'] {
+.dropdown[aria-expanded='true'] {
   border-color: var(--color-primary);
   box-shadow: var(--ring);
 }
 
-.picker:disabled {
+.dropdown:disabled {
   opacity: 0.6;
   cursor: default;
 }
 
-.picker--field {
+.dropdown--field {
   width: 100%;
 }
 
-.picker--pill {
+.dropdown--pill {
   min-width: 200px;
   border-radius: var(--radius-pill);
 }
 
-.picker--ghost {
+.dropdown--ghost {
   min-height: 38px;
   max-width: 260px;
   border-color: transparent;
@@ -2947,12 +3003,12 @@ fieldset {
   padding-inline: var(--space-sm) var(--space-md);
 }
 
-.picker--ghost:hover:not(:disabled),
-.picker--ghost[aria-expanded='true'] {
+.dropdown--ghost:hover:not(:disabled),
+.dropdown--ghost[aria-expanded='true'] {
   background: var(--color-surface-muted);
 }
 
-.picker__value {
+.dropdown__value {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -2960,20 +3016,20 @@ fieldset {
   white-space: nowrap;
 }
 
-.picker__value--empty {
+.dropdown__value--empty {
   color: var(--color-text-secondary);
 }
 
-.picker__chevron {
+.dropdown__chevron {
   color: var(--color-text-secondary);
   transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.picker[aria-expanded='true'] .picker__chevron {
+.dropdown[aria-expanded='true'] .dropdown__chevron {
   transform: rotate(180deg);
 }
 
-.picker-menu {
+.dropdown-menu {
   position: fixed;
   z-index: 1000;
   display: flex;
@@ -2991,7 +3047,7 @@ fieldset {
   outline: none;
 }
 
-.picker-menu--up {
+.dropdown-menu--up {
   transform-origin: bottom center;
 }
 
@@ -3002,7 +3058,7 @@ fieldset {
   }
 }
 
-.picker-menu__search {
+.dropdown-menu__search {
   position: relative;
   display: flex;
   align-items: center;
@@ -3010,12 +3066,12 @@ fieldset {
   color: var(--color-text-secondary);
 }
 
-.picker-menu__search .icon {
+.dropdown-menu__search .icon {
   position: absolute;
   inset-inline-start: 10px;
 }
 
-.picker-menu__search input {
+.dropdown-menu__search input {
   width: 100%;
   min-height: 36px;
   padding-inline-start: 34px;
@@ -3024,12 +3080,12 @@ fieldset {
   border-color: transparent;
 }
 
-.picker-menu__list {
+.dropdown-menu__list {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.picker-menu__option {
+.dropdown-menu__option {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
@@ -3040,15 +3096,15 @@ fieldset {
   user-select: none;
 }
 
-.picker-menu__option.is-active {
+.dropdown-menu__option.is-active {
   background: var(--color-surface-muted);
 }
 
-.picker-menu__option[aria-selected='true'] {
+.dropdown-menu__option[aria-selected='true'] {
   font-weight: 650;
 }
 
-.picker-menu__label {
+.dropdown-menu__label {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -3056,11 +3112,11 @@ fieldset {
   white-space: nowrap;
 }
 
-.picker-menu__tick {
+.dropdown-menu__tick {
   color: var(--color-primary);
 }
 
-.picker-menu__empty {
+.dropdown-menu__empty {
   padding: var(--space-md);
   color: var(--color-text-secondary);
   text-align: center;
@@ -3068,12 +3124,12 @@ fieldset {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .picker-menu {
+  .dropdown-menu {
     animation: none;
   }
 
-  .picker,
-  .picker__chevron {
+  .dropdown,
+  .dropdown__chevron {
     transition: none;
   }
 }
@@ -3081,4 +3137,16 @@ fieldset {
 /* Leave room so the floating save bar never covers the last field. */
 .page:has(.save-bar) {
   padding-bottom: 96px;
+}
+
+.picker button:has(.swatch) {
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* Thin, quiet scrollbars inside dialogs instead of the heavy system bar. */
+.dialog {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-text-muted) 45%, transparent) transparent;
+  scrollbar-gutter: stable;
 }
