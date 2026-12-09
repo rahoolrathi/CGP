@@ -30,7 +30,9 @@
       "light": "فاتح",
       "dark": "داكن"
     },
-    "general": "عام"
+    "general": "عام",
+    "account": "الحساب",
+    "viewProfile": "عرض الملف الشخصي"
   },
   "tabs": {
     "home": "الرئيسية",

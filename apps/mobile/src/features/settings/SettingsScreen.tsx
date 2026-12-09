@@ -3,11 +3,12 @@ import { supportedLanguages } from '@cgb/i18n';
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { appInfo } from '../../shared/appInfo';
 import { changeLanguage, currentLanguage } from '../../shared/i18n';
 import { ScreenHeader } from '../../shared/navigation/ScreenHeader';
+import { initialsOf } from '../../shared/navigation/SideDrawer';
 import { themePreferences, useTheme } from '../../shared/theme/ThemeProvider';
 import { Icon } from '../../shared/ui/Icon';
 import { PressableScale } from '../../shared/ui/PressableScale';
@@ -79,6 +80,57 @@ export function SettingsScreen() {
         bounces={false}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
       >
+        {/* Like iOS Settings: who you are first, then your account. */}
+        <GroupCard>
+          <PressableScale
+            onPress={() => router.navigate('/profile')}
+            accessibilityRole="button"
+            accessibilityLabel={`${employee.fullName}, ${t('settings.viewProfile')}`}
+            style={styles.me}
+          >
+            {profile?.photoUrl ? (
+              <Image source={{ uri: profile.photoUrl }} style={styles.meAvatar} />
+            ) : (
+              <View style={[styles.meAvatar, { backgroundColor: colors.primary }]}>
+                <Text style={[styles.meInitials, { color: colors.onPrimary }]}>
+                  {initialsOf(employee.fullName)}
+                </Text>
+              </View>
+            )}
+            <View style={styles.meText}>
+              <Text style={[styles.meName, { color: colors.textPrimary }]} numberOfLines={1}>
+                {employee.fullName}
+              </Text>
+              <Text style={[styles.meSub, { color: colors.textSecondary }]} numberOfLines={1}>
+                {[employee.employeeId, employee.departmentName].filter(Boolean).join(' · ')}
+              </Text>
+            </View>
+            <Icon name="chevron" color={colors.textSecondary} size={20} />
+          </PressableScale>
+        </GroupCard>
+
+        <Group title={t('settings.account')}>
+          <View style={[styles.card, styles.generalCard]}>
+            <Row
+              icon="pencil"
+              label={t('profile.edit')}
+              onPress={() => router.push('/profile/edit')}
+            />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
+            <Row
+              icon="key"
+              label={t('profile.changePassword')}
+              onPress={() => router.push('/profile?sheet=password')}
+            />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
+            <Row
+              icon="phone"
+              label={t('profile.devices')}
+              onPress={() => router.push('/profile?sheet=devices')}
+            />
+          </View>
+        </Group>
+
         <Group title={t('common.theme')}>
           <View
             style={[styles.card, styles.themeRow]}
@@ -186,6 +238,17 @@ export function SettingsScreen() {
             />
           </View>
         </Group>
+
+        <GroupCard>
+          <View style={styles.generalCard}>
+            <Row
+              icon="logout"
+              label={t('profile.signOut')}
+              tone="danger"
+              onPress={() => router.push('/profile?sheet=signOut')}
+            />
+          </View>
+        </GroupCard>
 
         <Text style={[styles.version, { color: colors.textSecondary }]}>
           {`CGB Steps · v${appInfo.version} (${appInfo.build})`}
@@ -338,6 +401,25 @@ function ThemeTile({
 }
 
 const styles = StyleSheet.create({
+  me: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 76,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+  },
+  meAvatar: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  meInitials: { fontSize: 20, fontWeight: typography.weight.heavy },
+  meText: { flex: 1, minWidth: 0, gap: 2 },
+  meName: { fontSize: 18, fontWeight: typography.weight.bold },
+  meSub: { fontSize: 13 },
   screen: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.xl },
   group: { gap: 10 },

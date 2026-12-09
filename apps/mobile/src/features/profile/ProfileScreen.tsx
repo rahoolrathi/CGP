@@ -1,5 +1,5 @@
 import { radius, spacing, typography } from '@cgb/ui-tokens';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -36,7 +36,11 @@ export function ProfileScreen() {
   const { badges } = useBadgesState();
   const { days } = useActivity(employee.id);
   const toast = useToast();
-  const [sheet, setSheet] = useState<AccountSheet | null>(null);
+  // Settings links here with ?sheet=password|devices|signOut to open that sheet straight away.
+  const { sheet: asked } = useLocalSearchParams<{ sheet?: string }>();
+  const [sheet, setSheet] = useState<AccountSheet | null>(() =>
+    asked === 'password' || asked === 'devices' || asked === 'signOut' ? asked : null,
+  );
   const [photoSheet, setPhotoSheet] = useState(false);
 
   useEffect(() => {

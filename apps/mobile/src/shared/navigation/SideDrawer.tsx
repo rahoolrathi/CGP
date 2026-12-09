@@ -139,6 +139,7 @@ export function SideDrawer() {
   const items: MenuItem[] = [
     { key: 'badges', icon: featureIcons.badges, label: t('features.badges'), href: '/badges' },
     { key: 'water', icon: 'droplet', label: t('water.title'), href: '/water' },
+    { key: 'calories', icon: 'flame', label: t('calories.title'), href: '/calories' },
     {
       key: 'challenges',
       icon: featureIcons.challenges,
@@ -411,6 +412,7 @@ interface Tone {
 const TONES: Record<string, Tone> = {
   badges: { bg: palette.gold100, ink: palette.gold700, darkInk: palette.gold300 },
   water: { bg: palette.water100, ink: palette.water500, darkInk: palette.water300 },
+  calories: { bg: palette.ember100, ink: palette.ember500, darkInk: palette.ember400 },
   challenges: { bg: palette.maroon100, ink: palette.maroon500, darkInk: palette.maroon300 },
   kudos: { bg: '#FDEBEF', ink: '#C2416A', darkInk: '#F3A6BC' },
   notifications: { bg: palette.neutral100, ink: palette.neutral700, darkInk: palette.neutral300 },

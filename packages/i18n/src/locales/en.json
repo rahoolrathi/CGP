@@ -30,7 +30,9 @@
       "light": "Light",
       "dark": "Dark"
     },
-    "general": "General"
+    "general": "General",
+    "account": "Account",
+    "viewProfile": "View profile"
   },
   "tabs": {
     "home": "Home",
