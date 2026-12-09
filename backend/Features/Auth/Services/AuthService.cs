@@ -65,6 +65,7 @@ public sealed partial class AuthService(
             // Unknown IDs, wrong passwords and non-admins look the same: same count, same answer,
             // same minimum time.
             await throttle.RecordFailureAsync(id, cancellationToken);
+            await throttle.ThrowIfSprayingAsync(cancellationToken);
             await throttle.PadAsync(started, cancellationToken);
             throw Invalid;
         }

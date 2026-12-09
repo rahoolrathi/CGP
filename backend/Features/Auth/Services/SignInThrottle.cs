@@ -14,8 +14,9 @@ namespace CgbSteps.Api.Features.Auth.Services;
 /// <item>Failures are counted per employee ID *and* client IP. Five in 15 minutes blocks that
 /// ID from that IP only, so the real person on another network can still sign in.</item>
 /// <item>A higher per-ID cap (30 an hour from any IP) stops a spread-out attack.</item>
-/// <item>A per-IP cap (20 failures in 15 minutes across all IDs) stops one network trying a
-/// common password against many IDs.</item>
+/// <item>A per-IP cap (20 failures in 15 minutes across all IDs) slows one network trying a
+/// common password against many IDs. It never blocks a correct password, because colleagues
+/// share office addresses: once over it, further *failures* answer 429 after a longer wait.</item>
 /// <item>Unknown IDs are counted exactly like real ones, so the answers never differ.</item>
 /// </list>
 /// Counters live in the distributed cache (Redis when configured), so every instance agrees.
@@ -42,12 +43,27 @@ public sealed partial class SignInThrottle(IDistributedCache cache, IHttpContext
         {
             throw Blocked(IdWindow);
         }
-
-        if (await CountAsync(IpKey, cancellationToken) >= PerIpLimit)
-        {
-            throw Blocked(ClientWindow);
-        }
     }
+
+    /// <summary>
+    /// Called after a wrong password: if this network has failed too often, the answer becomes a
+    /// neutral 429 and waits <see cref="SprayDelay"/>, which caps guessing across many IDs.
+    /// </summary>
+    public async Task ThrowIfSprayingAsync(CancellationToken cancellationToken)
+    {
+        if (await CountAsync(IpKey, cancellationToken) < PerIpLimit)
+        {
+            return;
+        }
+
+        await Task.Delay(SprayDelay, clock, cancellationToken);
+        throw new AppException(StatusCodes.Status429TooManyRequests, AppConstants.ErrorCodes.RateLimited)
+        {
+            RetryAfterSeconds = 60,
+        };
+    }
+
+    private static readonly TimeSpan SprayDelay = TimeSpan.FromSeconds(3);
 
     public async Task RecordFailureAsync(string employeeId, CancellationToken cancellationToken)
     {
