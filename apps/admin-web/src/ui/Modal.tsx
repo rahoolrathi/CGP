@@ -33,14 +33,14 @@ export function Modal({
   return (
     <dialog
       ref={dialog}
-      className={`dialog${wide ? ' dialog--wide' : ''}`}
+      className={`dialog dialog--modal${wide ? ' dialog--wide' : ''}`}
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
     >
-      <div className="dialog__body">
+      <div className="dialog__frame">
         <div className="dialog__head">
           <span className="dialog__icon tone-maroon">
             <Icon name={icon} size={24} />
@@ -53,7 +53,8 @@ export function Modal({
             onClick={onClose}
           />
         </div>
-        {children}
+        {/* Only the content scrolls; the title row stays put, like an iOS sheet. */}
+        <div className="dialog__scroll">{children}</div>
       </div>
     </dialog>
   );

@@ -3144,9 +3144,60 @@ fieldset {
   border-radius: 50%;
 }
 
-/* Thin, quiet scrollbars inside dialogs instead of the heavy system bar. */
-.dialog {
+/* Form sheets: fixed title row, content scrolls inside the rounded card. */
+.dialog--modal {
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  overflow: hidden;
+}
+
+.dialog--modal[open] {
+  display: flex;
+}
+
+.dialog__frame {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+
+.dialog--modal .dialog__head {
+  flex: none;
+  padding: var(--space-lg) var(--space-xl);
+  border-bottom: 1px solid transparent;
+}
+
+.dialog__scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--space-xl) var(--space-xl);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--color-text-muted) 45%, transparent) transparent;
-  scrollbar-gutter: stable;
+  scrollbar-color: color-mix(in srgb, var(--color-text-muted) 40%, transparent) transparent;
+}
+
+.dialog__scroll > form {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.dialog__scroll > form.form-layout {
+  display: grid;
+}
+
+.dialog--modal .form-layout__preview {
+  top: 0;
+}
+
+@media (max-width: 760px) {
+  .dialog--modal {
+    max-height: calc(100dvh - 24px);
+  }
+
+  .dialog--modal .dialog__head,
+  .dialog__scroll {
+    padding-inline: var(--space-lg);
+  }
 }
