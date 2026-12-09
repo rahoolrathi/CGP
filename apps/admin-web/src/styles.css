@@ -3201,3 +3201,33 @@ fieldset {
     padding-inline: var(--space-lg);
   }
 }
+
+/*
+ * Table pages fit the window: the table scrolls inside its card and the page itself does not,
+ * so there is never a second scrollbar. Short windows and phones keep normal page scrolling.
+ */
+@media (min-width: 761px) and (min-height: 600px) {
+  .shell__column:has(.page > .table-wrap) {
+    height: 100vh;
+  }
+
+  .shell__column:has(.page > .table-wrap) .shell__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: var(--space-xl);
+    overflow: auto;
+  }
+
+  .page:has(> .table-wrap) {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .page > .table-wrap {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
