@@ -79,9 +79,15 @@ export function useActivity(employeeId: string) {
 
   const refresh = useCallback(async () => {
     const found = await getHealthStatus().catch((): HealthStatus => 'unavailable');
-    setHealth(found);
+    // Right after sign-in the permission dialog opens by itself, so the "Connect your steps"
+    // card must not flash behind it: stay on the skeleton until the person has answered.
+    const setup = sessionActions.healthSetup();
+    const dialogComing = found === 'needsPermission' && setup !== 'none';
+    if (!dialogComing) setHealth(found);
     const status = await setUpAfterSignIn(found).catch((): HealthStatus => found);
-    if (status !== found) setHealth(status);
+    // The dialog is open from another refresh (the app blurred while it showed); that one updates.
+    if (setup === 'asking' && status === 'needsPermission') return;
+    setHealth(status);
     if (status !== 'ready') return;
     await askForBackgroundOnce().catch(() => undefined);
     void startBackgroundSync();
