@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import { preferences } from '../../../shared/storage';
+import { clearQueryCache } from '../../../shared/query/queryClient';
 
 const employeeSchema = z.object({
   id: z.string().min(1).max(64),
@@ -71,6 +72,8 @@ export const sessionActions = {
 
   signOut() {
     preferences.remove('currentEmployee');
+    // Cached server data belongs to the person signing out.
+    clearQueryCache();
     healthSetup = 'none';
     set({ employee: null });
   },

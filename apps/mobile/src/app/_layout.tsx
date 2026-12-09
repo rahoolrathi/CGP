@@ -18,6 +18,8 @@ import { ReminderBridge } from '../shared/reminders/ReminderBridge';
 import { ScreenTours } from '../features/tour/ScreenTours';
 import { TourOverlay } from '../features/tour/TourOverlay';
 import { SessionEndedSheet } from '../features/auth/ui/SessionEndedSheet';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from '../shared/query/queryClient';
 
 // Optional so a dev build made before this module was added keeps running.
 const navigationBar = requireOptionalNativeModule<{
@@ -106,10 +108,12 @@ function ThemedStack() {
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <ThemeProvider>
-        <ThemedStack />
-      </ThemeProvider>
-    </SafeAreaProvider>
+    <QueryClientProvider client={queryClient}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <ThemedStack />
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </QueryClientProvider>
   );
 }
