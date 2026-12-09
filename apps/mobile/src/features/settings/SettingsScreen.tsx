@@ -19,7 +19,6 @@ import { BiometricPasswordSheet } from '../auth/ui/BiometricSheets';
 import { useCurrentEmployee } from '../identity/currentEmployee';
 import { profileActions, useProfileState } from '../profile/data/profileStore';
 import { Row, Toggle } from '../profile/ui/controls';
-import { tipsActions } from '../tips/tipsStore';
 
 type ThemePref = (typeof themePreferences)[number];
 
@@ -236,15 +235,6 @@ export function SettingsScreen() {
               icon="bell"
               label={t('notifications.settings')}
               onPress={() => router.push('/notifications?prefs=1')}
-            />
-            <View style={[styles.divider, { backgroundColor: colors.border }]} />
-            <Row
-              icon="help"
-              label={t('settings.showTips')}
-              onPress={() => {
-                tipsActions.reset();
-                toast.show(t('settings.tipsReset'));
-              }}
             />
           </View>
         </Group>

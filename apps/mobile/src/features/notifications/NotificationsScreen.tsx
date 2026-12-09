@@ -26,6 +26,8 @@ import { Bone, Skeleton } from '../../shared/ui/Skeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
 import { AnnouncementSheet, type AnnouncementView } from '../announcements/AnnouncementSheet';
 import { announcementsActions } from '../announcements/data/announcementsStore';
+import { tourRef } from '../tour/tourStore';
+import { TourTarget } from '../tour/TourTarget';
 
 const QATAR_OFFSET_MS = 3 * 60 * 60 * 1000;
 const qatarDay = (ms: number) => new Date(ms + QATAR_OFFSET_MS).toISOString().slice(0, 10);
@@ -270,6 +272,7 @@ export function NotificationsScreen() {
               <Icon name="checkAll" color={colors.primary} size={21} strokeWidth={2.3} />
             </PressableScale>
             <PressableScale
+              ref={tourRef('notifications.settings')}
               onPress={openPrefs}
               accessibilityRole="button"
               accessibilityLabel={t('notifications.settings')}
@@ -281,67 +284,69 @@ export function NotificationsScreen() {
         }
       />
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.filters}
-        style={styles.filterBar}
-        accessibilityRole="tablist"
-      >
-        {notificationFilters.map((f) => {
-          const on = filter === f;
-          const count = f === 'all' ? 0 : unreadIn(f);
-          return (
-            <PressableScale
-              key={f}
-              onPress={() => notificationsActions.setFilter(f)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              accessibilityLabel={
-                count
-                  ? `${t(`notifications.filters.${f}`)}, ${t('notifications.unreadCount', { count })}`
-                  : t(`notifications.filters.${f}`)
-              }
-              style={[
-                styles.chip,
-                {
-                  backgroundColor: on ? colors.primary : colors.surface,
-                  borderColor: on ? colors.primary : colors.border,
-                },
-              ]}
-            >
-              <Icon
-                name={FILTER_ICON[f]}
-                color={on ? colors.onPrimary : colors.textSecondary}
-                size={16}
-                strokeWidth={2.3}
-              />
-              <Text
-                style={[styles.chipText, { color: on ? colors.onPrimary : colors.textPrimary }]}
+      <TourTarget id="notifications.filters">
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filters}
+          style={styles.filterBar}
+          accessibilityRole="tablist"
+        >
+          {notificationFilters.map((f) => {
+            const on = filter === f;
+            const count = f === 'all' ? 0 : unreadIn(f);
+            return (
+              <PressableScale
+                key={f}
+                onPress={() => notificationsActions.setFilter(f)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={
+                  count
+                    ? `${t(`notifications.filters.${f}`)}, ${t('notifications.unreadCount', { count })}`
+                    : t(`notifications.filters.${f}`)
+                }
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: on ? colors.primary : colors.surface,
+                    borderColor: on ? colors.primary : colors.border,
+                  },
+                ]}
               >
-                {t(`notifications.filters.${f}`)}
-              </Text>
-              {count > 0 && (
-                <View
-                  style={[
-                    styles.chipCount,
-                    { backgroundColor: on ? colors.onPrimary : colors.primary },
-                  ]}
+                <Icon
+                  name={FILTER_ICON[f]}
+                  color={on ? colors.onPrimary : colors.textSecondary}
+                  size={16}
+                  strokeWidth={2.3}
+                />
+                <Text
+                  style={[styles.chipText, { color: on ? colors.onPrimary : colors.textPrimary }]}
                 >
-                  <Text
+                  {t(`notifications.filters.${f}`)}
+                </Text>
+                {count > 0 && (
+                  <View
                     style={[
-                      styles.chipCountText,
-                      { color: on ? colors.primary : colors.onPrimary },
+                      styles.chipCount,
+                      { backgroundColor: on ? colors.onPrimary : colors.primary },
                     ]}
                   >
-                    {count.toLocaleString(lang)}
-                  </Text>
-                </View>
-              )}
-            </PressableScale>
-          );
-        })}
-      </ScrollView>
+                    <Text
+                      style={[
+                        styles.chipCountText,
+                        { color: on ? colors.primary : colors.onPrimary },
+                      ]}
+                    >
+                      {count.toLocaleString(lang)}
+                    </Text>
+                  </View>
+                )}
+              </PressableScale>
+            );
+          })}
+        </ScrollView>
+      </TourTarget>
 
       {status === 'loading' ? (
         <Skeleton style={styles.list}>

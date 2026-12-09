@@ -1,22 +1,85 @@
+import { palette } from '@cgb/ui-tokens';
 import { useSyncExternalStore, type ComponentRef } from 'react';
 import type { View } from 'react-native';
 import { preferences } from '../../shared/storage';
+import type { IconName } from '../../shared/ui/Icon';
 
 /** A mounted native view the tour can measure. */
 export type TourNode = ComponentRef<typeof View>;
 
-/** The Home controls the first-launch tour points at, in order. */
-export const TOUR_STEPS = ['ring', 'rank', 'water', 'kudos', 'menu'] as const;
-export type TourStepId = (typeof TOUR_STEPS)[number];
+export interface TourStep {
+  /** Also the i18n key: tour.steps.<id>.title / .body */
+  id: string;
+  icon: IconName;
+  tint: string;
+  ink: string;
+  /** Spotlight drawn as a circle (round controls) rather than a rounded rectangle. */
+  round?: boolean;
+}
+
+const maroon = { tint: palette.maroon100, ink: palette.maroon500 };
+const gold = { tint: palette.gold100, ink: palette.gold700 };
+const water = { tint: palette.water100, ink: palette.water500 };
+const ember = { tint: palette.ember100, ink: palette.ember500 };
+const grey = { tint: palette.neutral100, ink: palette.neutral700 };
+const rose = { tint: '#FDEBEF', ink: '#C2416A' };
+
+/** Every guided tour: Home on first launch, the rest on a screen's first visit. */
+export const TOURS = {
+  home: [
+    { id: 'ring', icon: 'timer', ...maroon, round: true },
+    { id: 'rank', icon: 'trophy', ...gold },
+    { id: 'water', icon: 'droplet', ...water, round: true },
+    { id: 'kudos', icon: 'heart', ...maroon, round: true },
+    { id: 'menu', icon: 'menu', ...grey, round: true },
+  ],
+  history: [
+    { id: 'history.streak', icon: 'flame', ...ember },
+    { id: 'history.calendar', icon: 'calendar', ...maroon },
+    { id: 'history.chart', icon: 'activity', ...maroon },
+  ],
+  rankings: [
+    { id: 'rankings.scope', icon: 'users', ...gold },
+    { id: 'rankings.periods', icon: 'calendar', ...gold },
+  ],
+  challenges: [{ id: 'challenges.filters', icon: 'flag', ...maroon }],
+  kudos: [
+    { id: 'kudos.filters', icon: 'heart', ...rose },
+    { id: 'kudos.compose', icon: 'pencil', ...rose, round: true },
+  ],
+  badges: [
+    { id: 'badges.filters', icon: 'award', ...gold },
+    { id: 'badges.list', icon: 'award', ...gold },
+  ],
+  water: [
+    { id: 'water.hero', icon: 'droplet', ...water },
+    { id: 'water.quick', icon: 'plus', ...water },
+  ],
+  calories: [
+    { id: 'calories.hero', icon: 'flame', ...ember },
+    { id: 'calories.quick', icon: 'plus', ...ember },
+  ],
+  profile: [
+    { id: 'profile.identity', icon: 'user', ...maroon },
+    { id: 'profile.stats', icon: 'activity', ...maroon },
+  ],
+  notifications: [
+    { id: 'notifications.settings', icon: 'settings', ...grey, round: true },
+    { id: 'notifications.filters', icon: 'bell', ...grey },
+  ],
+} satisfies Record<string, TourStep[]>;
+
+export type TourId = keyof typeof TOURS;
 
 export type TourPhase = 'idle' | 'welcome' | 'tour';
 
 interface TourState {
+  tour: TourId;
   phase: TourPhase;
   step: number;
 }
 
-let state: TourState = { phase: 'idle', step: 0 };
+let state: TourState = { tour: 'home', phase: 'idle', step: 0 };
 const listeners = new Set<() => void>();
 
 function set(next: TourState) {
@@ -33,12 +96,14 @@ export function useTourState(): TourState {
   return useSyncExternalStore(subscribe, () => state);
 }
 
+export const stepsOf = (tour: TourId): readonly TourStep[] => TOURS[tour];
+
 /** Views the tour can spotlight, registered through `tourRef`. */
-const targets = new Map<TourStepId, TourNode>();
-const refs = new Map<TourStepId, (node: TourNode | null) => void>();
+const targets = new Map<string, TourNode>();
+const refs = new Map<string, (node: TourNode | null) => void>();
 
 /** Stable callback ref that lets the tour find and measure a control. */
-export function tourRef(id: TourStepId): (node: TourNode | null) => void {
+export function tourRef(id: string): (node: TourNode | null) => void {
   let ref = refs.get(id);
   if (!ref) {
     ref = (node) => {
@@ -58,7 +123,7 @@ export interface Frame {
 }
 
 /** Where a target sits on screen right now, or null when it is not mounted. */
-export function measureTarget(id: TourStepId): Promise<Frame | null> {
+export function measureTarget(id: string): Promise<Frame | null> {
   const node = targets.get(id);
   if (!node) return Promise.resolve(null);
   return new Promise((resolve) =>
@@ -68,21 +133,43 @@ export function measureTarget(id: TourStepId): Promise<Frame | null> {
   );
 }
 
+const seenList = () => new Set((preferences.get('toursSeen') ?? '').split(',').filter(Boolean));
+
+/** Whether this tour has been finished or skipped on this install. */
+export function tourSeen(tour: TourId): boolean {
+  if (tour === 'home' && preferences.get('tourSeen')) return true;
+  return seenList().has(tour);
+}
+
 function finish() {
-  preferences.set('tourSeen', '1');
-  set({ phase: 'idle', step: 0 });
+  const seen = seenList();
+  seen.add(state.tour);
+  preferences.set('toursSeen', [...seen].join(','));
+  if (state.tour === 'home') preferences.set('tourSeen', '1');
+  set({ tour: state.tour, phase: 'idle', step: 0 });
 }
 
 export const tourActions = {
-  /** Offer the tour once, the first time Home opens after install. */
+  /** Offer the Home tour once, the first time Home opens after install. */
   offerOnce() {
-    if (state.phase !== 'idle' || preferences.get('tourSeen')) return;
-    set({ phase: 'welcome', step: 0 });
+    if (state.phase !== 'idle' || tourSeen('home')) return;
+    set({ tour: 'home', phase: 'welcome', step: 0 });
   },
-  start: () => set({ phase: 'tour', step: 0 }),
+  /** Start a screen's tour on its first visit, once its controls are on screen. */
+  startScreen(tour: TourId): boolean {
+    if (state.phase !== 'idle' || tourSeen(tour)) return false;
+    if (!stepsOf(tour).some((s) => targets.has(s.id))) return false;
+    set({ tour, phase: 'tour', step: 0 });
+    return true;
+  },
+  start: () => set({ tour: state.tour, phase: 'tour', step: 0 }),
   next() {
-    if (state.step >= TOUR_STEPS.length - 1) finish();
-    else set({ phase: 'tour', step: state.step + 1 });
+    if (state.step >= stepsOf(state.tour).length - 1) finish();
+    else set({ ...state, step: state.step + 1 });
   },
   skip: finish,
+  /** The person left that screen mid-tour: close it without marking it seen. */
+  cancelIf(tour: TourId) {
+    if (state.tour === tour && state.phase !== 'idle') set({ tour, phase: 'idle', step: 0 });
+  },
 };

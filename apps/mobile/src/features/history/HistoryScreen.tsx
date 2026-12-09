@@ -23,6 +23,7 @@ import { MonthCalendar } from './ui/MonthCalendar';
 import { StreakCard } from './ui/StreakCard';
 import { HistorySkeleton } from './ui/HistorySkeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
+import { TourTarget } from '../tour/TourTarget';
 
 /**
  * History: streak and coin unlocks, a month calendar of day rings, an activity chart
@@ -104,36 +105,42 @@ export function HistoryScreen() {
           />
         }
       >
-        <StreakCard
-          streak={summary.streak}
-          coinBalance={summary.coinBalance}
-          collecting={state.collecting !== null}
-          onCollect={(m) => void collect(m)}
-          onOpenDetails={() => setStreakOpen(true)}
-          celebrate={celebrate}
-        />
+        <TourTarget id="history.streak">
+          <StreakCard
+            streak={summary.streak}
+            coinBalance={summary.coinBalance}
+            collecting={state.collecting !== null}
+            onCollect={(m) => void collect(m)}
+            onOpenDetails={() => setStreakOpen(true)}
+            celebrate={celebrate}
+          />
+        </TourTarget>
 
-        <MonthCalendar
-          month={shownMonth}
-          today={today}
-          goals={summary.goals}
-          days={state.days}
-          canGoBack={compareMonths(shownMonth, bounds.first) > 0}
-          canGoForward={compareMonths(shownMonth, bounds.last) < 0}
-          onChangeMonth={(by) => setMonth(shiftMonth(shownMonth, by))}
-          onPickDay={setOpenDay}
-        />
+        <TourTarget id="history.calendar">
+          <MonthCalendar
+            month={shownMonth}
+            today={today}
+            goals={summary.goals}
+            days={state.days}
+            canGoBack={compareMonths(shownMonth, bounds.first) > 0}
+            canGoForward={compareMonths(shownMonth, bounds.last) < 0}
+            onChangeMonth={(by) => setMonth(shiftMonth(shownMonth, by))}
+            onPickDay={setOpenDay}
+          />
+        </TourTarget>
 
-        <ActivityChart
-          today={today}
-          firstDay={summary.firstDay}
-          goals={summary.goals}
-          days={state.days}
-          month={shownMonth}
-          weekStart={shownWeek}
-          onChangeWeek={(by) => setWeekStart(addDays(shownWeek, by * 7))}
-          onOpenDay={setOpenDay}
-        />
+        <TourTarget id="history.chart">
+          <ActivityChart
+            today={today}
+            firstDay={summary.firstDay}
+            goals={summary.goals}
+            days={state.days}
+            month={shownMonth}
+            weekStart={shownWeek}
+            onChangeWeek={(by) => setWeekStart(addDays(shownWeek, by * 7))}
+            onOpenDay={setOpenDay}
+          />
+        </TourTarget>
 
         <BadgesSection onMessage={toast.show} />
       </ScrollView>

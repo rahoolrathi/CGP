@@ -35,6 +35,7 @@ import {
   type TrackerPalette,
 } from '../../shared/tracker/HistoryCard';
 import { useCachedLoad, useDayBrowser } from '../../shared/tracker/useDayBrowser';
+import { tourRef } from '../tour/tourStore';
 
 const iconFor = (ml: number): IconName => (ml <= 150 ? 'cup' : ml <= 300 ? 'glass' : 'bottle');
 
@@ -178,7 +179,11 @@ export function WaterScreen() {
           accent={scheme === 'dark' ? palette.water300 : palette.water700}
           accentSoft={scheme === 'dark' ? colors.surfaceMuted : palette.water100}
         />
-        <View style={[styles.hero, { backgroundColor: colors.surface, boxShadow: shadow }]}>
+        <View
+          ref={tourRef('water.hero')}
+          collapsable={false}
+          style={[styles.hero, { backgroundColor: colors.surface, boxShadow: shadow }]}
+        >
           <Bottle
             fill={drank / goal}
             drop={drop}
@@ -264,7 +269,7 @@ export function WaterScreen() {
         </View>
 
         {isToday ? (
-          <View style={styles.quick}>
+          <View ref={tourRef('water.quick')} collapsable={false} style={styles.quick}>
             {QUICK_AMOUNTS.map((ml) => (
               <QuickButton
                 key={ml}

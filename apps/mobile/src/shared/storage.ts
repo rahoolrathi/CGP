@@ -10,7 +10,7 @@ type PreferenceKey =
   | 'biometricOffered'
   | 'healthBackgroundAsked'
   | 'workEmailDomain'
-  | 'tipsSeen'
+  | 'toursSeen'
   | 'completeProfile';
 
 const store = createMMKV({ id: 'cgb-preferences' });

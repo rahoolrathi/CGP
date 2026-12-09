@@ -24,6 +24,7 @@ import { DepartmentRow, MyDepartmentCard, MyRankCard, PersonRow } from './ui/Ran
 import { DepartmentSheet, PersonSheet } from './ui/RankingSheets';
 import { Bone, BoneCard, BoneRow, Skeleton } from '../../shared/ui/Skeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
+import { tourRef } from '../tour/tourStore';
 
 const QATAR_OFFSET_MS = 3 * 60 * 60 * 1000;
 
@@ -173,6 +174,8 @@ export function RankingsScreen() {
         }
       >
         <View
+          ref={tourRef('rankings.scope')}
+          collapsable={false}
           style={[styles.tabs, { backgroundColor: colors.surfaceMuted }]}
           accessibilityRole="tablist"
         >
@@ -208,7 +211,12 @@ export function RankingsScreen() {
           })}
         </View>
 
-        <View style={styles.periods} accessibilityRole="radiogroup">
+        <View
+          ref={tourRef('rankings.periods')}
+          collapsable={false}
+          style={styles.periods}
+          accessibilityRole="radiogroup"
+        >
           {rankingPeriods.map((p) => {
             const on = p === period;
             return (

@@ -42,6 +42,7 @@ import { caloriesActions, useCaloriesState } from './data/caloriesStore';
 import { CalorieRing } from './ui/CalorieRing';
 import { FadeUp } from '../../shared/ui/motion';
 import { useCountUp } from './ui/useCountUp';
+import { TourTarget } from '../tour/TourTarget';
 
 const ICONS: Record<CalorieKind, IconName> = {
   drink: 'cup',
@@ -215,100 +216,104 @@ export function CaloriesScreen() {
           accent={ink}
           accentSoft={soft}
         />
-        <FadeUp style={[styles.hero, { backgroundColor: colors.surface, boxShadow: shadow }]}>
-          <CalorieRing progress={shown / goal} reached={reached} label={a11y}>
-            <Text style={[styles.percent, { color: colors.textPrimary }]}>
-              {`${format(Math.round((shown / goal) * 100))}%`}
-            </Text>
-          </CalorieRing>
-          <View style={styles.numbers}>
-            <View>
-              <View style={styles.bigRow}>
-                <Text
-                  style={[styles.big, { color: colors.textPrimary }]}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                >
-                  {format(shown)}
-                </Text>
-                <Text style={[styles.unit, { color: colors.textSecondary }]}>
-                  {t('calories.kcal')}
-                </Text>
-              </View>
-              <Text style={[styles.of, { color: colors.textSecondary }]}>
-                {t('calories.ofGoal', { goal: format(goal) })}
+        <TourTarget id="calories.hero">
+          <FadeUp style={[styles.hero, { backgroundColor: colors.surface, boxShadow: shadow }]}>
+            <CalorieRing progress={shown / goal} reached={reached} label={a11y}>
+              <Text style={[styles.percent, { color: colors.textPrimary }]}>
+                {`${format(Math.round((shown / goal) * 100))}%`}
               </Text>
-            </View>
-            {reached ? (
-              <Pop>
-                <View
-                  style={[
-                    styles.chip,
-                    styles.doneChip,
-                    { backgroundColor: dark ? 'rgba(95,179,131,0.14)' : '#E3F1E8' },
-                  ]}
-                >
-                  <Icon name="tick" color={colors.success} size={18} strokeWidth={2.8} />
-                  <Text style={[styles.doneText, { color: colors.success }]}>
-                    {t('calories.goalReached')}
+            </CalorieRing>
+            <View style={styles.numbers}>
+              <View>
+                <View style={styles.bigRow}>
+                  <Text
+                    style={[styles.big, { color: colors.textPrimary }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    {format(shown)}
+                  </Text>
+                  <Text style={[styles.unit, { color: colors.textSecondary }]}>
+                    {t('calories.kcal')}
                   </Text>
                 </View>
-              </Pop>
-            ) : (
-              <View style={[styles.chip, { backgroundColor: soft }]}>
-                <Text style={[styles.toGoLabel, { color: ink }]}>
-                  {isToday ? t('calories.toGo') : t('tracker.shortBy')}
-                </Text>
-                <Text
-                  style={[styles.toGoValue, { color: ink }]}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                >
-                  {`${format(left)} ${t('calories.kcal')}`}
+                <Text style={[styles.of, { color: colors.textSecondary }]}>
+                  {t('calories.ofGoal', { goal: format(goal) })}
                 </Text>
               </View>
-            )}
-            {isToday && data.streak > 0 ? (
-              <View style={styles.streak}>
-                <Icon name="flame" color={palette.ember600} size={16} />
-                <Text style={[styles.streakText, { color: colors.textSecondary }]}>
-                  {t('calories.streak', { count: data.streak })}
-                </Text>
-              </View>
-            ) : null}
-          </View>
-          <Confetti
-            burst={burst}
-            originX={94}
-            originY={94}
-            colors={[palette.ember400, palette.gold300, palette.maroon500, palette.gold500]}
-          />
-        </FadeUp>
-
-        {isToday ? (
-          <FadeUp delay={80} style={styles.quick}>
-            {QUICK_ADDS.map((q) => (
-              <QuickButton
-                key={q.kind}
-                icon={ICONS[q.kind]}
-                label={format(q.kcal)}
-                a11y={t('calories.addAmount', { kcal: q.kcal })}
-                onPress={() => void add(q.kcal, q.kind)}
-              />
-            ))}
-            <QuickButton
-              icon="plus"
-              label={t('calories.other')}
-              a11y={t('calories.addOther')}
-              dashed
-              onPress={() => {
-                setSheetValue(250);
-                setMealName('');
-                setSheetKind('meal');
-                setSheet('amount');
-              }}
+              {reached ? (
+                <Pop>
+                  <View
+                    style={[
+                      styles.chip,
+                      styles.doneChip,
+                      { backgroundColor: dark ? 'rgba(95,179,131,0.14)' : '#E3F1E8' },
+                    ]}
+                  >
+                    <Icon name="tick" color={colors.success} size={18} strokeWidth={2.8} />
+                    <Text style={[styles.doneText, { color: colors.success }]}>
+                      {t('calories.goalReached')}
+                    </Text>
+                  </View>
+                </Pop>
+              ) : (
+                <View style={[styles.chip, { backgroundColor: soft }]}>
+                  <Text style={[styles.toGoLabel, { color: ink }]}>
+                    {isToday ? t('calories.toGo') : t('tracker.shortBy')}
+                  </Text>
+                  <Text
+                    style={[styles.toGoValue, { color: ink }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    {`${format(left)} ${t('calories.kcal')}`}
+                  </Text>
+                </View>
+              )}
+              {isToday && data.streak > 0 ? (
+                <View style={styles.streak}>
+                  <Icon name="flame" color={palette.ember600} size={16} />
+                  <Text style={[styles.streakText, { color: colors.textSecondary }]}>
+                    {t('calories.streak', { count: data.streak })}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+            <Confetti
+              burst={burst}
+              originX={94}
+              originY={94}
+              colors={[palette.ember400, palette.gold300, palette.maroon500, palette.gold500]}
             />
           </FadeUp>
+        </TourTarget>
+
+        {isToday ? (
+          <TourTarget id="calories.quick">
+            <FadeUp delay={80} style={styles.quick}>
+              {QUICK_ADDS.map((q) => (
+                <QuickButton
+                  key={q.kind}
+                  icon={ICONS[q.kind]}
+                  label={format(q.kcal)}
+                  a11y={t('calories.addAmount', { kcal: q.kcal })}
+                  onPress={() => void add(q.kcal, q.kind)}
+                />
+              ))}
+              <QuickButton
+                icon="plus"
+                label={t('calories.other')}
+                a11y={t('calories.addOther')}
+                dashed
+                onPress={() => {
+                  setSheetValue(250);
+                  setMealName('');
+                  setSheetKind('meal');
+                  setSheet('amount');
+                }}
+              />
+            </FadeUp>
+          </TourTarget>
         ) : null}
 
         <FadeUp delay={140}>

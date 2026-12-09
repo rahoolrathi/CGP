@@ -16,6 +16,7 @@ import { BadgeSheet } from './ui/BadgeSheet';
 import { MedalArt } from './ui/MedalArt';
 import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
+import { tourRef } from '../tour/tourStore';
 
 const filterIcon: Record<BadgeCategory, IconName> = {
   steps: 'footprints',
@@ -200,7 +201,12 @@ export function BadgesScreen() {
             )
           )}
 
-          <View style={styles.filters} accessibilityRole="tablist">
+          <View
+            ref={tourRef('badges.filters')}
+            collapsable={false}
+            style={styles.filters}
+            accessibilityRole="tablist"
+          >
             {badgeFilters.map((id) => {
               const on = state.filter === id;
               const fg = on ? colors.surface : colors.textSecondary;
@@ -231,8 +237,13 @@ export function BadgesScreen() {
             })}
           </View>
 
-          {sections.map((section) => (
-            <View key={section.key} style={styles.section}>
+          {sections.map((section, i) => (
+            <View
+              key={section.key}
+              ref={i === 0 ? tourRef('badges.list') : undefined}
+              collapsable={false}
+              style={styles.section}
+            >
               <View style={styles.sectionHead}>
                 <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>
                   {t(`badges.sections.${section.key}`)}

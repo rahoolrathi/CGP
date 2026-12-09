@@ -38,6 +38,7 @@ import { WalletSheet } from '../wallet/WalletSheet';
 import { BrandLoader } from '../../shared/ui/BrandLoader';
 import { WallSkeleton } from './ui/PostSkeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
+import { tourRef } from '../tour/tourStore';
 
 const FAB_SIZE = 60;
 /** Scroll distance in one direction before the wallet hides or comes back. */
@@ -293,7 +294,12 @@ export function KudosScreen() {
             </View>
           </PressableScale>
 
-          <View style={styles.filters} accessibilityRole="tablist">
+          <View
+            ref={tourRef('kudos.filters')}
+            collapsable={false}
+            style={styles.filters}
+            accessibilityRole="tablist"
+          >
             {feedFilters.map((filter) => {
               const on = state.filter === filter;
               return (
@@ -325,6 +331,7 @@ export function KudosScreen() {
       </View>
 
       <PressableScale
+        ref={tourRef('kudos.compose')}
         onPress={() => router.push('/kudos/new')}
         pressedScale={0.9}
         accessibilityRole="button"

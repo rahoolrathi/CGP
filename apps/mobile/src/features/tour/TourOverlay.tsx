@@ -15,33 +15,33 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../shared/theme/ThemeProvider';
 import { BrandLoader } from '../../shared/ui/BrandLoader';
-import { Icon, type IconName } from '../../shared/ui/Icon';
+import { Icon } from '../../shared/ui/Icon';
 import { PressableScale } from '../../shared/ui/PressableScale';
 import { useReduceMotion } from '../../shared/useReduceMotion';
 import {
   measureTarget,
+  stepsOf,
   tourActions,
   useTourState,
-  TOUR_STEPS,
   type Frame,
-  type TourStepId,
+  type TourStep,
 } from './tourStore';
+
+const FALLBACK: TourStep = {
+  id: 'ring',
+  icon: 'timer',
+  tint: palette.maroon100,
+  ink: palette.maroon500,
+};
 
 const SCRIM = 'rgba(24, 10, 15, 0.8)';
 /** Space between a control and the spotlight edge. */
 const HALO = 8;
 
-const LOOK: Record<TourStepId, { icon: IconName; tint: string; ink: string; round: boolean }> = {
-  ring: { icon: 'timer', tint: palette.maroon100, ink: palette.maroon500, round: true },
-  rank: { icon: 'trophy', tint: palette.gold100, ink: palette.gold700, round: false },
-  water: { icon: 'droplet', tint: palette.water100, ink: palette.water500, round: true },
-  kudos: { icon: 'heart', tint: palette.maroon100, ink: palette.maroon500, round: true },
-  menu: { icon: 'menu', tint: palette.neutral100, ink: palette.neutral700, round: true },
-};
-
 /**
- * First-launch tour over the tab screens: a welcome card, then a spotlight that moves across
- * the main Home controls with a one-line hint for each. Shown once per install.
+ * Guided tours: on first launch a welcome card then a spotlight over Home; on each other
+ * screen's first visit, the same spotlight over that screen's main controls.
+ * Each tour shows once per install.
  */
 export function TourOverlay() {
   const { phase } = useTourState();
@@ -108,10 +108,11 @@ function Spotlight() {
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
   const { width: screenW, height: screenH } = useWindowDimensions();
-  const { step } = useTourState();
-  const id = TOUR_STEPS[step] ?? 'ring';
-  const look = LOOK[id];
-  const last = step === TOUR_STEPS.length - 1;
+  const { tour, step } = useTourState();
+  const steps = stepsOf(tour);
+  const look = steps[step] ?? FALLBACK;
+  const id = look.id;
+  const last = step === steps.length - 1;
 
   const [frame, setFrame] = useState<Frame | null>(null);
   const [geo] = useState(() => ({
@@ -283,10 +284,10 @@ function Spotlight() {
             </View>
           </View>
           <View style={styles.cardFoot}>
-            <View style={styles.dots} accessibilityLabel={`${step + 1} / ${TOUR_STEPS.length}`}>
-              {TOUR_STEPS.map((s, i) => (
+            <View style={styles.dots} accessibilityLabel={`${step + 1} / ${steps.length}`}>
+              {steps.map((s, i) => (
                 <View
-                  key={s}
+                  key={s.id}
                   style={[
                     styles.dot,
                     {
@@ -297,7 +298,7 @@ function Spotlight() {
                 />
               ))}
             </View>
-            {!last ? (
+            {!last && steps.length > 1 ? (
               <PressableScale
                 onPress={tourActions.skip}
                 accessibilityRole="button"

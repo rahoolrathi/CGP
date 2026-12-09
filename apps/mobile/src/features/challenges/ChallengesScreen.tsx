@@ -32,6 +32,7 @@ import { FinishedTile, JoinCard, MyChallengeCard, UpcomingRow } from './ui/Chall
 import { Confetti, Hexagon } from './ui/Graphics';
 import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
+import { TourTarget } from '../tour/TourTarget';
 
 const open = (id: string) => router.push({ pathname: '/challenges/[id]', params: { id } });
 
@@ -131,55 +132,57 @@ export function ChallengesScreen() {
           />
         }
       >
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.bleed}
-          contentContainerStyle={styles.filters}
-          accessibilityRole="tablist"
-        >
-          {challengeFilters.map((id) => {
-            const on = id === filter;
-            const count = counts[id];
-            return (
-              <PressableScale
-                key={id}
-                onPress={() => challengesActions.setFilter(id)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                style={[
-                  styles.chip,
-                  on
-                    ? { backgroundColor: colors.primary, borderColor: colors.primary }
-                    : { backgroundColor: colors.surface, borderColor: colors.border },
-                ]}
-              >
-                <Text
-                  style={[styles.chipText, { color: on ? colors.onPrimary : colors.textPrimary }]}
+        <TourTarget id="challenges.filters">
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.bleed}
+            contentContainerStyle={styles.filters}
+            accessibilityRole="tablist"
+          >
+            {challengeFilters.map((id) => {
+              const on = id === filter;
+              const count = counts[id];
+              return (
+                <PressableScale
+                  key={id}
+                  onPress={() => challengesActions.setFilter(id)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: on }}
+                  style={[
+                    styles.chip,
+                    on
+                      ? { backgroundColor: colors.primary, borderColor: colors.primary }
+                      : { backgroundColor: colors.surface, borderColor: colors.border },
+                  ]}
                 >
-                  {t(`challenges.filters.${id}`)}
-                </Text>
-                {count !== null && state.list && (
-                  <View
-                    style={[
-                      styles.count,
-                      { backgroundColor: on ? 'rgba(255,255,255,0.22)' : colors.surfaceMuted },
-                    ]}
+                  <Text
+                    style={[styles.chipText, { color: on ? colors.onPrimary : colors.textPrimary }]}
                   >
-                    <Text
+                    {t(`challenges.filters.${id}`)}
+                  </Text>
+                  {count !== null && state.list && (
+                    <View
                       style={[
-                        styles.countText,
-                        { color: on ? colors.onPrimary : colors.textSecondary },
+                        styles.count,
+                        { backgroundColor: on ? 'rgba(255,255,255,0.22)' : colors.surfaceMuted },
                       ]}
                     >
-                      {count.toLocaleString(lang)}
-                    </Text>
-                  </View>
-                )}
-              </PressableScale>
-            );
-          })}
-        </ScrollView>
+                      <Text
+                        style={[
+                          styles.countText,
+                          { color: on ? colors.onPrimary : colors.textSecondary },
+                        ]}
+                      >
+                        {count.toLocaleString(lang)}
+                      </Text>
+                    </View>
+                  )}
+                </PressableScale>
+              );
+            })}
+          </ScrollView>
+        </TourTarget>
 
         {!state.list && state.status === 'error' ? (
           <ErrorState

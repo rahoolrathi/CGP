@@ -26,6 +26,7 @@ import { AccountSheets, type AccountSheet } from './ui/AccountSheets';
 import { PhotoEditSheet } from './ui/PhotoEditSheet';
 import { Bone, BoneCard, Skeleton } from '../../shared/ui/Skeleton';
 import { ErrorState } from '../../shared/ui/ErrorState';
+import { tourRef } from '../tour/tourStore';
 
 export function ProfileScreen() {
   const { t, i18n } = useTranslation();
@@ -126,7 +127,11 @@ export function ProfileScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Identity */}
-        <View style={[styles.identity, { backgroundColor: colors.surface, boxShadow: shadow }]}>
+        <View
+          ref={tourRef('profile.identity')}
+          collapsable={false}
+          style={[styles.identity, { backgroundColor: colors.surface, boxShadow: shadow }]}
+        >
           <View>
             <ProgressRing
               size={96}
@@ -186,7 +191,7 @@ export function ProfileScreen() {
         </View>
 
         {/* Stats */}
-        <View style={styles.stats}>
+        <View ref={tourRef('profile.stats')} collapsable={false} style={styles.stats}>
           {statTiles.map((tile) => (
             <PressableScale
               key={tile.label}
