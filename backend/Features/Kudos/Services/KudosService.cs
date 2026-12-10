@@ -140,6 +140,9 @@ public sealed class KudosService(
         }
 
         var total = coins.Sum();
+        // Names go on the wallet rows: "Kudos from Sara" for each recipient, "Gift to Omar" for the giver.
+        var people = await views.ColleaguesAsync([me, .. recipientIds], cancellationToken);
+        var givenTo = recipientIds.Count == 1 ? Subject(people[recipientIds[0]].FullName) : null;
         var post = KudosPost.Create(me, input.Value, message, input.Sticker, coins.All(c => c == coins[0]), clock.GetUtcNow());
         await ledger.RunAsync(
             async ct =>
@@ -157,12 +160,12 @@ public sealed class KudosService(
                     db.Add(new KudosCoinEvent { PostId = post.Id, GiverId = me, Coins = total, CreatedAt = post.CreatedAt });
                     await db.SaveChangesAsync(ct);
                     var reference = $"kudos:{post.Id}";
-                    await ledger.PostAsync(me, new CoinPosting(CoinEntryKind.KudosGiven, -total, reference), ct);
+                    await ledger.PostAsync(me, new CoinPosting(CoinEntryKind.KudosGiven, -total, reference, givenTo), ct);
                     for (var i = 0; i < recipientIds.Count; i++)
                     {
                         if (coins[i] > 0)
                         {
-                            await ledger.PostAsync(recipientIds[i], new CoinPosting(CoinEntryKind.KudosReceived, coins[i], reference), ct);
+                            await ledger.PostAsync(recipientIds[i], new CoinPosting(CoinEntryKind.KudosReceived, coins[i], reference, Subject(people[me].FullName)), ct);
                         }
                     }
                 }
@@ -171,7 +174,7 @@ public sealed class KudosService(
             },
             cancellationToken);
 
-        var author = (await views.ColleaguesAsync([me], cancellationToken))[me];
+        var author = people[me];
         // Batched by coin amount (usually one group): one query and one save, not one per person.
         foreach (var group in recipientIds.Select((id, i) => (id, coins: coins[i])).GroupBy(r => r.coins))
         {
@@ -212,6 +215,8 @@ public sealed class KudosService(
             throw Invalid();
         }
 
+        var giftPeople = await views.ColleaguesAsync([me, .. targets], cancellationToken);
+        var giftedTo = targets.Count == 1 ? Subject(giftPeople[targets[0]].FullName) : null;
         var giftEvent = new KudosCoinEvent
         {
             PostId = post.Id,
@@ -231,17 +236,17 @@ public sealed class KudosService(
                 await db.Set<KudosRecipient>().Where(r => r.PostId == postId && targets.Contains(r.EmployeeId))
                     .ExecuteUpdateAsync(s => s.SetProperty(r => r.FromGifts, r => r.FromGifts + each), ct);
                 var reference = $"gift:{giftEvent.Id}";
-                await ledger.PostAsync(me, new CoinPosting(CoinEntryKind.KudosGiven, -moved, reference), ct);
+                await ledger.PostAsync(me, new CoinPosting(CoinEntryKind.KudosGiven, -moved, reference, giftedTo), ct);
                 foreach (var target in targets)
                 {
-                    await ledger.PostAsync(target, new CoinPosting(CoinEntryKind.KudosReceived, each, reference), ct);
+                    await ledger.PostAsync(target, new CoinPosting(CoinEntryKind.KudosReceived, each, reference, Subject(giftPeople[me].FullName)), ct);
                 }
 
                 return true;
             },
             cancellationToken);
 
-        var giver = (await views.ColleaguesAsync([me], cancellationToken))[me];
+        var giver = giftPeople[me];
         // One batch (one query and one save) instead of a round trip per person.
         await notifications.NotifyAsync([.. targets], NotificationType.Kudos, new { name = giver.FullName }, Extras(giver, postId, each), cancellationToken);
 
@@ -396,4 +401,7 @@ public sealed class KudosService(
     }
 
     private static AppException Invalid() => AppException.BadRequest(KudosErrors.InvalidInput);
+
+    /// <summary>Wallet subjects are capped at 120 characters in the ledger.</summary>
+    private static string Subject(string name) => name.Length <= 120 ? name : name[..120];
 }

@@ -106,8 +106,13 @@ export function StepsTile({
           pointerEvents="none"
           style={[styles.fill, { height: fillHeight, top: -WAVE, transform: [{ translateY }] }]}
         >
+          {/* Pinned to the physical left: in Arabic the row would otherwise anchor this
+              double-width strip to the right, leaving a gap as it slides. */}
           <Animated.View
             style={{
+              position: 'absolute',
+              left: 0,
+              top: 0,
               width: w * 2,
               height: fillHeight,
               transform: [{ translateX: reached ? 0 : translateX }],

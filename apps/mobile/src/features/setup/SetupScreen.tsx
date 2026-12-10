@@ -3,11 +3,20 @@ import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, AppState, BackHandler, StyleSheet, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  ActivityIndicator,
+  AppState,
+  BackHandler,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   askForPermission,
   getHealthStatus,
+  openHealthConnect,
   openHealthConnectStore,
   type HealthStatus,
 } from '../activity/healthConnect';
@@ -173,6 +182,9 @@ function HealthStep({ onDone }: { onDone: () => void }) {
   const { colors } = useTheme();
   const [status, setStatus] = useState<HealthStatus | 'checking'>('checking');
   const [busy, setBusy] = useState(false);
+  // "Don't allow" was chosen: say what that means and offer Health Connect's own settings,
+  // because Android stops showing the dialog after it is declined twice.
+  const [declined, setDeclined] = useState(false);
 
   // Now, and on coming back from the Play Store or Health Connect.
   useEffect(() => {
@@ -199,6 +211,10 @@ function HealthStep({ onDone }: { onDone: () => void }) {
       await openHealthConnectStore().catch(() => undefined);
       return;
     }
+    if (declined) {
+      openHealthConnect('needsPermission');
+      return;
+    }
     setBusy(true);
     try {
       // The same dialog grants background reading, so Home need not ask for it again.
@@ -206,6 +222,10 @@ function HealthStep({ onDone }: { onDone: () => void }) {
       const result = await askForPermission().catch((): HealthStatus => 'needsPermission');
       setStatus(result);
       if (result === 'ready') onDone();
+      else if (result === 'needsPermission') {
+        setDeclined(true);
+        AccessibilityInfo.announceForAccessibility(t('setup.health.declined'));
+      }
     } finally {
       setBusy(false);
     }
@@ -216,7 +236,9 @@ function HealthStep({ onDone }: { onDone: () => void }) {
       ? t('setup.continue')
       : status === 'unavailable' || status === 'needsUpdate'
         ? t('setup.health.install')
-        : t('setup.health.connect');
+        : declined
+          ? t('setup.health.openSettings')
+          : t('setup.health.connect');
 
   return (
     <>
@@ -239,6 +261,13 @@ function HealthStep({ onDone }: { onDone: () => void }) {
         </View>
         {status === 'ready' ? (
           <DoneBadge label={t('setup.health.connected')} />
+        ) : declined ? (
+          <View style={styles.note} accessibilityLiveRegion="polite">
+            <Icon name="alert" size={16} color={palette.ember500} />
+            <AppText variant="caption" tone="secondary" style={styles.noteText}>
+              {t('setup.health.declined')}
+            </AppText>
+          </View>
         ) : (
           <View style={styles.note}>
             <Icon name="shield" size={16} color={colors.success} />
@@ -528,6 +557,7 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   note: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  noteText: { flexShrink: 1 },
   doneBadge: {
     flexDirection: 'row',
     alignItems: 'center',

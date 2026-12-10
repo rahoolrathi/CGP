@@ -457,6 +457,10 @@ function entryTitle(t: Translate, entry: CoinEntry): string {
     }
     case 'streak':
       return t('wallet.kind.streak', { count: entry.days ?? 0 });
+    // Older rows, and gifts to several people, carry no name.
+    case 'kudosReceived':
+    case 'kudosGiven':
+      return name ? t(`wallet.kind.${entry.kind}`, { name }) : t(`wallet.kind.${entry.kind}Anon`);
     default:
       return t(`wallet.kind.${entry.kind}`, { name });
   }

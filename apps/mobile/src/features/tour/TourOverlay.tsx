@@ -153,12 +153,10 @@ function Spotlight() {
         tourActions.next();
         return;
       }
-      const f: Frame = {
-        x: Math.max(found.x - HALO, 4),
-        y: top,
-        width: Math.min(found.width + HALO * 2, screenW - 8),
-        height: bottom - top,
-      };
+      // Kept inside the screen on both sides, so a full-width card never spills past an edge.
+      const left = Math.max(found.x - HALO, 4);
+      const right = Math.min(found.x + found.width + HALO, screenW - 4);
+      const f: Frame = { x: left, y: top, width: right - left, height: bottom - top };
       setFrame(f);
       const to = { x: f.x, y: f.y, w: f.width, h: f.height };
       card.setValue(0);
@@ -226,7 +224,11 @@ function Spotlight() {
   }, [pulse, reduceMotion]);
 
   const round = (f: Frame | null) =>
+    // Cards and tiles have 22-26 corners; the halo adds 8, so the ring hugs them.
     f && look.round ? Math.min(f.width, f.height) / 2 : radius.xl + 4;
+  // The pulse grows by a fixed 10dp on each side, so a big card's ring never crosses the
+  // header or the screen edge the way a percentage scale did.
+  const grow = (n: number) => (n > 0 ? 1 + 20 / n : 1);
   const corner = round(frame);
   // Prefer the side with room for the card; if neither has room, overlap the control's end.
   const roomBelow = frame ? screenH - insets.bottom - (frame.y + frame.height + 14) : 0;
@@ -285,7 +287,18 @@ function Spotlight() {
                 borderRadius: corner,
                 opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.9, 0] }),
                 transform: [
-                  { scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.3] }) },
+                  {
+                    scaleX: pulse.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [1, grow(frame.width)],
+                    }),
+                  },
+                  {
+                    scaleY: pulse.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [1, grow(frame.height)],
+                    }),
+                  },
                 ],
               },
             ]}

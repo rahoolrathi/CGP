@@ -1456,7 +1456,9 @@
       "streak_two": "سلسلة يومين",
       "streak_few": "سلسلة {{count}} أيام",
       "streak_many": "سلسلة {{count}} يومًا",
-      "streak_other": "سلسلة {{count}} يوم"
+      "streak_other": "سلسلة {{count}} يوم",
+      "kudosReceivedAnon": "إشادة مستلمة",
+      "kudosGivenAnon": "هدية إشادة مرسلة"
     }
   },
   "badges": {
@@ -2481,7 +2483,9 @@
         "distance": "المسافة",
         "active": "النشاط",
         "calories": "السعرات"
-      }
+      },
+      "declined": "لن تُحتسب خطواتك حتى تسمح بالوصول.",
+      "openSettings": "فتح Health Connect"
     },
     "notify": {
       "title": "ابقَ على اطلاع",

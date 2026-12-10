@@ -27,7 +27,7 @@ const rose = { tint: '#FDEBEF', ink: '#C2416A' };
 /** Every guided tour: Home on first launch, the rest on a screen's first visit. */
 export const TOURS = {
   home: [
-    { id: 'home.ring', icon: 'timer', ...maroon, round: true },
+    { id: 'home.ring', icon: 'timer', ...maroon },
     { id: 'home.rank', icon: 'trophy', ...gold },
     { id: 'home.water', icon: 'droplet', ...water, round: true },
     { id: 'home.kudos', icon: 'heart', ...maroon, round: true },
@@ -204,8 +204,12 @@ export async function revealTarget(
     }
   });
   if (offset === null) return frame;
+  // A control near the top of the page (Home's menu) cannot sit lower than it already does:
+  // scrolling it would only push it under the status bar.
+  const y = offset < band.top ? 0 : Math.max(0, offset - 24);
+  if (y === 0 && frame.y >= 0) return frame;
   scrolled.add(state.tour);
-  scroller.scrollTo({ y: Math.max(0, offset - 24), animated });
+  scroller.scrollTo({ y, animated });
   await wait(animated ? 420 : 60);
   return measureTarget(id);
 }
