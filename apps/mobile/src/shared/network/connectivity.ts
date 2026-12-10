@@ -23,14 +23,37 @@ const localApi = usesLocalApi;
 /** Online unless the OS says there is no connection or the internet is unreachable. */
 const isOnline = (s: NetworkState) => s.isConnected !== false && s.isInternetReachable !== false;
 
+/** What the OS reports. */
+let osOnline = true;
+/**
+ * Whether the API last answered. The OS can say "connected" while nothing gets through (captive
+ * Wi-Fi, server down), and some builds have no network module at all, so a failed request also
+ * counts as offline until any request succeeds again.
+ */
+let reachable = true;
 let online = true;
 let started = false;
 const listeners = new Set<() => void>();
 
-function set(next: boolean) {
+function update() {
+  const next = osOnline && reachable;
   if (next === online) return;
   online = next;
   listeners.forEach((l) => l());
+}
+
+function set(next: boolean) {
+  // Coming back on the OS side is worth a fresh try against the API.
+  if (next && !osOnline) reachable = true;
+  osOnline = next;
+  update();
+}
+
+/** Called by the API client after every request: true when the server answered at all. */
+function markReachable(next: boolean) {
+  if (next === reachable) return;
+  reachable = next;
+  update();
 }
 
 function start() {
@@ -55,4 +78,10 @@ export function useOnline(): boolean {
 }
 
 /** Current connection state, outside React. */
-export const connectivity = { isOnline: () => online, subscribe };
+export const connectivity = {
+  isOnline: () => online,
+  /** The OS view only; the API client still tries when the server was merely unreachable. */
+  osOnline: () => osOnline,
+  markReachable,
+  subscribe,
+};

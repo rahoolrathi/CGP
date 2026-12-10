@@ -101,7 +101,7 @@ export async function apiRequest<T>(
 ): Promise<T> {
   // A tap (any write) while offline: keep the button's spinner up briefly, then explain.
   const tapped = method !== 'GET' && !options.background;
-  if (!connectivity.isOnline()) {
+  if (!connectivity.osOnline()) {
     if (tapped) {
       await new Promise((resolve) => setTimeout(resolve, OFFLINE_HOLD_MS));
       offlineNotice.show();
@@ -113,7 +113,10 @@ export async function apiRequest<T>(
   try {
     const token = options.anonymous ? null : await getAccessToken(exchange);
     response = await send(method, path, body, options, token);
+    connectivity.markReachable(true);
   } catch (error) {
+    // No answer at all (no route, timeout, DNS): treat the app as offline until one succeeds.
+    if (!(error instanceof ApiError)) connectivity.markReachable(false);
     // The connection can drop before the OS reports it; by now it usually has.
     if (tapped && !connectivity.isOnline()) offlineNotice.show();
     throw error;
