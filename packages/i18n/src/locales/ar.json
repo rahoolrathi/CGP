@@ -1458,7 +1458,9 @@
       "streak_many": "سلسلة {{count}} يومًا",
       "streak_other": "سلسلة {{count}} يوم",
       "kudosReceivedAnon": "إشادة مستلمة",
-      "kudosGivenAnon": "هدية إشادة مرسلة"
+      "kudosGivenAnon": "هدية إشادة مرسلة",
+      "badge": "وسام · {{name}}",
+      "badge_anon": "تم فتح وسام"
     }
   },
   "badges": {

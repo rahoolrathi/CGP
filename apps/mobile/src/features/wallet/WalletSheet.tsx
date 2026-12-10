@@ -39,6 +39,7 @@ const kindIcon: Record<CoinEntryKind, IconName> = {
   challengeGoal: 'trophy',
   challengeRefund: 'undo',
   kudosReceived: 'heart',
+  badge: 'award',
   kudosGiven: 'gift',
   dailyGoal: 'footprints',
   streak: 'flame',
@@ -457,6 +458,11 @@ function entryTitle(t: Translate, entry: CoinEntry): string {
     }
     case 'streak':
       return t('wallet.kind.streak', { count: entry.days ?? 0 });
+    case 'badge': {
+      // The subject is the badge id; an id this app version doesn't know gets the plain title.
+      const badge = name ? t(`badges.items.${name}.name`, { defaultValue: '' }) : '';
+      return badge ? t('wallet.kind.badge', { name: badge }) : t('wallet.kind.badge_anon');
+    }
     // Older rows, and gifts to several people, carry no name.
     case 'kudosReceived':
     case 'kudosGiven':

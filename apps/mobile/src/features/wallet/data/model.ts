@@ -17,6 +17,7 @@ export const coinEntryKinds = [
   'kudosGiven',
   'dailyGoal',
   'streak',
+  'badge',
 ] as const;
 export type CoinEntryKind = (typeof coinEntryKinds)[number];
 
@@ -29,6 +30,7 @@ export const sourceOf: Record<CoinEntryKind, CoinSource> = {
   kudosGiven: 'kudos',
   dailyGoal: 'steps',
   streak: 'steps',
+  badge: 'steps',
 };
 
 export interface CoinEntry {
@@ -40,7 +42,7 @@ export interface CoinEntry {
   occurredAt: string;
   /** Balance straight after this entry, from the ledger. */
   balanceAfter: number;
-  /** Challenge or colleague name, when the kind has one. */
+  /** Challenge or colleague name, or the badge id for `badge`, when the kind has one. */
   subject: string | null;
   /** Finishing place for `challengeReward`. */
   place: number | null;

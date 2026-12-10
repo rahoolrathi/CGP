@@ -15,7 +15,8 @@ const name = z.string().min(1).max(120);
 
 const entry = z.object({
   id: z.string().regex(/^[\w-]{1,64}$/),
-  kind: z.enum(coinEntryKinds),
+  // Any string here: a kind added on the server later must not break the whole page.
+  kind: z.string(),
   amount: z
     .number()
     .int()
@@ -35,7 +36,16 @@ const page = z.object({
     earned: count,
     spent: count,
   }),
-  entries: z.array(entry).max(100),
+  entries: z
+    .array(entry)
+    .max(100)
+    // Rows of a kind this app version doesn't know are left out; the balance still counts them.
+    .transform((rows) =>
+      rows.flatMap((row) => {
+        const kind = coinEntryKinds.find((k) => k === row.kind);
+        return kind ? [{ ...row, kind }] : [];
+      }),
+    ),
   nextCursor: z.string().max(200).nullable(),
 });
 

@@ -1410,7 +1410,9 @@
       "streak_one": "{{count}}-day streak",
       "streak_other": "{{count}}-day streak",
       "kudosReceivedAnon": "Kudos received",
-      "kudosGivenAnon": "Kudos gift sent"
+      "kudosGivenAnon": "Kudos gift sent",
+      "badge": "Badge · {{name}}",
+      "badge_anon": "Badge unlocked"
     }
   },
   "badges": {
