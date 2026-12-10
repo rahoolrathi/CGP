@@ -1,14 +1,18 @@
 import { palette } from '@cgb/ui-tokens';
 import { useQuery } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCoinBalance } from '../../shared/coins/coinBalance';
 import { useDrawer } from '../../shared/navigation/DrawerContext';
 import { useTabBarClearance } from '../../shared/navigation/TabBar';
+import { useOnline } from '../../shared/network/connectivity';
+import { offlineCache } from '../../shared/offlineCache';
 import { preferences } from '../../shared/storage';
+import { caloriesActions } from '../calories/data/caloriesStore';
+import { waterActions } from '../water/data/waterStore';
 import { useTheme } from '../../shared/theme/ThemeProvider';
 import { Confetti } from '../../shared/ui/Confetti';
 import { Bone, Skeleton } from '../../shared/ui/Skeleton';
@@ -45,7 +49,7 @@ const RANK_STALE_MS = 60_000;
 export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
-  const { health, days, today, sync, refresh, connect } = useActivity(employee.id);
+  const { health, days, today, sync, lastSync, refresh, connect } = useActivity(employee.id);
   const { profile } = useProfileState();
   const history = useHistoryState();
   const announcements = useAnnouncements();
@@ -58,7 +62,7 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
   const insets = useSafeAreaInsets();
   const [scrollY] = useState(() => new Animated.Value(0));
   const scrimOpacity = scrollY.interpolate({
-    inputRange: [0, 48],
+    inputRange: [0, 12],
     outputRange: [0, 1],
     extrapolate: 'clamp',
   });
@@ -146,16 +150,48 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
   const streak = history.summary ? history.summary.streak.current : historySettled ? 0 : null;
   const coins = useCoinBalance(history.summary ? history.summary.coinBalance : null);
 
-  // Rank: null while loading, 0 when not ranked yet.
+  // Rank: null while loading, 0 when not ranked yet. With no network, the last rank seen.
+  const online = useOnline();
+  const [cachedRank] = useState(() =>
+    offlineCache.read<{ rank: number; move: number | null }>('myRank'),
+  );
+  const [cachedDepartment] = useState(() =>
+    offlineCache.read<{ name: string; rank: number }>('departmentRank'),
+  );
   const me = people.data?.me ?? null;
   const rank = hidden
     ? null
     : people.isSuccess
       ? (me?.rank ?? 0)
-      : profile
-        ? (profile.stats.rank ?? (people.isError ? 0 : null))
-        : null;
-  const myDepartment = departments.data?.entries.find((d) => d.isMine) ?? null;
+      : (cachedRank?.rank ??
+        profile?.stats.rank ??
+        (people.isError || (!online && profile) ? 0 : null));
+  const move = people.isSuccess ? (me?.move ?? null) : (cachedRank?.move ?? null);
+  const liveDepartment = departments.data?.entries.find((d) => d.isMine) ?? null;
+  const myDepartment = liveDepartment ?? (departments.isSuccess ? null : cachedDepartment);
+  useEffect(() => {
+    if (people.isSuccess)
+      offlineCache.write('myRank', { rank: me?.rank ?? 0, move: me?.move ?? null });
+  }, [people.isSuccess, me?.rank, me?.move]);
+  useEffect(() => {
+    if (liveDepartment)
+      offlineCache.write('departmentRank', {
+        name: liveDepartment.name,
+        rank: liveDepartment.rank,
+      });
+  }, [liveDepartment]);
+
+  // Back online: fetch everything again, including water and food.
+  const wasOnline = useRef(online);
+  useEffect(() => {
+    if (online && !wasOnline.current) {
+      void historyActions.load();
+      void profileActions.load(true);
+      void waterActions.load(true);
+      void caloriesActions.load(true);
+    }
+    wasOnline.current = online;
+  }, [online]);
 
   // A small burst the first time the goal is reached each day.
   const [burst, setBurst] = useState(0);
@@ -176,6 +212,8 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
         profileActions.load(true),
         people.refetch(),
         departments.refetch(),
+        waterActions.load(true),
+        caloriesActions.load(true),
       ]);
     } finally {
       setRefreshing(false);
@@ -210,7 +248,8 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
           greeting={t(greetingKey(new Date()))}
           name={firstName}
           coins={coins}
-          offline={sync === 'offline'}
+          offline={!online || sync === 'offline'}
+          lastSync={lastSync}
           onCoins={() => setWalletOpen(true)}
         />
 
@@ -255,7 +294,7 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
                   <RankTile
                     initials={initialsOf(employee.fullName)}
                     rank={rank}
-                    move={me?.move ?? null}
+                    move={move}
                     hidden={hidden}
                     department={myDepartment?.name ?? employee.departmentName}
                     departmentRank={myDepartment?.rank ?? null}

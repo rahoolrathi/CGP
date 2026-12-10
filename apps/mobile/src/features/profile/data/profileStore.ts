@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { profileRepository, type Profile, type ProfileDetails } from './index';
 import { z } from 'zod';
 import { apiRequest } from '../../../shared/api';
+import { offlineCache } from '../../../shared/offlineCache';
 import { onUserChange } from '../../../shared/userScope';
 
 export interface ProfileState {
@@ -30,9 +31,15 @@ function patchProfile(patch: Partial<Profile>) {
 export const profileActions = {
   async load(force = false) {
     if (!force && state.status === 'ready') return;
-    if (!state.profile) set({ status: 'loading' });
+    // No network on a cold start: show what was last seen instead of a skeleton.
+    if (!state.profile) {
+      const cached = offlineCache.read<NonNullable<typeof state.profile>>('profile');
+      set(cached ? { profile: cached } : { status: 'loading' });
+    }
     try {
-      set({ profile: await profileRepository.get(), status: 'ready' });
+      const fresh = await profileRepository.get();
+      offlineCache.write('profile', fresh);
+      set({ profile: fresh, status: 'ready' });
     } catch {
       set({ status: state.profile ? 'ready' : 'error' });
     }

@@ -9,6 +9,7 @@ import {
   type HistorySummary,
 } from './index';
 import { publishCoinBalance } from '../../../shared/coins/coinBalance';
+import { offlineCache } from '../../../shared/offlineCache';
 import { onUserChange } from '../../../shared/userScope';
 
 export interface HistoryState {
@@ -70,6 +71,11 @@ async function fetchMonth(ref: MonthRef, force = false): Promise<void> {
       const days = new Map(state.days);
       for (const day of list) days.set(day.date, day);
       set({ days, loadedMonths: new Set(state.loadedMonths).add(key) });
+      // Keep the latest 45 days for the offline view.
+      offlineCache.write(
+        'historyDays',
+        [...days.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 45),
+      );
     })
     .finally(() => pendingMonths.delete(key));
   pendingMonths.set(key, request);
@@ -80,9 +86,20 @@ export const historyActions = {
   /** Loads the summary and the current month. Safe to call again; it reloads. */
   async load(): Promise<void> {
     if (state.status === 'loading') return;
+    // No network on a cold start: streak, coins and recent days come from the last visit.
+    if (!state.summary) {
+      const cached = offlineCache.read<HistorySummary>('historySummary');
+      const days = offlineCache.read<HistoryDay[]>('historyDays');
+      if (cached)
+        set({
+          summary: cached,
+          days: new Map((days ?? []).map((d) => [d.date, d])),
+        });
+    }
     set({ status: state.summary ? state.status : 'loading' });
     try {
       const summary = await historyRepository.getSummary();
+      offlineCache.write('historySummary', summary);
       set({ summary });
       const [year, month] = summary.today.split('-').map(Number);
       await fetchMonth({ year: year ?? 1970, month: (month ?? 1) - 1 }, true);

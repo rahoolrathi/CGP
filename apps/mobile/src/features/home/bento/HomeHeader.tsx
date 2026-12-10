@@ -16,12 +16,21 @@ interface HomeHeaderProps {
   name: string;
   coins: number | null;
   offline: boolean;
+  /** ISO time the server last got this phone's steps; shown in the offline chip. */
+  lastSync?: string | null;
   onCoins: () => void;
 }
 
 /** Menu · greeting and first name · coin balance · bell. Mirrors in Arabic. */
-export function HomeHeader({ greeting, name, coins, offline, onCoins }: HomeHeaderProps) {
-  const { t } = useTranslation();
+export function HomeHeader({
+  greeting,
+  name,
+  coins,
+  offline,
+  lastSync = null,
+  onCoins,
+}: HomeHeaderProps) {
+  const { t, i18n } = useTranslation();
   const { colors, scheme } = useTheme();
   const unread = useUnreadCount();
   const insets = useSafeAreaInsets();
@@ -46,6 +55,15 @@ export function HomeHeader({ greeting, name, coins, offline, onCoins }: HomeHead
               accessibilityLabel={t('network.savedData')}
             >
               <Icon name="cloudOff" size={12} color={colors.textMuted} />
+              {lastSync && (
+                <Text style={[styles.offlineText, { color: colors.textMuted }]}>
+                  {new Date(lastSync).toLocaleTimeString(i18n.language, {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    timeZone: 'Asia/Qatar',
+                  })}
+                </Text>
+              )}
             </View>
           )}
         </View>
@@ -95,9 +113,12 @@ const styles = StyleSheet.create({
   greeting: { flex: 1, minWidth: 0, marginStart: 12, marginEnd: 8 },
   greetingLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   hello: { fontSize: 13, lineHeight: 16, fontWeight: typography.weight.medium, flexShrink: 1 },
+  offlineText: { fontSize: 11, fontWeight: typography.weight.semibold },
   offline: {
     height: 18,
     paddingHorizontal: 6,
+    flexDirection: 'row',
+    gap: 4,
     borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center',

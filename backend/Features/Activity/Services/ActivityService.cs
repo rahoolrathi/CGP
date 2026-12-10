@@ -57,6 +57,12 @@ public sealed class ActivityService(
                 activity = DailyActivity.Create(employeeId, date);
                 activities.Add(activity);
             }
+            else if (day.Steps < activity.Steps)
+            {
+                // A phone that has fewer steps for a day (new phone, reinstall, another step app,
+                // a partial permission) must never wipe what was already saved: keep the higher day.
+                continue;
+            }
 
             var source = string.IsNullOrWhiteSpace(day.Source) ? null : day.Source.Trim();
             var isFlagged = day.Steps > FlagStepsAbove

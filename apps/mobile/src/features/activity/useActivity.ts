@@ -1,4 +1,5 @@
 import { useFocusEffect } from 'expo-router';
+import { offlineCache } from '../../shared/offlineCache';
 import { useCallback, useState } from 'react';
 import { AppState } from 'react-native';
 import { syncActivity, type ActivityDay } from './activityApi';
@@ -101,6 +102,10 @@ export function useActivity(employeeId: string) {
   const [days, setDays] = useState<DayTotals[]>([]);
   const [sync, setSync] = useState<SyncState>('idle');
   const [flagged, setFlagged] = useState<ActivityDay[]>([]);
+  // When the server last had this phone's steps, for the offline chip.
+  const [lastSync, setLastSync] = useState<string | null>(() =>
+    offlineCache.read<string>('lastSync'),
+  );
 
   const refresh = useCallback(async () => {
     const found = await getHealthStatus().catch((): HealthStatus => 'unavailable');
@@ -124,6 +129,9 @@ export function useActivity(employeeId: string) {
     try {
       const saved = await syncOnce(employeeId, totals);
       setFlagged(saved.filter((day) => day.isFlagged));
+      const at = new Date().toISOString();
+      offlineCache.write('lastSync', at);
+      setLastSync(at);
       setSync('synced');
     } catch {
       // Only say "offline" when the phone really is; a server hiccup retries quietly on next focus.
@@ -153,5 +161,5 @@ export function useActivity(employeeId: string) {
 
   const today = days.at(-1);
 
-  return { health, days, today, sync, flagged, refresh, connect };
+  return { health, days, today, sync, lastSync, flagged, refresh, connect };
 }

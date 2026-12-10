@@ -8,6 +8,8 @@ import {
   type CalorieOverview,
   type CalorieSettings,
 } from './index';
+import { offlineCache } from '../../../shared/offlineCache';
+import { lastQatarDays } from '../../activity/qatarDay';
 import { onUserChange } from '../../../shared/userScope';
 
 export interface CaloriesState {
@@ -18,6 +20,11 @@ export interface CaloriesState {
 const initialState: CaloriesState = { data: null, status: 'loading' };
 let state: CaloriesState = initialState;
 const listeners = new Set<() => void>();
+
+/** Yesterday's saved log would show the wrong totals for today: only today's is reused. */
+function freshFor<T extends { date: string }>(cached: T | null): T | null {
+  return cached && cached.date === lastQatarDays(1)[0]?.date ? cached : null;
+}
 
 function set(patch: Partial<CaloriesState>) {
   state = { ...state, ...patch };
@@ -47,9 +54,15 @@ function update(change: (data: CalorieOverview) => CalorieOverview) {
 export const caloriesActions = {
   async load(force = false) {
     if (!force && state.status === 'ready') return;
-    if (!state.data) set({ status: 'loading' });
+    // No network on a cold start: show what was last seen instead of a skeleton.
+    if (!state.data) {
+      const cached = freshFor(offlineCache.read<NonNullable<CaloriesState['data']>>('calories'));
+      set(cached ? { data: cached } : { status: 'loading' });
+    }
     try {
-      set({ data: await caloriesRepository.overview(), status: 'ready' });
+      const fresh = await caloriesRepository.overview();
+      offlineCache.write('calories', fresh);
+      set({ data: fresh, status: 'ready' });
     } catch {
       set({ status: state.data ? 'ready' : 'error' });
     }

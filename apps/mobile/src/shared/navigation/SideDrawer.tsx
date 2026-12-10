@@ -113,9 +113,9 @@ export function SideDrawer() {
     return () => subscription.remove();
   }, [isOpen, close]);
 
-  // The menu header is dark maroon, so the status bar icons turn light while it is open.
+  // The panel follows the theme, so the status bar icons do too (dark icons on the light panel).
   useEffect(() => {
-    setStatusBarStyle(isOpen || scheme === 'dark' ? 'light' : 'dark', true);
+    setStatusBarStyle(scheme === 'dark' ? 'light' : 'dark', true);
   }, [isOpen, scheme]);
 
   // Swipe toward the edge to close.
