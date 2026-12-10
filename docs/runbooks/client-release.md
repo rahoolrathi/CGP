@@ -70,11 +70,12 @@ signed with the debug key.
 ## 4. Clean start on the live system
 
 Order matters: remove test people while an admin can still sign in, then wipe activity, then
-name the new admin.
+name the new admin. Keep at least one admin account you can sign in with.
 
 1. Admin site → Employees → delete each test employee (needs the authenticator code).
    Departments → delete test departments that are now empty.
-2. Wipe all activity and every account, keeping the roster (departments and employees):
+2. Wipe all activity and every employee account, keeping the roster (departments and
+   employees) and the admin accounts that are left (with their authenticator set-up):
 
    ```powershell
    cd D:\APPS\CGP\backend
@@ -87,10 +88,11 @@ name the new admin.
    This only reports what would go. When the numbers look right:
 
    ```powershell
-   dotnet run -- clean-data --confirm --all-accounts
+   dotnet run -- clean-data --confirm
    ```
 
-   Never add `--roster` here: with every account gone it would delete the whole roster.
+   Add `--all-accounts` only to remove the admin accounts too. Never add `--roster` here: it
+   deletes every roster employee without an account.
    `clean-data` runs only with `ASPNETCORE_ENVIRONMENT=Development` in `backend/.env`.
 3. Make the client's admin (they become admin as soon as they sign up):
 
