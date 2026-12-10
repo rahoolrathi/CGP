@@ -2178,7 +2178,7 @@
       "history": {
         "streak": {
           "title": "Your streak",
-          "body": "Days in a row you reached your goal. Tap for details."
+          "body": "Days in a row you reached your goal. Tap for your rewards."
         },
         "calendar": {
           "title": "Month calendar",
@@ -2248,7 +2248,7 @@
       "home": {
         "ring": {
           "title": "Your daily goal",
-          "body": "Fills as you walk. Tap for your history."
+          "body": "Fills as you walk. Tap for today in detail."
         },
         "rank": {
           "title": "Your ranking",
@@ -2265,6 +2265,26 @@
         "menu": {
           "title": "Everything else",
           "body": "Badges, water, settings and help."
+        }
+      },
+      "today": {
+        "hero": {
+          "title": "Today so far",
+          "body": "Your steps against your daily goal."
+        },
+        "hours": {
+          "title": "Hour by hour",
+          "body": "See when you walked most today."
+        }
+      },
+      "streak": {
+        "hero": {
+          "title": "Your streak",
+          "body": "Days in a row you reached your goal, and your best run."
+        },
+        "rewards": {
+          "title": "Streak rewards",
+          "body": "Keep it going to unlock coins. Tap Collect when one is ready."
         }
       }
     }

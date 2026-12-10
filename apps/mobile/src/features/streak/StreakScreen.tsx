@@ -19,6 +19,8 @@ import { useReduceMotion } from '../../shared/useReduceMotion';
 import { historyActions, useHistoryState } from '../history/data/historyStore';
 import type { StreakMilestone, StreakSummary } from '../history/data/model';
 import { cardSurface, CARD_RADIUS, ROW_GAP, TILE_RADIUS } from '../home/bento/tileStyle';
+import { TourTarget } from '../tour/TourTarget';
+import { tourScrollRef } from '../tour/tourStore';
 import { WalletSheet } from '../wallet/WalletSheet';
 
 const COINS = 6;
@@ -107,25 +109,30 @@ export function StreakScreen() {
         )
       ) : (
         <ScrollView
+          ref={tourScrollRef('streak')}
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
           showsVerticalScrollIndicator={false}
         >
-          <Hero streak={summary.streak} today={summary.today} ember={ember} lang={lang} />
+          <TourTarget id="streak.hero">
+            <Hero streak={summary.streak} today={summary.today} ember={ember} lang={lang} />
+          </TourTarget>
           <NextReward streak={summary.streak} gold={gold} ember={ember} lang={lang} />
 
-          <View style={[styles.list, cardSurface(colors, scheme)]}>
-            {summary.streak.milestones.map((m, i) => (
-              <MilestoneRow
-                key={m.days}
-                milestone={m}
-                first={i === 0}
-                isNext={m === summary.streak.milestones.find((x) => x.status === 'locked')}
-                busy={state.collecting !== null}
-                ember={ember}
-                onCollect={(button) => void collect(m, button)}
-              />
-            ))}
-          </View>
+          <TourTarget id="streak.rewards">
+            <View style={[styles.list, cardSurface(colors, scheme)]}>
+              {summary.streak.milestones.map((m, i) => (
+                <MilestoneRow
+                  key={m.days}
+                  milestone={m}
+                  first={i === 0}
+                  isNext={m === summary.streak.milestones.find((x) => x.status === 'locked')}
+                  busy={state.collecting !== null}
+                  ember={ember}
+                  onCollect={(button) => void collect(m, button)}
+                />
+              ))}
+            </View>
+          </TourTarget>
         </ScrollView>
       )}
 

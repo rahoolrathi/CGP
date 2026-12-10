@@ -38,6 +38,14 @@ export const TOURS = {
     { id: 'history.calendar', icon: 'calendar', ...maroon },
     { id: 'history.chart', icon: 'activity', ...maroon },
   ],
+  today: [
+    { id: 'today.hero', icon: 'footprints', ...maroon },
+    { id: 'today.hours', icon: 'activity', ...maroon },
+  ],
+  streak: [
+    { id: 'streak.hero', icon: 'flame', ...ember },
+    { id: 'streak.rewards', icon: 'coins', ...gold },
+  ],
   rankings: [
     { id: 'rankings.scope', icon: 'users', ...gold },
     { id: 'rankings.periods', icon: 'calendar', ...gold },

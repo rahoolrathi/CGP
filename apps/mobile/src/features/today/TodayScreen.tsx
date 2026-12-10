@@ -26,6 +26,8 @@ import {
 } from '../home/bento/tileStyle';
 import { NoticeCard } from '../home/NoticeCard';
 import { useCountUp } from '../home/useCountUp';
+import { TourTarget } from '../tour/TourTarget';
+import { tourScrollRef } from '../tour/tourStore';
 
 const DEFAULT_DAILY_GOAL = 10_000;
 /** The hourly chart runs 06:00 to 23:00. */
@@ -111,6 +113,7 @@ export function TodayScreen() {
         }
       />
       <ScrollView
+        ref={tourScrollRef('today')}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
       >
@@ -129,81 +132,85 @@ export function TodayScreen() {
           <TodaySkeleton />
         ) : (
           <>
-            <View
-              style={[styles.hero, card]}
-              accessible
-              accessibilityLabel={t('home.a11y.steps', {
-                steps: format(steps),
-                goal: format(goal),
-              })}
-            >
-              <View style={styles.heroRow}>
-                <Icon name="footprints" size={22} color={colors.primary} />
-                <Text
-                  style={[
-                    styles.steps,
-                    {
-                      color: reached
-                        ? dark
-                          ? palette.gold300
-                          : palette.gold700
-                        : colors.textPrimary,
-                    },
-                  ]}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                >
-                  {format(shown)}
-                </Text>
-                <Text
-                  style={[styles.goal, { color: colors.textMuted }]}
-                >{`/ ${format(goal)}`}</Text>
-              </View>
-              <View style={[styles.bar, { backgroundColor: colors.primarySoft }]}>
-                {share > 0 && (
-                  <View style={[styles.barFill, { width: `${share * 100}%` }]}>
-                    <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 1">
-                      <Defs>
-                        <LinearGradient id="todayBar" x1="0" y1="0" x2="1" y2="0">
-                          <Stop
-                            offset="0"
-                            stopColor={reached ? palette.gold500 : palette.maroon400}
-                          />
-                          <Stop
-                            offset="1"
-                            stopColor={reached ? palette.gold300 : palette.maroon500}
-                          />
-                        </LinearGradient>
-                      </Defs>
-                      <Rect width="10" height="1" fill="url(#todayBar)" />
-                    </Svg>
-                  </View>
-                )}
-              </View>
-              <View style={styles.statusRow}>
-                {reached ? (
-                  <>
-                    <View style={styles.check}>
-                      <Icon name="check" size={12} color={palette.maroon900} strokeWidth={3.4} />
+            <TourTarget id="today.hero">
+              <View
+                style={[styles.hero, card]}
+                accessible
+                accessibilityLabel={t('home.a11y.steps', {
+                  steps: format(steps),
+                  goal: format(goal),
+                })}
+              >
+                <View style={styles.heroRow}>
+                  <Icon name="footprints" size={22} color={colors.primary} />
+                  <Text
+                    style={[
+                      styles.steps,
+                      {
+                        color: reached
+                          ? dark
+                            ? palette.gold300
+                            : palette.gold700
+                          : colors.textPrimary,
+                      },
+                    ]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    {format(shown)}
+                  </Text>
+                  <Text
+                    style={[styles.goal, { color: colors.textMuted }]}
+                  >{`/ ${format(goal)}`}</Text>
+                </View>
+                <View style={[styles.bar, { backgroundColor: colors.primarySoft }]}>
+                  {share > 0 && (
+                    <View style={[styles.barFill, { width: `${share * 100}%` }]}>
+                      <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 1">
+                        <Defs>
+                          <LinearGradient id="todayBar" x1="0" y1="0" x2="1" y2="0">
+                            <Stop
+                              offset="0"
+                              stopColor={reached ? palette.gold500 : palette.maroon400}
+                            />
+                            <Stop
+                              offset="1"
+                              stopColor={reached ? palette.gold300 : palette.maroon500}
+                            />
+                          </LinearGradient>
+                        </Defs>
+                        <Rect width="10" height="1" fill="url(#todayBar)" />
+                      </Svg>
                     </View>
-                    <Text
-                      style={[styles.status, { color: dark ? palette.gold300 : palette.gold700 }]}
-                    >
-                      {`+${format(steps - goal)}`}
-                    </Text>
-                  </>
-                ) : (
-                  <>
-                    <Icon name="flag" size={16} color={colors.textMuted} />
-                    <Text style={[styles.status, { color: colors.textMuted }]}>
-                      {t('today.toGo', { count: goal - steps, value: format(goal - steps) })}
-                    </Text>
-                  </>
-                )}
+                  )}
+                </View>
+                <View style={styles.statusRow}>
+                  {reached ? (
+                    <>
+                      <View style={styles.check}>
+                        <Icon name="check" size={12} color={palette.maroon900} strokeWidth={3.4} />
+                      </View>
+                      <Text
+                        style={[styles.status, { color: dark ? palette.gold300 : palette.gold700 }]}
+                      >
+                        {`+${format(steps - goal)}`}
+                      </Text>
+                    </>
+                  ) : (
+                    <>
+                      <Icon name="flag" size={16} color={colors.textMuted} />
+                      <Text style={[styles.status, { color: colors.textMuted }]}>
+                        {t('today.toGo', { count: goal - steps, value: format(goal - steps) })}
+                      </Text>
+                    </>
+                  )}
+                </View>
               </View>
-            </View>
+            </TourTarget>
 
-            <HourlyChart hours={hourly} />
+            <TourTarget id="today.hours">
+              <HourlyChart hours={hourly} />
+            </TourTarget>
 
             <View style={styles.row}>
               <MetricTile

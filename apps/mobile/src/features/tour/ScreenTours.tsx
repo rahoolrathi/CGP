@@ -5,6 +5,8 @@ import { tourActions, tourSeen, type TourId } from './tourStore';
 /** Screens with their own first-visit tour, by route. Home's is offered from Home itself. */
 const ROUTES: Record<string, TourId> = {
   '/history': 'history',
+  '/today': 'today',
+  '/streak': 'streak',
   '/rankings': 'rankings',
   '/challenges': 'challenges',
   '/kudos': 'kudos',
