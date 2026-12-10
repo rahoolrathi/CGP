@@ -117,12 +117,14 @@
       "distance": "المسافة",
       "active": "وقت النشاط",
       "calories": "السعرات",
-      "goal": "الهدف اليومي"
+      "goal": "الهدف اليومي",
+      "burned": "المحروق"
     },
     "units": {
       "km": "كم",
       "min": "د",
-      "kcal": "سعرة"
+      "kcal": "سعرة",
+      "l": "لتر"
     },
     "week": {
       "title": "هذا الأسبوع",
@@ -171,6 +173,26 @@
         "body": "افتح أوسمة جديدة مع كل إنجاز.",
         "action": "عرض الأوسمة"
       }
+    },
+    "a11y": {
+      "steps": "{{steps}} من {{goal}} خطوة",
+      "streak_zero": "لا توجد سلسلة",
+      "streak_one": "سلسلة يوم واحد",
+      "streak_two": "سلسلة يومين",
+      "streak_few": "سلسلة {{count}} أيام",
+      "streak_many": "سلسلة {{count}} يومًا",
+      "streak_other": "سلسلة {{count}} يوم",
+      "rank": "المركز {{rank}}",
+      "up": "تقدّم {{count}}",
+      "department": "{{name}}، المركز {{rank}}",
+      "coins_zero": "لا توجد عملات",
+      "coins_one": "عملة واحدة",
+      "coins_two": "عملتان",
+      "coins_few": "{{count}} عملات",
+      "coins_many": "{{count}} عملة",
+      "coins_other": "{{count}} عملة",
+      "addWater": "إضافة ماء",
+      "logFood": "تسجيل طعام"
     }
   },
   "admin": {

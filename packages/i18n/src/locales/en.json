@@ -113,12 +113,14 @@
       "distance": "Distance",
       "active": "Active time",
       "calories": "Calories",
-      "goal": "Daily goal"
+      "goal": "Daily goal",
+      "burned": "Burned"
     },
     "units": {
       "km": "km",
       "min": "min",
-      "kcal": "kcal"
+      "kcal": "kcal",
+      "l": "L"
     },
     "week": {
       "title": "This week",
@@ -167,6 +169,18 @@
         "body": "Unlock medals as you hit new milestones.",
         "action": "See badges"
       }
+    },
+    "a11y": {
+      "steps": "{{steps}} of {{goal}} steps",
+      "streak_one": "{{count}} day streak",
+      "streak_other": "{{count}} day streak",
+      "rank": "Rank {{rank}}",
+      "up": "up {{count}}",
+      "department": "{{name}}, rank {{rank}}",
+      "coins_one": "{{count}} coin",
+      "coins_other": "{{count}} coins",
+      "addWater": "Add water",
+      "logFood": "Log food"
     }
   },
   "admin": {

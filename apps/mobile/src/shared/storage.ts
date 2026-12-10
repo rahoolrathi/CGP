@@ -14,7 +14,8 @@ type PreferenceKey =
   | 'completeProfile'
   | 'notificationsSeenAt'
   | 'appConfig'
-  | 'setupDone';
+  | 'setupDone'
+  | 'goalCelebrated';
 
 const store = createMMKV({ id: 'cgb-preferences' });
 

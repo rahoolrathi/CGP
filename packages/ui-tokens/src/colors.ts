@@ -54,6 +54,10 @@ export interface ThemeColors {
   onHero: string;
   success: string;
   danger: string;
+  /** Captions and units: lighter than textSecondary. */
+  textMuted: string;
+  /** Hairlines, empty progress tracks. */
+  track: string;
 }
 
 export const colors: Record<ColorScheme, ThemeColors> = {
@@ -74,6 +78,8 @@ export const colors: Record<ColorScheme, ThemeColors> = {
     onHero: palette.neutral0,
     success: palette.success,
     danger: palette.danger,
+    textMuted: '#6B6563',
+    track: '#EDEBEA',
   },
   dark: {
     background: palette.neutral900,
@@ -92,5 +98,7 @@ export const colors: Record<ColorScheme, ThemeColors> = {
     onHero: palette.neutral0,
     success: '#5FB383',
     danger: '#EF6B6B',
+    textMuted: '#C7C3C1',
+    track: '#3A3533',
   },
 };
