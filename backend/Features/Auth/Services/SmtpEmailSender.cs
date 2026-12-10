@@ -38,7 +38,8 @@ public sealed record SmtpSettings(string Host, int Port, string? Username, strin
 /// <summary>Sends sign-up and reset codes by email over SMTP with TLS (e.g. Gmail with an app password).</summary>
 public sealed partial class SmtpEmailSender(SmtpSettings settings, ILogger<SmtpEmailSender> logger) : IEmailSender
 {
-    public async Task SendCodeAsync(string employeeId, string email, CodePurpose purpose, string code, bool arabic, CancellationToken cancellationToken)
+    /// <summary>Subject, plain text and HTML for a code email; shared with the Brevo sender.</summary>
+    internal static (string Subject, string Text, string Html) Compose(CodePurpose purpose, string code, bool arabic)
     {
         var minutes = (int)VerificationCode.CodeLifetime.TotalMinutes;
         var reset = purpose == CodePurpose.Reset;
@@ -56,7 +57,12 @@ public sealed partial class SmtpEmailSender(SmtpSettings settings, ILogger<SmtpE
             footer = $"It expires in {minutes} minutes. If you didn't request it, you can ignore this email.";
         }
 
-        var body = $"{intro}\n\n{code}\n\n{footer}";
+        return (subject, $"{intro}\n\n{code}\n\n{footer}", Html(arabic, intro, code, footer));
+    }
+
+    public async Task SendCodeAsync(string employeeId, string email, CodePurpose purpose, string code, bool arabic, CancellationToken cancellationToken)
+    {
+        var (subject, body, html) = Compose(purpose, code, arabic);
 
         using var message = new MailMessage(new MailAddress(settings.From, "CGB Steps"), new MailAddress(email))
         {
@@ -66,7 +72,7 @@ public sealed partial class SmtpEmailSender(SmtpSettings settings, ILogger<SmtpE
             SubjectEncoding = System.Text.Encoding.UTF8,
         };
         message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(
-            Html(arabic, intro, code, footer), System.Text.Encoding.UTF8, "text/html"));
+            html, System.Text.Encoding.UTF8, "text/html"));
 
         using var client = new SmtpClient(settings.Host, settings.Port)
         {

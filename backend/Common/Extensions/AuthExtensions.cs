@@ -35,7 +35,16 @@ internal static class AuthExtensions
         services.AddSingleton(sp => MfaSecretProtector.Load(configuration, environment, sp.GetRequiredService<ILogger<MfaSecretProtector>>()));
         services.AddScoped<AdminMfaService>();
         services.AddSingleton<WorkEmailPolicy>();
-        if (SmtpSettings.Load(configuration) is { } smtp)
+        if (BrevoSettings.Load(configuration) is { } brevo)
+        {
+            services.AddSingleton(brevo);
+            services.AddHttpClient<IEmailSender, BrevoEmailSender>(http =>
+            {
+                http.BaseAddress = new Uri("https://api.brevo.com/");
+                http.Timeout = TimeSpan.FromSeconds(15);
+            });
+        }
+        else if (SmtpSettings.Load(configuration) is { } smtp)
         {
             services.AddSingleton(smtp);
             services.AddSingleton<IEmailSender, SmtpEmailSender>();
