@@ -217,7 +217,11 @@
       "empty": "No departments yet.",
       "confirmDelete": "Delete the department “{{name}}”?",
       "added": "Department added",
-      "deleted": "Department deleted"
+      "deleted": "Department deleted",
+      "hide": "Test department: hide from app users",
+      "hiddenTag": "Hidden",
+      "hiddenOn": "Hidden from app users",
+      "hiddenOff": "Visible to app users"
     },
     "employees": {
       "title": "Employees",

@@ -1,3 +1,4 @@
+using CgbSteps.Api.Features.Auth.Entities;
 using CgbSteps.Api.Common.Audit;
 using CgbSteps.Api.Features.Auth.Helpers;
 using CgbSteps.Api.Features.Departments.Dtos;
@@ -13,7 +14,17 @@ public sealed class DepartmentsController(IDepartmentService departmentService) 
 {
     [HttpGet]
     public Task<IReadOnlyList<DepartmentResponse>> List(CancellationToken cancellationToken) =>
-        departmentService.ListAsync(cancellationToken);
+        departmentService.ListAsync(User.IsInRole(nameof(AccountRole.Admin)), cancellationToken);
+
+    /// <summary>Marks a department as a test department, hidden from everyone but admins.</summary>
+    [HttpPut("{id:guid}/hidden")]
+    [Audited("department.hidden")]
+    [Authorize(Policy = AuthPolicies.Admin)]
+    public async Task<IActionResult> SetHidden(Guid id, SetDepartmentHiddenRequest request, CancellationToken cancellationToken)
+    {
+        await departmentService.SetHiddenAsync(id, request.Hidden, cancellationToken);
+        return NoContent();
+    }
 
     [HttpPost]
     [Audited("department.create")]

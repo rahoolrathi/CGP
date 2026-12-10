@@ -279,6 +279,7 @@ public sealed class ChallengeService(AppDbContext db, ICoinLedger ledger, TimePr
         (from s in db.Set<ChallengeStanding>().AsNoTracking()
          where s.ChallengeId == challengeId
          join d in db.Departments on s.DepartmentId equals d.Id
+         where !d.IsHidden
          orderby s.Rank
          select new StandingRow { DepartmentId = s.DepartmentId, Name = d.Name, Rank = s.Rank, Value = s.Value })
         .ToListAsync(cancellationToken);
@@ -289,6 +290,7 @@ public sealed class ChallengeService(AppDbContext db, ICoinLedger ledger, TimePr
         where p.ChallengeId == challengeId
         where p.EmployeeId == me || !db.Set<EmployeeProfile>().Any(x => x.EmployeeId == p.EmployeeId && x.HideSteps)
         join e in db.Employees on p.EmployeeId equals e.Id
+        where p.EmployeeId == me || !e.Department.IsHidden
         select new ListedParticipant
         {
             EmployeeId = p.EmployeeId,

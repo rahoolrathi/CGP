@@ -5,7 +5,7 @@ namespace CgbSteps.Api.Features.Departments.Interfaces;
 
 public interface IDepartmentRepository
 {
-    Task<IReadOnlyList<DepartmentResponse>> ListAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<DepartmentResponse>> ListAsync(bool includeHidden, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Department>> GetAllAsync(CancellationToken cancellationToken);
 

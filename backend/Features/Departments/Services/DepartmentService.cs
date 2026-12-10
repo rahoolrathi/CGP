@@ -10,8 +10,18 @@ namespace CgbSteps.Api.Features.Departments.Services;
 
 public sealed class DepartmentService(IDepartmentRepository departments, HybridCache cache, TimeProvider clock) : IDepartmentService
 {
-    public Task<IReadOnlyList<DepartmentResponse>> ListAsync(CancellationToken cancellationToken) =>
-        departments.ListAsync(cancellationToken);
+    public Task<IReadOnlyList<DepartmentResponse>> ListAsync(bool includeHidden, CancellationToken cancellationToken) =>
+        departments.ListAsync(includeHidden, cancellationToken);
+
+    public async Task SetHiddenAsync(Guid id, bool hidden, CancellationToken cancellationToken)
+    {
+        var department = await departments.GetByIdAsync(id, cancellationToken)
+            ?? throw AppException.NotFound(AppConstants.ErrorCodes.DepartmentNotFound);
+        department.SetHidden(hidden);
+        await departments.SaveChangesAsync(cancellationToken);
+        // Rankings are rebuilt by the next refresh; drop cached boards so nothing stale shows.
+        await cache.RemoveByTagAsync(CacheKeys.RankingsTag, cancellationToken);
+    }
 
     public async Task<DepartmentResponse> CreateAsync(
         CreateDepartmentRequest request,

@@ -9,11 +9,12 @@ namespace CgbSteps.Api.Features.Departments.Repositories;
 
 public sealed class DepartmentRepository(AppDbContext db) : IDepartmentRepository
 {
-    public async Task<IReadOnlyList<DepartmentResponse>> ListAsync(CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<DepartmentResponse>> ListAsync(bool includeHidden, CancellationToken cancellationToken) =>
         await db.Departments
             .AsNoTracking()
+            .Where(d => includeHidden || !d.IsHidden)
             .OrderBy(d => d.Name)
-            .Select(d => new DepartmentResponse(d.Id, d.Name, d.Employees.Count, d.CreatedAt))
+            .Select(d => new DepartmentResponse(d.Id, d.Name, d.Employees.Count, d.CreatedAt, d.IsHidden))
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<Department>> GetAllAsync(CancellationToken cancellationToken) =>

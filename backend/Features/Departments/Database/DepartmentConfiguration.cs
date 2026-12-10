@@ -9,6 +9,7 @@ public sealed class DepartmentConfiguration : IEntityTypeConfiguration<Departmen
     public void Configure(EntityTypeBuilder<Department> builder)
     {
         builder.HasKey(d => d.Id);
+        builder.Property(d => d.IsHidden).HasDefaultValue(false);
         builder.Property(d => d.Name).HasMaxLength(100).IsRequired();
         builder.HasIndex(d => d.Name).IsUnique();
     }

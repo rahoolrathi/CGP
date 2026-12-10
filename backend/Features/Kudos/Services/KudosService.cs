@@ -1,3 +1,4 @@
+using CgbSteps.Api.Features.Auth.Entities;
 using System.Globalization;
 using CgbSteps.Api.Common.Data;
 using CgbSteps.Api.Common.Exceptions;
@@ -46,12 +47,22 @@ public sealed class KudosService(
         return new KudosWallet(await ledger.BalanceAsync(me, cancellationToken), settings.DailyGiftCap, await GivenTodayAsync(me, cancellationToken));
     }
 
+    /// <summary>
+    /// Test departments and their people are hidden from colleagues. Admins, and people in a
+    /// test department themselves, see everything.
+    /// </summary>
+    private async Task<bool> SeesHiddenAsync(Guid me, CancellationToken cancellationToken) =>
+        await db.Employees.AsNoTracking().AnyAsync(
+            e => e.Id == me && (e.Department.IsHidden || db.Accounts.Any(a => a.EmployeeId == me && a.Role == AccountRole.Admin)),
+            cancellationToken);
+
     public async Task<Dtos.Directory> DirectoryAsync(Guid me, CancellationToken cancellationToken)
     {
-        var departments = await db.Departments.AsNoTracking().OrderBy(d => d.Name)
+        var all = await SeesHiddenAsync(me, cancellationToken);
+        var departments = await db.Departments.AsNoTracking().Where(d => all || !d.IsHidden).OrderBy(d => d.Name)
             .Select(d => new DirectoryDepartment(d.Id.ToString(), d.Name)).ToListAsync(cancellationToken);
         var colleagues = await db.Employees.AsNoTracking()
-            .Where(e => e.Id != me && db.Accounts.Any(a => a.EmployeeId == e.Id))
+            .Where(e => e.Id != me && db.Accounts.Any(a => a.EmployeeId == e.Id) && (all || !e.Department.IsHidden))
             .OrderBy(e => e.FullName)
             .Take(DirectoryLimit)
             .Select(e => new Colleague(e.Id.ToString(), e.FullName, e.DepartmentId.ToString(), e.Department.Name))
@@ -62,6 +73,14 @@ public sealed class KudosService(
     public async Task<Page<KudosPostDto>> FeedAsync(Guid me, string filter, string? cursor, CancellationToken cancellationToken)
     {
         var posts = db.Set<KudosPost>().AsNoTracking().Where(p => p.HiddenAt == null);
+        if (!await SeesHiddenAsync(me, cancellationToken))
+        {
+            // Leave out posts by or to people in a test department.
+            posts = posts.Where(p =>
+                !db.Employees.Any(e => e.Id == p.AuthorId && e.Department.IsHidden)
+                && !db.Set<KudosRecipient>().Any(r => r.PostId == p.Id && db.Employees.Any(e => e.Id == r.EmployeeId && e.Department.IsHidden)));
+        }
+
         if (filter == "forMe")
         {
             posts = posts.Where(p => db.Set<KudosRecipient>().Any(r => r.PostId == p.Id && r.EmployeeId == me));

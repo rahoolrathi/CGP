@@ -17,7 +17,9 @@ public sealed class RankingRefresher(AppDbContext db, IRealtime realtime, Hybrid
     {
         var now = clock.GetUtcNow();
         var today = RankingPeriods.QatarToday(now);
+        // Test departments (and their people) never appear in rankings.
         var members = await db.Set<Account>().AsNoTracking()
+            .Where(a => !a.Employee.Department.IsHidden)
             .Select(a => new { a.EmployeeId, a.Employee.DepartmentId })
             .ToListAsync(cancellationToken);
         var memberCounts = members.GroupBy(m => m.DepartmentId).ToDictionary(g => g.Key, g => g.Count());

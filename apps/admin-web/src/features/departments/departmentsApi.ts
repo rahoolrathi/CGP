@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { apiDelete, apiGet, apiSend } from '../../lib/apiClient';
+import { apiDelete, apiGet, apiSend, apiPut } from '../../lib/apiClient';
 
 const departmentSchema = z.object({
   id: z.string(),
   name: z.string(),
   employeeCount: z.number(),
   createdAt: z.string(),
+  isHidden: z.boolean().default(false),
 });
 
 export type Department = z.infer<typeof departmentSchema>;
@@ -32,6 +33,16 @@ export function useDeleteDepartment() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => apiDelete(`/departments/${id}`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: departmentsKey }),
+  });
+}
+
+/** A test department: hidden, with its people, from everyone in the app except admins. */
+export function useSetDepartmentHidden() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, hidden }: { id: string; hidden: boolean }) =>
+      apiPut(`/departments/${id}/hidden`, { hidden }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: departmentsKey }),
   });
 }

@@ -77,6 +77,12 @@ try
         return done ? 0 : 1;
     }
 
+    if (args.Length == 1 && args[0] == "list-non-numeric-ids")
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<CgbSteps.Api.Features.Employees.Services.ListNonNumericIdsCommand>().RunAsync(CancellationToken.None) ? 0 : 1;
+    }
+
     if (args.Length == 3 && args[0] == "rename-employee-id")
     {
         await using var scope = app.Services.CreateAsyncScope();
