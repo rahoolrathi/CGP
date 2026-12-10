@@ -184,12 +184,7 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
 
   const firstName = employee.fullName.split(' ')[0] ?? employee.fullName;
   const loading = health === 'checking' && !today;
-  /** Each tile opens its own part of History: today's day, the streak, or the chart on one metric. */
-  const openHistory = (focus: 'today' | 'streak' | 'chart', metric?: string) =>
-    router.navigate({
-      pathname: '/history',
-      params: { focus, at: String(Date.now()), ...(metric ? { metric } : {}) },
-    });
+  const openToday = () => router.push('/today');
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -249,13 +244,13 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
                   goal={goal}
                   shownSteps={shownSteps}
                   reached={reached}
-                  onPress={() => openHistory('today')}
+                  onPress={openToday}
                 />
                 <View style={styles.bentoSide}>
                   <StreakTile
                     count={streak}
                     week={streakWeek}
-                    onPress={() => openHistory('streak')}
+                    onPress={() => router.push('/streak')}
                   />
                   <RankTile
                     initials={initialsOf(employee.fullName)}
@@ -276,7 +271,7 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
                   value={format((today?.distanceMeters ?? 0) / 1000, 1)}
                   unit={t('home.units.km')}
                   label={t('home.metrics.distance')}
-                  onPress={() => openHistory('chart', 'distance')}
+                  onPress={openToday}
                 />
                 <MetricTile
                   icon="timer"
@@ -284,7 +279,7 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
                   value={format(today?.activeMinutes ?? 0)}
                   unit={t('home.units.min')}
                   label={t('home.metrics.active')}
-                  onPress={() => openHistory('chart', 'active')}
+                  onPress={openToday}
                 />
                 <MetricTile
                   icon="zap"
@@ -292,7 +287,7 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
                   value={format(today?.caloriesKcal ?? 0)}
                   unit={t('home.units.kcal')}
                   label={t('home.metrics.burned')}
-                  onPress={() => openHistory('chart', 'calories')}
+                  onPress={openToday}
                 />
               </View>
 
@@ -301,11 +296,7 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
                 <FoodCard />
               </View>
 
-              <WeekChart
-                days={chartDays}
-                goal={goal}
-                onPress={() => openHistory('chart', 'steps')}
-              />
+              <WeekChart days={chartDays} goal={goal} onPress={() => router.navigate('/history')} />
             </>
           )}
         </View>

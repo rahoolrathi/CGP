@@ -2493,5 +2493,27 @@
         "athlete": "رياضي"
       }
     }
+  },
+  "today": {
+    "title": "اليوم",
+    "toGo_zero": "باقي {{value}}",
+    "toGo_one": "باقي {{value}}",
+    "toGo_two": "باقي {{value}}",
+    "toGo_few": "باقي {{value}}",
+    "toGo_many": "باقي {{value}}",
+    "toGo_other": "باقي {{value}}",
+    "byHour": "الخطوات حسب الساعة",
+    "yesterday": "أمس",
+    "weekAverage": "متوسط ٧ أيام"
+  },
+  "streak": {
+    "title": "السلسلة",
+    "left_zero": "باقي {{value}}",
+    "left_one": "باقي {{value}}",
+    "left_two": "باقي {{value}}",
+    "left_few": "باقي {{value}}",
+    "left_many": "باقي {{value}}",
+    "left_other": "باقي {{value}}",
+    "locked": "مقفل"
   }
 }

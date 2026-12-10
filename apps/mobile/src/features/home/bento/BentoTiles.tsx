@@ -349,14 +349,16 @@ export function MetricTile({
   value: string;
   unit: string;
   label: string;
-  onPress: () => void;
+  /** Without it the tile is plain (e.g. on Today, where there is nowhere further to go). */
+  onPress?: () => void;
 }) {
   const { colors, scheme } = useTheme();
   return (
     <PressableScale
       onPress={onPress}
+      disabled={!onPress}
       pressedScale={0.97}
-      accessibilityRole="button"
+      accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityLabel={`${label}: ${value} ${unit}`}
       style={[styles.metric, cardSurface(colors, scheme)]}
     >

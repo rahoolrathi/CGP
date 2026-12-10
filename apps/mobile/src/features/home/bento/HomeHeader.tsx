@@ -6,10 +6,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { headerButtonStyle, MenuButton } from '../../../shared/navigation/MenuButton';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
-import { CoinIcon } from '../../../shared/ui/CoinIcon';
+import { CoinPill } from '../../../shared/coins/CoinPill';
 import { Icon } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
-import { Bone, Skeleton } from '../../../shared/ui/Skeleton';
 import { notificationsActions, useUnreadCount } from '../../notifications/data/notificationsStore';
 
 interface HomeHeaderProps {
@@ -22,7 +21,7 @@ interface HomeHeaderProps {
 
 /** Menu · greeting and first name · coin balance · bell. Mirrors in Arabic. */
 export function HomeHeader({ greeting, name, coins, offline, onCoins }: HomeHeaderProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { colors, scheme } = useTheme();
   const unread = useUnreadCount();
   const insets = useSafeAreaInsets();
@@ -59,30 +58,9 @@ export function HomeHeader({ greeting, name, coins, offline, onCoins }: HomeHead
         </Text>
       </View>
 
-      <PressableScale
-        onPress={onCoins}
-        accessibilityRole="button"
-        accessibilityLabel={
-          coins === null ? t('drawer.coins') : t('home.a11y.coins', { count: coins })
-        }
-        style={[styles.coins, { backgroundColor: colors.coinMuted }]}
-      >
-        <CoinIcon size={22} />
-        {coins === null ? (
-          <Skeleton>
-            <Bone w={28} h={12} r={6} />
-          </Skeleton>
-        ) : (
-          <Text
-            style={[
-              styles.coinText,
-              { color: colors.coin === palette.gold500 ? palette.gold700 : colors.coin },
-            ]}
-          >
-            {coins.toLocaleString(i18n.language)}
-          </Text>
-        )}
-      </PressableScale>
+      <View style={styles.coinGap}>
+        <CoinPill coins={coins} onPress={onCoins} />
+      </View>
 
       <PressableScale
         onPress={() => router.push('/notifications')}
@@ -125,17 +103,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   name: { fontSize: 20, lineHeight: 26, fontWeight: typography.weight.bold, letterSpacing: -0.3 },
-  coins: {
-    height: 36,
-    borderRadius: 18,
-    paddingStart: 6,
-    paddingEnd: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginEnd: 8,
-  },
-  coinText: { fontSize: 14, fontWeight: typography.weight.bold, fontVariant: ['tabular-nums'] },
+  coinGap: { marginEnd: 8 },
   dot: {
     position: 'absolute',
     top: 10,

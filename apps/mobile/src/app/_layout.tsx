@@ -85,6 +85,8 @@ function ThemedStack() {
             <Stack.Screen name="setup" options={{ animation: 'fade', gestureEnabled: false }} />
             <Stack.Screen name="profile" />
             <Stack.Screen name="profile/edit" />
+            <Stack.Screen name="today" />
+            <Stack.Screen name="streak" />
             <Stack.Screen name="water" />
             <Stack.Screen name="calories" />
             <Stack.Screen name="badges" />

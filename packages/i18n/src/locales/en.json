@@ -2347,5 +2347,19 @@
         "athlete": "Athlete"
       }
     }
+  },
+  "today": {
+    "title": "Today",
+    "toGo_one": "{{value}} to go",
+    "toGo_other": "{{value}} to go",
+    "byHour": "Steps by hour",
+    "yesterday": "Yesterday",
+    "weekAverage": "7-day average"
+  },
+  "streak": {
+    "title": "Streak",
+    "left_one": "{{value}} left",
+    "left_other": "{{value}} left",
+    "locked": "Locked"
   }
 }

@@ -1,4 +1,4 @@
-import { minTouchTarget, radius, spacing, typography } from '@cgb/ui-tokens';
+import { spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
 import { Icon } from '../ui/Icon';
 import { PressableScale } from '../ui/PressableScale';
+import { HEADER_BUTTON, headerButtonStyle } from './MenuButton';
 
 /** Header for pushed screens (opened from the menu): back button, title, optional end item. */
 export function ScreenHeader({
@@ -20,7 +21,7 @@ export function ScreenHeader({
   onBack?: () => boolean;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
 
   const goBack = () => {
@@ -40,9 +41,9 @@ export function ScreenHeader({
         onPress={goBack}
         accessibilityRole="button"
         accessibilityLabel={t('common.back')}
-        style={[styles.button, { backgroundColor: colors.surfaceMuted }]}
+        style={[styles.button, headerButtonStyle(colors, scheme)]}
       >
-        <Icon name="back" color={colors.primary} size={22} />
+        <Icon name="back" color={colors.textPrimary} size={22} strokeWidth={2.2} />
       </PressableScale>
       <Text
         style={[styles.title, { color: colors.textPrimary }]}
@@ -51,7 +52,7 @@ export function ScreenHeader({
       >
         {title}
       </Text>
-      {end ?? <View style={styles.button} />}
+      {end}
     </View>
   );
 }
@@ -60,16 +61,23 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: 16,
     paddingBottom: spacing.sm,
-    gap: spacing.md,
+    gap: 12,
   },
   button: {
-    width: minTouchTarget + 4,
-    height: minTouchTarget + 4,
-    borderRadius: radius.pill,
+    width: HEADER_BUTTON,
+    height: HEADER_BUTTON,
+    borderRadius: HEADER_BUTTON / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { flex: 1, textAlign: 'center', fontSize: 20, fontWeight: typography.weight.bold },
+  title: {
+    flex: 1,
+    minWidth: 0,
+    textAlign: 'left',
+    fontSize: 20,
+    letterSpacing: -0.3,
+    fontWeight: typography.weight.bold,
+  },
 });

@@ -26,7 +26,8 @@ export function WeekChart({
 }: {
   days: ChartDay[];
   goal: number;
-  onPress: () => void;
+  /** Without it the chart is plain (on History itself). */
+  onPress?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const { colors, scheme } = useTheme();
@@ -56,8 +57,9 @@ export function WeekChart({
   return (
     <PressableScale
       onPress={onPress}
+      disabled={!onPress}
       pressedScale={0.98}
-      accessibilityRole="button"
+      accessibilityRole={onPress ? 'button' : 'image'}
       accessibilityLabel={`${t('home.lastSevenDays')}: ${label}`}
       style={[styles.card, cardSurface(colors, scheme)]}
     >

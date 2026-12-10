@@ -1,4 +1,5 @@
 import {
+  aggregateGroupByDuration,
   aggregateRecord,
   getGrantedPermissions,
   getSdkStatus,
@@ -150,4 +151,26 @@ async function manualStepsIn(timeRangeFilter: {
     pageToken = page.pageToken || undefined;
   } while (pageToken);
   return total;
+}
+
+/**
+ * Today's steps per hour, index 0 = midnight Qatar time, up to the current hour. Hourly totals
+ * are for the chart only (the daily total, with manual entries taken off, is what counts).
+ */
+export async function readHourlySteps(day: QatarDay): Promise<number[]> {
+  const hours = Array.from({ length: 24 }, () => 0);
+  const groups = await aggregateGroupByDuration({
+    recordType: 'Steps',
+    timeRangeFilter: {
+      operator: 'between',
+      startTime: day.start.toISOString(),
+      endTime: day.end.toISOString(),
+    },
+    timeRangeSlicer: { duration: 'HOURS', length: 1 },
+  });
+  for (const group of groups) {
+    const index = Math.floor((Date.parse(group.startTime) - day.start.getTime()) / 3_600_000);
+    if (index >= 0 && index < 24) hours[index] = group.result.COUNT_TOTAL;
+  }
+  return hours;
 }

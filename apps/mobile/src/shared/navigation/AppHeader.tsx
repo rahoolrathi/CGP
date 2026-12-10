@@ -63,7 +63,7 @@ export function AppHeader({
     >
       <MenuButton overlay={overlay} tourTarget={tourTarget} />
 
-      <View style={styles.center}>
+      <View style={title ? styles.start : styles.center}>
         {title ? (
           <Animated.Text
             style={[styles.title, { color: colors.textPrimary, opacity: titleOpacity ?? 1 }]}
@@ -173,9 +173,9 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: 16,
     paddingBottom: spacing.sm,
-    gap: spacing.md,
+    gap: 12,
   },
   button: {
     width: HEADER_BUTTON,
@@ -185,6 +185,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  start: { flex: 1, minWidth: 0, alignItems: 'flex-start', justifyContent: 'center' },
   accessory: {
     position: 'absolute',
     top: 0,
@@ -194,5 +195,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { flexShrink: 1, fontSize: 20, fontWeight: typography.weight.bold },
+  title: {
+    flexShrink: 1,
+    fontSize: 20,
+    letterSpacing: -0.3,
+    fontWeight: typography.weight.bold,
+    textAlign: 'left',
+  },
 });

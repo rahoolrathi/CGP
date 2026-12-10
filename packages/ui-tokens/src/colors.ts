@@ -46,6 +46,8 @@ export interface ThemeColors {
   primary: string;
   onPrimary: string;
   primaryMuted: string;
+  /** Lightest brand tint: goal bar tracks, missed calendar days, soft buttons. */
+  primarySoft: string;
   coin: string;
   coinMuted: string;
   /** Top and bottom of the branded header gradient. */
@@ -71,6 +73,7 @@ export const colors: Record<ColorScheme, ThemeColors> = {
     primary: palette.maroon500,
     onPrimary: palette.neutral0,
     primaryMuted: palette.maroon100,
+    primarySoft: palette.maroon50,
     coin: palette.gold500,
     coinMuted: palette.gold100,
     heroStart: palette.maroon700,
@@ -91,6 +94,7 @@ export const colors: Record<ColorScheme, ThemeColors> = {
     primary: palette.maroon300,
     onPrimary: palette.neutral900,
     primaryMuted: palette.maroon700,
+    primarySoft: palette.maroon900,
     coin: palette.gold300,
     coinMuted: '#3B3220',
     heroStart: palette.maroon900,
