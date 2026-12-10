@@ -2284,5 +2284,53 @@
       "title": "Log your meal",
       "body": "Add what you ate so today's total stays right."
     }
+  },
+  "setup": {
+    "stepOf": "Step {{n}} of {{total}}",
+    "later": "Later",
+    "continue": "Continue",
+    "health": {
+      "title": "Count your steps",
+      "connect": "Connect",
+      "install": "Get Health Connect",
+      "connected": "Connected",
+      "readOnly": "Read only · via Health Connect",
+      "items": {
+        "steps": "Steps",
+        "distance": "Distance",
+        "active": "Active",
+        "calories": "Calories"
+      }
+    },
+    "notify": {
+      "title": "Stay in the loop",
+      "allow": "Allow",
+      "on": "Notifications on",
+      "items": {
+        "goal": "Goal reached",
+        "kudos": "A colleague sent you kudos",
+        "rank": "Your department moved up"
+      },
+      "when": {
+        "now": "now",
+        "minutes": "2m",
+        "hour": "1h"
+      }
+    },
+    "goal": {
+      "title": "Daily goal",
+      "perDay": "steps / day",
+      "start": "Start walking",
+      "less": "Fewer steps",
+      "more": "More steps",
+      "a11y": "{{steps}} steps a day",
+      "thousands": "{{n}}k",
+      "level": {
+        "easy": "Easy start",
+        "steady": "Steady",
+        "active": "Active",
+        "athlete": "Athlete"
+      }
+    }
   }
 }

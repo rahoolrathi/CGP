@@ -13,7 +13,8 @@ type PreferenceKey =
   | 'toursSeen'
   | 'completeProfile'
   | 'notificationsSeenAt'
-  | 'appConfig';
+  | 'appConfig'
+  | 'setupDone';
 
 const store = createMMKV({ id: 'cgb-preferences' });
 

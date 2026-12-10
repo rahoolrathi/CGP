@@ -1,13 +1,23 @@
+import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import { useSession } from '../../features/auth/data/session';
+import { useSetupDone } from '../../features/setup/setupStore';
 import { useTheme } from '../../shared/theme/ThemeProvider';
 import { DrawerProvider, useDrawer } from '../../shared/navigation/DrawerContext';
 import { SideDrawer } from '../../shared/navigation/SideDrawer';
 import { TabBar } from '../../shared/navigation/TabBar';
 
 export default function TabsLayout() {
+  const { employee } = useSession();
+  // First run after sign-in: the short setup comes before Home.
+  if (!useSetupDone(employee?.id)) return <Redirect href="/setup" />;
+  return <SignedInTabs />;
+}
+
+function SignedInTabs() {
   const { t } = useTranslation();
   const { colors } = useTheme();
 

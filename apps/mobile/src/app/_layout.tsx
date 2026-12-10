@@ -82,6 +82,7 @@ function ThemedStack() {
         >
           <Stack.Protected guard={signedIn}>
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="setup" options={{ animation: 'fade', gestureEnabled: false }} />
             <Stack.Screen name="profile" />
             <Stack.Screen name="profile/edit" />
             <Stack.Screen name="water" />
