@@ -1,0 +1,69 @@
+name: Client APK
+
+# Builds the standalone client APK (no Metro needed), signed with the debug key and pointed at
+# the live API, and attaches it to the run as a downloadable artifact. Run it by hand:
+# Actions -> Client APK -> Run workflow.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: client-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      NODE_ENV: production
+      EXPO_PUBLIC_API_URL: https://cgb-steps-api-production.up.railway.app
+      EXPO_PUBLIC_CONFIG_URL: https://cgbsteps.cgbsteps.workers.dev/app-config.json
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Firebase config
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "::error::Add the GOOGLE_SERVICES_JSON_BASE64 secret first"; exit 1
+          fi
+          echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > apps/mobile/google-services.json
+
+      - name: Generate the Android project
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build
+        working-directory: apps/mobile/android
+        run: >
+          ./gradlew assembleRelease --no-daemon
+          -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+          -PCGB_UPLOAD_STORE_FILE=debug.keystore
+          -PCGB_UPLOAD_KEY_ALIAS=androiddebugkey
+          -PCGB_UPLOAD_STORE_PASSWORD=android
+          -PCGB_UPLOAD_KEY_PASSWORD=android
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cgb-steps-apk
+          path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 14
