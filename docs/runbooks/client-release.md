@@ -103,6 +103,15 @@ name the new admin. Keep at least one admin account you can sign in with.
    They sign up in the app, then sign in to the admin site, where they must set up the
    authenticator (TOTP) on first sign-in.
 
+4. Testers: put them in the hidden **Testing** department. Hidden departments are left out of
+   rankings, kudos and challenges for real employees. Add one to the roster with:
+
+   ```powershell
+   dotnet run -- add-employee <EmployeeID> <work email> "<Full Name>" Testing
+   ```
+
+   They then sign up in the app like anyone else (the code goes to that email).
+
 ## 5. Pre-launch settings (Railway → API → Variables)
 
 - `LOG_CODES` = `false` (or remove it): sign-up codes must never appear in logs.
