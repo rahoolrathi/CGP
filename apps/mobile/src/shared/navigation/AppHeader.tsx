@@ -1,4 +1,4 @@
-import { minTouchTarget, radius, spacing, typography } from '@cgb/ui-tokens';
+import { radius, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,8 +9,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { BrandMark } from '../ui/BrandMark';
 import { Icon } from '../ui/Icon';
 import { PressableScale } from '../ui/PressableScale';
-import { tourRef } from '../../features/tour/tourStore';
-import { useDrawer } from './DrawerContext';
+import { headerButtonStyle, HEADER_BUTTON, MenuButton } from './MenuButton';
 import {
   notificationsActions,
   useUnreadCount,
@@ -44,7 +43,6 @@ export function AppHeader({
 }: AppHeaderProps) {
   const { t } = useTranslation();
   const { colors, scheme } = useTheme();
-  const { open } = useDrawer();
   const unread = useUnreadCount();
 
   useEffect(() => {
@@ -52,12 +50,8 @@ export function AppHeader({
   }, []);
   const insets = useSafeAreaInsets();
 
-  const buttonBackground = overlay
-    ? scheme === 'dark'
-      ? 'rgba(255,255,255,0.14)'
-      : 'rgba(255,255,255,0.75)'
-    : colors.surfaceMuted;
-  const iconColor = overlay && scheme === 'dark' ? colors.onHero : colors.primary;
+  const buttonLook = headerButtonStyle(colors, scheme, overlay);
+  const iconColor = overlay && scheme === 'dark' ? colors.onHero : colors.textPrimary;
 
   return (
     <View
@@ -67,15 +61,7 @@ export function AppHeader({
         !overlay && { backgroundColor: colors.background },
       ]}
     >
-      <PressableScale
-        ref={tourTarget ? tourRef('home.menu') : undefined}
-        onPress={open}
-        accessibilityRole="button"
-        accessibilityLabel={t('drawer.open')}
-        style={[styles.button, { backgroundColor: buttonBackground }]}
-      >
-        <Icon name="menu" color={iconColor} size={24} />
-      </PressableScale>
+      <MenuButton overlay={overlay} tourTarget={tourTarget} />
 
       <View style={styles.center}>
         {title ? (
@@ -105,10 +91,10 @@ export function AppHeader({
             ? `${t('features.notifications')}, ${t('notifications.unreadCount', { count: unread })}`
             : t('features.notifications')
         }
-        style={[styles.button, { backgroundColor: buttonBackground }]}
+        style={[styles.button, buttonLook]}
       >
-        <Icon name="bell" color={iconColor} size={24} />
-        <UnreadBadge count={unread} ring={overlay ? colors.surface : colors.surfaceMuted} />
+        <Icon name="bell" color={iconColor} size={20} />
+        <UnreadBadge count={unread} ring={colors.surface} />
       </PressableScale>
     </View>
   );
@@ -192,8 +178,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   button: {
-    width: minTouchTarget + 4,
-    height: minTouchTarget + 4,
+    width: HEADER_BUTTON,
+    height: HEADER_BUTTON,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',

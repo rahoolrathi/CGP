@@ -606,9 +606,11 @@ interface IconProps {
   color: ColorValue;
   size?: number;
   strokeWidth?: number;
+  /** Fills closed shapes, e.g. a solid flame. */
+  fill?: ColorValue;
 }
 
-export function Icon({ name, color, size = 24, strokeWidth = 2 }: IconProps) {
+export function Icon({ name, color, size = 24, strokeWidth = 2, fill = 'none' }: IconProps) {
   const mirror = I18nManager.isRTL && directional.has(name);
 
   return (
@@ -616,7 +618,7 @@ export function Icon({ name, color, size = 24, strokeWidth = 2 }: IconProps) {
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={fill}
       stroke={color}
       strokeWidth={strokeWidth}
       strokeLinecap="round"

@@ -4,14 +4,13 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useDrawer } from '../../../shared/navigation/DrawerContext';
+import { headerButtonStyle, MenuButton } from '../../../shared/navigation/MenuButton';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { CoinIcon } from '../../../shared/ui/CoinIcon';
 import { Icon } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
 import { Bone, Skeleton } from '../../../shared/ui/Skeleton';
 import { notificationsActions, useUnreadCount } from '../../notifications/data/notificationsStore';
-import { tourRef } from '../../tour/tourStore';
 
 interface HomeHeaderProps {
   greeting: string;
@@ -24,8 +23,7 @@ interface HomeHeaderProps {
 /** Menu · greeting and first name · coin balance · bell. Mirrors in Arabic. */
 export function HomeHeader({ greeting, name, coins, offline, onCoins }: HomeHeaderProps) {
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
-  const { open } = useDrawer();
+  const { colors, scheme } = useTheme();
   const unread = useUnreadCount();
   const insets = useSafeAreaInsets();
 
@@ -35,15 +33,7 @@ export function HomeHeader({ greeting, name, coins, offline, onCoins }: HomeHead
 
   return (
     <View style={[styles.row, { paddingTop: insets.top + spacing.sm }]}>
-      <PressableScale
-        ref={tourRef('home.menu')}
-        onPress={open}
-        accessibilityRole="button"
-        accessibilityLabel={t('drawer.open')}
-        style={[styles.round, { backgroundColor: colors.surfaceMuted }]}
-      >
-        <Icon name="menu" color={colors.primary} size={24} />
-      </PressableScale>
+      <MenuButton tourTarget />
 
       <View style={styles.greeting}>
         <View style={styles.greetingLine}>
@@ -102,9 +92,9 @@ export function HomeHeader({ greeting, name, coins, offline, onCoins }: HomeHead
             ? `${t('features.notifications')}, ${t('notifications.unreadCount', { count: unread })}`
             : t('features.notifications')
         }
-        style={[styles.round, { backgroundColor: colors.surfaceMuted }]}
+        style={[styles.round, headerButtonStyle(colors, scheme)]}
       >
-        <Icon name="bell" color={colors.primary} size={24} />
+        <Icon name="bell" color={colors.textPrimary} size={20} />
         {unread > 0 && (
           <View
             style={[styles.dot, { backgroundColor: palette.ember400, borderColor: colors.surface }]}
