@@ -28,6 +28,7 @@ import { BrandBackdrop } from './ui/BrandBackdrop';
 import { ErrorBanner, Floating, HeroChip, HeroRing, LanguagePill } from './ui/parts';
 import { PrimaryButton } from './ui/PrimaryButton';
 import { useKeyboardHeight } from '../../shared/useKeyboardHeight';
+import { cleanEmployeeId } from './data/employeeId';
 
 const HERO_HEIGHT = 330;
 
@@ -229,12 +230,14 @@ export function SignInScreen() {
               label={t('auth.fields.employeeId')}
               value={employeeId}
               onChangeText={(value) => {
-                setEmployeeId(value.toUpperCase());
+                setEmployeeId(cleanEmployeeId(value));
                 setError(null);
               }}
-              autoCapitalize="characters"
+              autoCapitalize="none"
+              keyboardType="number-pad"
               autoCorrect={false}
               autoComplete="username"
+              maxLength={20}
               textContentType="username"
               returnKeyType="next"
               onSubmitEditing={() => passwordRef.current?.focus()}

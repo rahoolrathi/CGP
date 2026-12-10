@@ -41,6 +41,7 @@ import { PasswordChecklist } from './ui/PasswordChecklist';
 import { ErrorBanner, GlassButton } from './ui/parts';
 import { PrimaryButton } from './ui/PrimaryButton';
 import { StepTracker } from './ui/StepTracker';
+import { cleanEmployeeId } from './data/employeeId';
 
 type Step = 'details' | 'code' | 'password' | 'done';
 const STEP_INDEX: Record<Step, number> = { details: 0, code: 1, password: 2, done: 3 };
@@ -271,8 +272,9 @@ export function CodeFlowScreen({ purpose }: { purpose: VerificationPurpose }) {
                   icon="idCard"
                   label={t('auth.fields.employeeId')}
                   value={employeeId}
-                  onChangeText={(value) => setEmployeeId(value.toUpperCase().trim())}
-                  autoCapitalize="characters"
+                  onChangeText={(value) => setEmployeeId(cleanEmployeeId(value))}
+                  autoCapitalize="none"
+                  keyboardType="number-pad"
                   autoCorrect={false}
                   maxLength={20}
                   returnKeyType="next"

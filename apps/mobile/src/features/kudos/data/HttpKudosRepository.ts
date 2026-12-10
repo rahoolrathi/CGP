@@ -12,6 +12,21 @@ import {
   type ReactionTarget,
 } from './model';
 
+/**
+ * Posts written before the server stripped HTML may still hold tags like <b> or <script>:
+ * show them as plain text (tags removed, common entities decoded), never as markup.
+ */
+const plainText = z.string().transform((value) =>
+  value
+    .replace(/<[^>]*>/g, '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
+    .trim(),
+);
+
 /*
  * Planned API contract (all under /api/v1, JSON, RFC 7807 errors with a `code`):
  *   GET    /kudos/wallet                         -> Wallet
@@ -45,7 +60,7 @@ const reactionSchema = z.object({
 const commentSchema = z.object({
   id: z.string(),
   author: colleagueSchema,
-  text: z.string(),
+  text: plainText,
   createdAt: z.string(),
   reactions: z.array(reactionSchema),
 });
@@ -70,7 +85,7 @@ const postSchema = z.object({
   author: colleagueSchema,
   recipients: z.array(colleagueSchema),
   value: z.enum(kudosValues),
-  message: z.string(),
+  message: plainText,
   sticker: z.enum(stickerIds).nullable(),
   coins: z.number().int().nonnegative(),
   split: z.enum(['equal', 'custom']),

@@ -11,6 +11,7 @@ import { PressableScale } from '../../shared/ui/PressableScale';
 import { sessionEnd } from '../auth/data/sessionEnd';
 import { AuthField, RevealButton } from '../auth/ui/AuthField';
 import { ErrorBanner } from '../auth/ui/parts';
+import { useKeyboardHeight } from '../../shared/useKeyboardHeight';
 
 type Failure = 'password' | 'admin' | 'network' | null;
 
@@ -64,6 +65,7 @@ export function DeleteAccountSheet({
   };
 
   const points = ['steps', 'social', 'roster'] as const;
+  const keyboard = useKeyboardHeight();
 
   return (
     <BottomSheet visible={visible} onClose={busy ? () => undefined : onClose}>
@@ -74,16 +76,20 @@ export function DeleteAccountSheet({
         <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
           {t('settings.deleteAccount.title')}
         </Text>
-        <View style={styles.points}>
-          {points.map((p) => (
-            <View key={p} style={styles.point}>
-              <View style={[styles.dot, { backgroundColor: colors.danger }]} />
-              <Text style={[styles.pointText, { color: colors.textSecondary }]}>
-                {t(`settings.deleteAccount.${p}`)}
-              </Text>
-            </View>
-          ))}
-        </View>
+        {/* With the keyboard up there is little room: drop the list so the error and the
+            button stay visible above it. */}
+        {keyboard === 0 && (
+          <View style={styles.points}>
+            {points.map((p) => (
+              <View key={p} style={styles.point}>
+                <View style={[styles.dot, { backgroundColor: colors.danger }]} />
+                <Text style={[styles.pointText, { color: colors.textSecondary }]}>
+                  {t(`settings.deleteAccount.${p}`)}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
         {failure ? (
           <ErrorBanner message={t(`settings.deleteAccount.errors.${failure}`)} shakeKey={shake} />
         ) : null}

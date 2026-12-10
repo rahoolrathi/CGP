@@ -85,7 +85,8 @@
           "color": "#8A1538",
           "defaultChannel": "default"
         }
-      ]
+      ],
+      "./plugins/withFontScaleConfigChanges"
     ],
     "experiments": {
       "typedRoutes": true

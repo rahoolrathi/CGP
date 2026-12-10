@@ -27,6 +27,7 @@ internal static class AuthExtensions
         services.AddScoped<SignInThrottle>();
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<MakeAdminCommand>();
+        services.AddScoped<CgbSteps.Api.Features.Employees.Services.RenameEmployeeIdCommand>();
         services.AddScoped<Features.Employees.Services.AddEmployeeCommand>();
         services.AddMemoryCache();
         services.AddSingleton<DeviceSessionGuard>();

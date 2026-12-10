@@ -77,6 +77,13 @@ try
         return done ? 0 : 1;
     }
 
+    if (args.Length == 3 && args[0] == "rename-employee-id")
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var done = await scope.ServiceProvider.GetRequiredService<CgbSteps.Api.Features.Employees.Services.RenameEmployeeIdCommand>().RunAsync(args[1], args[2], CancellationToken.None);
+        return done ? 0 : 1;
+    }
+
     if (args.Length == 2 && args[0] == "make-admin")
     {
         await using var scope = app.Services.CreateAsyncScope();

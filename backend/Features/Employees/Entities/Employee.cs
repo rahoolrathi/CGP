@@ -44,6 +44,9 @@ public sealed class Employee
         CreatedAt = now,
     };
 
+    /// <summary>Corrects the roster ID; everything else links by <see cref="Id"/>.</summary>
+    public void ChangeEmployeeId(string employeeId) => EmployeeId = employeeId;
+
     public void ChangeDepartment(Guid departmentId) => DepartmentId = departmentId;
 
     public void SetAdminOnSignUp(bool admin) => AdminOnSignUp = admin;
