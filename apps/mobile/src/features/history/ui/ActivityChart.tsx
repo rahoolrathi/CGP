@@ -38,6 +38,8 @@ interface ActivityChartProps {
   weekStart: string;
   onChangeWeek: (by: number) => void;
   onOpenDay: (date: string) => void;
+  /** Opened from a Home tile: show this metric. `at` changes on each tap. */
+  focus?: { metric: Metric; at: string } | null;
 }
 
 /** Bar chart of one metric by week (tap a bar) or by month (drag across the bars). */
@@ -50,13 +52,20 @@ export function ActivityChart({
   weekStart,
   onChangeWeek,
   onOpenDay,
+  focus = null,
 }: ActivityChartProps) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const { colors, scheme } = useTheme();
   const dark = scheme === 'dark';
-  const [metric, setMetric] = useState<Metric>('steps');
+  const [metric, setMetric] = useState<Metric>(focus?.metric ?? 'steps');
   const [view, setView] = useState<ChartView>('week');
+  const [focusAt, setFocusAt] = useState(focus?.at ?? null);
+  if (focus && focus.at !== focusAt) {
+    setFocusAt(focus.at);
+    setMetric(focus.metric);
+    setView('week');
+  }
   const [picked, setPicked] = useState<string | null>(null);
   const [plotWidth, setPlotWidth] = useState(0);
 

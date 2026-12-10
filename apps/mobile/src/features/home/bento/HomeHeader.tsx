@@ -2,14 +2,14 @@ import { palette, spacing, typography } from '@cgb/ui-tokens';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { I18nManager, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDrawer } from '../../../shared/navigation/DrawerContext';
 import { useTheme } from '../../../shared/theme/ThemeProvider';
 import { CoinIcon } from '../../../shared/ui/CoinIcon';
 import { Icon } from '../../../shared/ui/Icon';
 import { PressableScale } from '../../../shared/ui/PressableScale';
+import { Bone, Skeleton } from '../../../shared/ui/Skeleton';
 import { notificationsActions, useUnreadCount } from '../../notifications/data/notificationsStore';
 import { tourRef } from '../../tour/tourStore';
 
@@ -40,9 +40,9 @@ export function HomeHeader({ greeting, name, coins, offline, onCoins }: HomeHead
         onPress={open}
         accessibilityRole="button"
         accessibilityLabel={t('drawer.open')}
-        style={[styles.round, { backgroundColor: colors.surface }]}
+        style={[styles.round, { backgroundColor: colors.surfaceMuted }]}
       >
-        <MenuGlyph color={colors.textPrimary} />
+        <Icon name="menu" color={colors.primary} size={24} />
       </PressableScale>
 
       <View style={styles.greeting}>
@@ -72,18 +72,26 @@ export function HomeHeader({ greeting, name, coins, offline, onCoins }: HomeHead
       <PressableScale
         onPress={onCoins}
         accessibilityRole="button"
-        accessibilityLabel={t('home.a11y.coins', { count: coins ?? 0 })}
+        accessibilityLabel={
+          coins === null ? t('drawer.coins') : t('home.a11y.coins', { count: coins })
+        }
         style={[styles.coins, { backgroundColor: colors.coinMuted }]}
       >
         <CoinIcon size={22} />
-        <Text
-          style={[
-            styles.coinText,
-            { color: colors.coin === palette.gold500 ? palette.gold700 : colors.coin },
-          ]}
-        >
-          {coins === null ? '–' : coins.toLocaleString(i18n.language)}
-        </Text>
+        {coins === null ? (
+          <Skeleton>
+            <Bone w={28} h={12} r={6} />
+          </Skeleton>
+        ) : (
+          <Text
+            style={[
+              styles.coinText,
+              { color: colors.coin === palette.gold500 ? palette.gold700 : colors.coin },
+            ]}
+          >
+            {coins.toLocaleString(i18n.language)}
+          </Text>
+        )}
       </PressableScale>
 
       <PressableScale
@@ -94,9 +102,9 @@ export function HomeHeader({ greeting, name, coins, offline, onCoins }: HomeHead
             ? `${t('features.notifications')}, ${t('notifications.unreadCount', { count: unread })}`
             : t('features.notifications')
         }
-        style={[styles.round, { backgroundColor: colors.surface }]}
+        style={[styles.round, { backgroundColor: colors.surfaceMuted }]}
       >
-        <Icon name="bell" color={colors.textPrimary} size={20} />
+        <Icon name="bell" color={colors.primary} size={24} />
         {unread > 0 && (
           <View
             style={[styles.dot, { backgroundColor: palette.ember400, borderColor: colors.surface }]}
@@ -104,16 +112,6 @@ export function HomeHeader({ greeting, name, coins, offline, onCoins }: HomeHead
         )}
       </PressableScale>
     </View>
-  );
-}
-
-/** Two lines, the shorter one on the start side; mirrored in Arabic. */
-function MenuGlyph({ color }: { color: string }) {
-  const short = I18nManager.isRTL ? 'M11 15h9' : 'M4 15h9';
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-      <Path d={`M4 9h16 ${short}`} stroke={color} strokeWidth={2.2} strokeLinecap="round" />
-    </Svg>
   );
 }
 

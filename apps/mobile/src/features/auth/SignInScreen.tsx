@@ -53,8 +53,12 @@ export function SignInScreen() {
 
   // When the keyboard opens, bring the fields and the Sign in button above it.
   useEffect(() => {
-    if (keyboard > 0)
-      requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
+    // Closed again: back to the top, since the screen does not scroll without it.
+    requestAnimationFrame(() =>
+      keyboard > 0
+        ? scrollRef.current?.scrollToEnd({ animated: true })
+        : scrollRef.current?.scrollTo({ y: 0, animated: true }),
+    );
   }, [keyboard]);
   // Fingerprint sign-in is set up on this phone for this employee.
   const [bioId, setBioId] = useState(() => (biometric.supported() ? biometric.employeeId() : null));
@@ -165,6 +169,9 @@ export function SignInScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         bounces={false}
+        // Fits the screen as it is; scrolls only while the keyboard takes up room.
+        scrollEnabled={keyboard > 0}
+        overScrollMode="never"
         scrollEventThrottle={32}
         onScroll={(event) => {
           const past = event.nativeEvent.contentOffset.y > 2;
@@ -334,7 +341,7 @@ export function SignInScreen() {
         </View>
       </ScrollView>
       {/* The hero scrolls up when the keyboard opens; keep it from sliding under the clock. */}
-      {scrolled && (
+      {(scrolled || keyboard > 0) && (
         <View pointerEvents="none" style={[styles.statusScrim, { height: insets.top }]} />
       )}
       <BiometricOfferSheet

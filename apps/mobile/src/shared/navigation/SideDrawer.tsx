@@ -33,6 +33,7 @@ import { useReduceMotion } from '../useReduceMotion';
 import { useDrawer } from './DrawerContext';
 import { featureIcons } from './features';
 import { useCoinBalance } from '../coins/coinBalance';
+import { Bone, Skeleton } from '../ui/Skeleton';
 
 interface MenuItem {
   key: string;
@@ -236,23 +237,23 @@ export function SideDrawer() {
     );
   };
 
-  const stats: { icon: IconName; ink: string; value: string; label: string }[] = [
+  const stats: { icon: IconName; ink: string; value: string | null; label: string }[] = [
     {
       icon: 'footprints',
       ink: palette.neutral0,
-      value: todaySteps === null ? '—' : format(todaySteps),
+      value: todaySteps === null ? null : format(todaySteps),
       label: t('drawer.steps'),
     },
     {
       icon: 'flame',
       ink: '#FDBA74',
-      value: streak === null ? '—' : format(streak),
+      value: streak === null ? null : format(streak),
       label: t('drawer.streak'),
     },
     {
       icon: 'coins',
       ink: palette.gold300,
-      value: coins === null ? '—' : format(coins),
+      value: coins === null ? null : format(coins),
       label: t('drawer.coins'),
     },
   ];
@@ -349,11 +350,17 @@ export function SideDrawer() {
                 key={s.label}
                 style={[styles.stat, compact && styles.statCompact]}
                 accessible
-                accessibilityLabel={`${s.label}: ${s.value}`}
+                accessibilityLabel={s.value === null ? s.label : `${s.label}: ${s.value}`}
               >
                 <View style={styles.statValueRow}>
                   <Icon name={s.icon} color={s.ink} size={14} strokeWidth={2.4} />
-                  <Text style={styles.statValue}>{s.value}</Text>
+                  {s.value === null ? (
+                    <Skeleton>
+                      <Bone w={30} h={14} r={7} onDark />
+                    </Skeleton>
+                  ) : (
+                    <Text style={styles.statValue}>{s.value}</Text>
+                  )}
                 </View>
                 <Text style={styles.statLabel}>{s.label}</Text>
               </View>
