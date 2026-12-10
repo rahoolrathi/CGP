@@ -139,7 +139,8 @@
       "steps": "Steps",
       "ranking": "Ranking",
       "ofGoal": "of goal",
-      "walkToRank": "Walk to rank"
+      "walkToRank": "Walk to rank",
+      "rankHidden": "Hidden"
     },
     "banners": {
       "goal": {

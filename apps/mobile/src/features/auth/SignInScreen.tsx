@@ -49,6 +49,7 @@ export function SignInScreen() {
   const passwordRef = useRef<TextInputInstance>(null);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const keyboard = useKeyboardHeight();
+  const [scrolled, setScrolled] = useState(false);
 
   // When the keyboard opens, bring the fields and the Sign in button above it.
   useEffect(() => {
@@ -164,6 +165,11 @@ export function SignInScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         bounces={false}
+        scrollEventThrottle={32}
+        onScroll={(event) => {
+          const past = event.nativeEvent.contentOffset.y > 2;
+          if (past !== scrolled) setScrolled(past);
+        }}
       >
         <View
           style={[styles.hero, { height: HERO_HEIGHT + insets.top, paddingTop: insets.top + 12 }]}
@@ -327,6 +333,10 @@ export function SignInScreen() {
           </View>
         </View>
       </ScrollView>
+      {/* The hero scrolls up when the keyboard opens; keep it from sliding under the clock. */}
+      {scrolled && (
+        <View pointerEvents="none" style={[styles.statusScrim, { height: insets.top }]} />
+      )}
       <BiometricOfferSheet
         visible={offer !== null}
         busy={enabling}
@@ -339,6 +349,13 @@ export function SignInScreen() {
 
 const styles = StyleSheet.create({
   hero: { overflow: 'hidden', paddingHorizontal: 20 },
+  statusScrim: {
+    position: 'absolute',
+    top: 0,
+    start: 0,
+    end: 0,
+    backgroundColor: palette.maroon500,
+  },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   ringWrap: { alignItems: 'center', marginTop: 18 },
   chip: { position: 'absolute' },

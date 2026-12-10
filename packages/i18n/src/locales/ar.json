@@ -143,7 +143,8 @@
       "steps": "الخطوات",
       "ranking": "الترتيب",
       "ofGoal": "من الهدف",
-      "walkToRank": "امشِ لتظهر"
+      "walkToRank": "امشِ لتظهر",
+      "rankHidden": "مخفي"
     },
     "banners": {
       "goal": {

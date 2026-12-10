@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../shared/theme/ThemeProvider';
 import { Icon, type IconName } from '../../shared/ui/Icon';
 import { PressableScale } from '../../shared/ui/PressableScale';
+import { Bone, Skeleton } from '../../shared/ui/Skeleton';
 import { tourRef, type TourNode } from '../tour/tourStore';
 import { DISPLAY_FONT_MULTIPLIER, useResponsive } from '../../shared/useResponsive';
 import { GoalRing } from './GoalRing';
@@ -10,7 +11,8 @@ import { GoalRing } from './GoalRing';
 interface StatPillProps {
   steps: string;
   stepsLabel: string;
-  rank: string;
+  /** null while it loads. */
+  rank: string | null;
   rankLabel: string;
   onRankPress: () => void;
   onStepsPress: () => void;
@@ -105,7 +107,7 @@ function Stat({
   targetRef,
 }: {
   icon: IconName;
-  value: string;
+  value: string | null;
   label: string;
   onPress?: () => void;
   targetRef?: (node: TourNode | null) => void;
@@ -121,14 +123,20 @@ function Stat({
       >
         <Icon name={icon} color={colors.primary} size={18} />
       </View>
-      <Text
-        style={[styles.value, { color: colors.textPrimary }]}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        maxFontSizeMultiplier={DISPLAY_FONT_MULTIPLIER}
-      >
-        {value}
-      </Text>
+      {value === null ? (
+        <Skeleton style={styles.valueBone}>
+          <Bone w={44} h={20} r={6} />
+        </Skeleton>
+      ) : (
+        <Text
+          style={[styles.value, { color: colors.textPrimary }]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          maxFontSizeMultiplier={DISPLAY_FONT_MULTIPLIER}
+        >
+          {value}
+        </Text>
+      )}
       <Text
         style={[styles.label, { color: colors.primary }]}
         numberOfLines={1}
@@ -145,13 +153,17 @@ function Stat({
       ref={targetRef}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${label}: ${value}`}
+      accessibilityLabel={value === null ? label : `${label}: ${value}`}
       style={styles.stat}
     >
       {content}
     </PressableScale>
   ) : (
-    <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value}`}>
+    <View
+      style={styles.stat}
+      accessible
+      accessibilityLabel={value === null ? label : `${label}: ${value}`}
+    >
       {content}
     </View>
   );
@@ -181,6 +193,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 0,
   },
+  valueBone: { height: 26, justifyContent: 'center' },
   value: {
     fontSize: 20,
     fontWeight: typography.weight.bold,

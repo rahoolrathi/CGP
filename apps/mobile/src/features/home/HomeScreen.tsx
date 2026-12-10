@@ -54,12 +54,14 @@ export function HomeScreen({ employee }: { employee: CurrentEmployee }) {
   const { colors, scheme } = useTheme();
   const { health, days, today, refresh, connect } = useActivity(employee.id);
   const { profile } = useProfileState();
-  const rank =
-    profile && !profile.settings.hideSteps && profile.stats.rank !== null
-      ? `#${profile.stats.rank.toLocaleString(i18n.language)}`
-      : profile && !profile.settings.hideSteps
-        ? t('home.pill.walkToRank')
-        : '—';
+  // null while the profile loads: the tile shows a placeholder, never a dash.
+  const rank = !profile
+    ? null
+    : profile.settings.hideSteps
+      ? t('home.pill.rankHidden')
+      : profile.stats.rank !== null
+        ? `#${profile.stats.rank.toLocaleString(i18n.language)}`
+        : t('home.pill.walkToRank');
   const [refreshing, setRefreshing] = useState(false);
   const announcements = useAnnouncements();
   const pinned = announcements.items.find((a) => a.pinned && !a.dismissed);

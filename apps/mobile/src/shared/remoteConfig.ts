@@ -40,20 +40,45 @@ function hostOf(url: string): string {
   return /^https?:\/\/([^/:?#]+)/i.exec(url)?.[1]?.toLowerCase() ?? '';
 }
 
-function allowedApi(url: string): boolean {
-  const host = hostOf(url);
+/**
+ * The whole address, spelled out: https, a plain host name, an optional port and a simple path.
+ * Nothing else is accepted, so no user name ("allowed.host@evil.com"), backslash, percent
+ * escape, query or fragment can make the host the app connects to differ from the host
+ * checked here. Parsed by hand: React Native's URL class is not a full implementation.
+ */
+const STRICT_API =
+  /^https:\/\/((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63})(?::(\d{1,5}))?(\/[a-z0-9._~/-]*)?$/i;
+
+/** Returns the host if the address passes the strict shape above, otherwise null. */
+export function strictHost(url: string): string | null {
+  const match = STRICT_API.exec(url);
+  if (!match?.[1]) return null;
+  if (match[2] && Number(match[2]) > 65535) return null;
+  return match[1].toLowerCase();
+}
+
+export function allowedApi(url: string): boolean {
+  const host = strictHost(url);
   return !!host && API_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
 }
+
+/** Web pages (privacy notice): https and no user name, so the shown host is the real one. */
+const SAFE_PAGE = /^https:\/\/[a-z0-9.-]+(?::\d{1,5})?(?:[/?#][^\s@\\]*)?$/i;
 
 const httpsUrl = z
   .string()
   .max(300)
-  .url()
-  .refine((u) => u.startsWith('https://'), 'https only')
+  .refine((u) => SAFE_PAGE.test(u), 'https only, no user name')
   .transform((u) => u.replace(/\/$/, ''));
 
 const fileSchema = z.object({
-  apiUrl: httpsUrl.refine(allowedApi, 'host not allowed').optional().catch(undefined),
+  apiUrl: z
+    .string()
+    .max(300)
+    .transform((u) => u.replace(/\/$/, ''))
+    .refine(allowedApi, 'host not allowed')
+    .optional()
+    .catch(undefined),
   privacyUrl: httpsUrl.optional().catch(undefined),
   supportEmail: z.string().max(120).email().optional().catch(undefined),
 });
