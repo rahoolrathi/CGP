@@ -12,7 +12,8 @@ type PreferenceKey =
   | 'workEmailDomain'
   | 'toursSeen'
   | 'completeProfile'
-  | 'notificationsSeenAt';
+  | 'notificationsSeenAt'
+  | 'appConfig';
 
 const store = createMMKV({ id: 'cgb-preferences' });
 

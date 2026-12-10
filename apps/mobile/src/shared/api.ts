@@ -3,9 +3,11 @@ import { Platform } from 'react-native';
 import type { z } from 'zod';
 import { getAccessToken, tokenResponseSchema, type TokenResponse } from './authTokens';
 import { connectivity } from './network/connectivity';
+import { appConfig } from './remoteConfig';
 import { offlineNotice } from './network/offlineNotice';
 
-const baseUrl = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:5080').replace(/\/$/, '');
+/** Read on every request, so a new address from the app config applies at once. */
+const baseUrl = () => appConfig().apiUrl;
 
 /** How long a tapped button keeps its spinner before the "No internet" sheet opens. */
 const OFFLINE_HOLD_MS = 1200;
@@ -50,7 +52,7 @@ export interface RequestOptions {
 
 /** Trades the refresh token for a new pair; 'rejected' when the server refuses it. */
 async function exchange(refreshToken: string): Promise<TokenResponse | 'rejected'> {
-  const response = await fetch(`${baseUrl}/api/v1/auth/refresh`, {
+  const response = await fetch(`${baseUrl()}/api/v1/auth/refresh`, {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify({ refreshToken }),
@@ -66,7 +68,7 @@ export function sessionAccessToken(): Promise<string | null> {
 }
 
 /** Where the live-updates hub lives. */
-export const hubUrl = `${baseUrl}/api/v1/hub`;
+export const hubUrl = () => `${baseUrl()}/api/v1/hub`;
 
 function send(
   method: string,
@@ -75,7 +77,7 @@ function send(
   options: RequestOptions,
   token: string | null,
 ) {
-  return fetch(`${baseUrl}/api/v1${path}`, {
+  return fetch(`${baseUrl()}/api/v1${path}`, {
     method,
     headers: {
       Accept: 'application/json',

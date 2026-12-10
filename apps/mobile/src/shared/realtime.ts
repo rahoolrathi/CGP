@@ -68,7 +68,7 @@ function useRealtime() {
   useEffect(() => {
     const soon = debouncer(400);
     const connection = new HubConnectionBuilder()
-      .withUrl(hubUrl, {
+      .withUrl(hubUrl(), {
         // Straight to WebSockets: no negotiate round trip, and the token goes in a header.
         transport: HttpTransportType.WebSockets,
         skipNegotiation: true,

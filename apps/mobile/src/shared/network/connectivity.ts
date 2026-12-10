@@ -1,4 +1,5 @@
 import { requireOptionalNativeModule } from 'expo';
+import { usesLocalApi } from '../remoteConfig';
 import type { NetworkState } from 'expo-network';
 import { useSyncExternalStore } from 'react';
 
@@ -17,9 +18,7 @@ const native = requireOptionalNativeModule<NetworkModule>('ExpoNetwork');
  * A development API on this machine or the local network (for example localhost over
  * `adb reverse`) works without internet, so the phone's internet state says nothing about it.
  */
-const localApi = /^https?:\/\/(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(
-  process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost',
-);
+const localApi = usesLocalApi;
 
 /** Online unless the OS says there is no connection or the internet is unreachable. */
 const isOnline = (s: NetworkState) => s.isConnected !== false && s.isInternetReachable !== false;

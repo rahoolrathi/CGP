@@ -12,6 +12,10 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../shared/i18n';
+import { startAppConfig } from '../shared/remoteConfig';
+
+// Where the API lives (and a few links) can change without a new build.
+startAppConfig();
 import { useSession } from '../features/auth/data/session';
 import { LaunchSplash } from '../features/onboarding/LaunchSplash';
 import { ThemeProvider, useTheme } from '../shared/theme/ThemeProvider';

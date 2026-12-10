@@ -13,7 +13,7 @@ import { PressableScale } from '../../shared/ui/PressableScale';
 import { useReduceMotion } from '../../shared/useReduceMotion';
 import { BrandBackdrop } from '../auth/ui/BrandBackdrop';
 import { Section, Row } from '../profile/ui/controls';
-import { PRIVACY_URL, docSections, type AboutDoc } from './content';
+import { privacyUrl, docSections, type AboutDoc } from './content';
 
 const FEATURES: { id: string; icon: IconName }[] = [
   { id: 'steps', icon: 'footprints' },
@@ -141,7 +141,7 @@ export function AboutScreen() {
               ))}
               {sheet === 'privacy' && (
                 <PressableScale
-                  onPress={() => void Linking.openURL(PRIVACY_URL)}
+                  onPress={() => void Linking.openURL(privacyUrl())}
                   accessibilityRole="link"
                   style={[styles.fullLink, { backgroundColor: colors.surfaceMuted }]}
                 >

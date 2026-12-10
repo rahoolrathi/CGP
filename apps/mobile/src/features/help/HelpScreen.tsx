@@ -30,6 +30,7 @@ import {
   type ReportCategory,
 } from './data';
 import { Spinner } from '../../shared/ui/Spinner';
+import { appConfig } from '../../shared/remoteConfig';
 
 const TOPIC_ICON: Record<HelpTopic, IconName> = {
   sync: 'sync',
@@ -40,10 +41,10 @@ const TOPIC_ICON: Record<HelpTopic, IconName> = {
   account: 'user',
 };
 
-const supportEmail = process.env.EXPO_PUBLIC_SUPPORT_EMAIL?.trim() ?? '';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function HelpScreen() {
+  const supportEmail = appConfig().supportEmail;
   const { t } = useTranslation();
   const { colors, scheme } = useTheme();
   const dark = scheme === 'dark';
