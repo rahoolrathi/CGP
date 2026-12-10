@@ -60,7 +60,8 @@
             "minSdkVersion": 26,
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "usesCleartextTraffic": false
+            "usesCleartextTraffic": false,
+            "extraProguardRules": "# WorkManager (expo-background-task) builds its Room database by reflection; R8 removed the\n# constructor and the app crashed at launch.\n-keep class androidx.work.** { *; }\n-keep class * extends androidx.room.RoomDatabase { <init>(); }\n-keep class androidx.room.** { *; }\n# Health Connect records are read by reflection.\n-keep class androidx.health.connect.client.** { *; }\n-keep class dev.matinzd.healthconnect.** { *; }\n# Nitro modules (MMKV) look up hybrid objects by name.\n-keep class com.margelo.nitro.** { *; }\n"
           }
         }
       ],
