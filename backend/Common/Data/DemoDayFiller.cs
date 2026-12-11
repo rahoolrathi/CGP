@@ -3,6 +3,7 @@ using CgbSteps.Api.Common.Jobs;
 using CgbSteps.Api.Features.Activity.Entities;
 using CgbSteps.Api.Features.Activity.Services;
 using CgbSteps.Api.Features.Calories.Entities;
+using CgbSteps.Api.Features.Employees.Helpers;
 using CgbSteps.Api.Features.Profile.Entities;
 using CgbSteps.Api.Features.Water.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -11,12 +12,12 @@ namespace CgbSteps.Api.Common.Data;
 
 /// <summary>
 /// Demo only (DEMO_DAILY_FILL=true): tops up today's steps, water and meals for every employee
-/// with an account, growing through the Qatar day like real use. The amounts are seeded by
-/// employee and date, so every run lands on the same day and only adds what time has reached.
-/// Higher real counts from a phone are never lowered.
+/// with an account, growing through the Qatar day like real use. Employee IDs listed in
+/// SKIPDEMODATA are left out. The amounts are seeded by employee and date, so every run lands
+/// on the same day and only adds what time has reached. Higher real counts from a phone are never lowered.
 /// </summary>
 public sealed partial class DemoDayFiller(
-    AppDbContext db, DailyGoalRewarder rewarder, ActivitySignal signal, TimeProvider clock, ILogger<DemoDayFiller> logger)
+    AppDbContext db, DailyGoalRewarder rewarder, ActivitySignal signal, TimeProvider clock, IConfiguration configuration, ILogger<DemoDayFiller> logger)
 {
     private const string Source = "com.google.android.apps.fitness";
 
@@ -28,6 +29,30 @@ public sealed partial class DemoDayFiller(
         var share = Math.Clamp((local.Hour + (local.Minute / 60.0) - 6) / 16.0, 0, 1);
 
         var ids = await db.Accounts.AsNoTracking().Select(a => a.EmployeeId).ToListAsync(cancellationToken);
+        var skipRosterIds = (configuration["SKIPDEMODATA"] ?? string.Empty)
+            .Split([',', ' ', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(EmployeeRules.NormalizeEmployeeId)
+            .ToHashSet();
+        if (skipRosterIds.Count > 0)
+        {
+            var matches = await db.Employees.AsNoTracking()
+                .Where(e => skipRosterIds.Contains(e.EmployeeId))
+                .Select(e => new { e.Id, e.EmployeeId })
+                .ToListAsync(cancellationToken);
+            ids.RemoveAll(id => matches.Any(m => m.Id == id));
+            if (matches.Count > 0)
+            {
+                var skipped = string.Join(", ", matches.Select(m => m.EmployeeId));
+                LogSkipped(logger, skipped);
+            }
+
+            var unknownIds = string.Join(", ", skipRosterIds.Except(matches.Select(m => m.EmployeeId)));
+            if (unknownIds.Length > 0)
+            {
+                LogUnknownSkip(logger, unknownIds);
+            }
+        }
+
         if (ids.Count == 0)
         {
             return;
@@ -119,4 +144,10 @@ public sealed partial class DemoDayFiller(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Demo day fill: {Employees} employees, steps raised for {Stepped}")]
     private static partial void LogFilled(ILogger logger, int employees, int stepped);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Demo day fill skipped {EmployeeIds}")]
+    private static partial void LogSkipped(ILogger logger, string employeeIds);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "SKIPDEMODATA lists unknown employee IDs: {EmployeeIds}")]
+    private static partial void LogUnknownSkip(ILogger logger, string employeeIds);
 }

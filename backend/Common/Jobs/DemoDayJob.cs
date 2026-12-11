@@ -31,7 +31,7 @@ public sealed partial class DemoDayJob(IServiceScopeFactory scopes, IConfigurati
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "DEMO_DAILY_FILL is on: today's steps, water and meals are generated for every employee with an account")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "DEMO_DAILY_FILL is on: today's steps, water and meals are generated for every employee with an account, except IDs in SKIPDEMODATA")]
     private static partial void LogEnabled(ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Demo day fill failed")]
