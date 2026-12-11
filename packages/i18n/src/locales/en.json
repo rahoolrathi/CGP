@@ -256,7 +256,7 @@
       "total": "{{count}} employees",
       "import": {
         "title": "Import roster (CSV)",
-        "hint": "Header: employeeId,fullName,workEmail,department. workEmail can be empty: employees then add it at sign-up. Existing employees are skipped and new departments are created.",
+        "hint": "Header: employeeId,fullName,workEmail,department. workEmail can be empty and added later, but the employee can't sign up until it is set. Existing employees are skipped and new departments are created.",
         "choose": "CSV file",
         "upload": "Upload",
         "result": "Added {{added}}, skipped {{skipped}}, new departments {{departments}}.",
@@ -285,9 +285,9 @@
       "makeAdminLaterHint": "They haven't signed up yet. Their account will be an admin once they do.",
       "adminAdded": "Admin added",
       "adminRemoved": "Admin removed",
-      "emailAtSignUp": "Given at sign-up",
+      "emailAtSignUp": "Not set yet",
       "editEmail": "Edit work email",
-      "editEmailHint": "Sign-up codes go only to this address. Leave it empty to let the employee enter their email at sign-up.",
+      "editEmailHint": "Sign-up codes go only to this address. You can leave it empty for now, but the employee can't sign up until it is set.",
       "editEmailJoinedHint": "This employee has signed up. Password reset codes will go to the new address.",
       "emailChanged": "Work email updated"
     },

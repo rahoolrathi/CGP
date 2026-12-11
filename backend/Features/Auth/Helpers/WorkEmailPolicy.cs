@@ -43,23 +43,6 @@ public sealed partial class WorkEmailPolicy
     /// <summary>Whether what the person typed is this employee's roster address.</summary>
     public bool Matches(string rosterEmail, string typed) =>
         string.Equals(AddressFor(rosterEmail), EmployeeRules.NormalizeEmail(typed), StringComparison.Ordinal);
-
-    /// <summary>
-    /// For employees with no roster email: the address they typed, if it is a valid address at the
-    /// work domain, otherwise null.
-    /// </summary>
-    public string? OwnAddress(string typed)
-    {
-        var address = EmployeeRules.NormalizeEmail(typed);
-        var local = address.Length > Domain.Length + 1 ? address[..^(Domain.Length + 1)] : string.Empty;
-        // No "+tag" sub-addresses: one mailbox must not claim several employee IDs.
-        return EmployeeRules.IsValidEmail(address)
-            && address.EndsWith($"@{Domain}", StringComparison.Ordinal)
-            && !local.Contains('+', StringComparison.Ordinal)
-            ? address
-            : null;
-    }
-
     [GeneratedRegex(@"^(?=.{3,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")]
     private static partial Regex DomainRegex();
 }

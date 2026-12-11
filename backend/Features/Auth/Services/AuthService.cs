@@ -90,7 +90,7 @@ public sealed partial class AuthService(
         var now = clock.GetUtcNow();
         var purpose = ParsePurpose(request.Purpose);
         var employee = await auth.FindEmployeeAsync(EmployeeRules.NormalizeEmployeeId(request.EmployeeId), cancellationToken);
-        var address = employee is null ? null : await CodeAddressAsync(employee, request.Email, purpose, cancellationToken);
+        var address = employee is null ? null : CodeAddress(employee, request.Email);
         // Every skip answers the same 202 (no account enumeration); the log says why, for support.
         if (employee is null || address is null)
         {
@@ -141,7 +141,7 @@ public sealed partial class AuthService(
         var now = clock.GetUtcNow();
         var purpose = ParsePurpose(request.Purpose);
         var employee = await auth.FindEmployeeAsync(EmployeeRules.NormalizeEmployeeId(request.EmployeeId), cancellationToken);
-        var address = employee is null ? null : await CodeAddressAsync(employee, request.Email, purpose, cancellationToken);
+        var address = employee is null ? null : CodeAddress(employee, request.Email);
         if (employee is null || address is null)
         {
             throw WrongCode;
@@ -162,9 +162,6 @@ public sealed partial class AuthService(
 
         var ticket = SecretHelper.NewToken();
         code.Verify(SecretHelper.Hash(ticket), now);
-
-        // The code reached this inbox, so it is theirs: keep it when the roster had no email.
-        employee.ClaimWorkEmail(address);
         await auth.SaveChangesAsync(cancellationToken);
         return new TicketResponse(ticket);
     }
@@ -381,42 +378,24 @@ public sealed partial class AuthService(
     private static string HashCode(Guid id, string code, string address) => SecretHelper.Hash($"{id}:{code}:{address}");
 
     /// <summary>
-    /// Where this employee's code goes, or null if the typed address is not allowed. With a roster
-    /// email it must match it. Without one (the roster had none), a sign-up may use any address at
-    /// the work domain that no other employee has; a reset needs the address saved at sign-up.
+    /// Where this employee's code goes, or null if the typed address is not allowed. Only the
+    /// roster email set by an admin is accepted; without one the employee can't sign up yet.
     /// </summary>
-    private async Task<string?> CodeAddressAsync(Employee employee, string typed, CodePurpose purpose, CancellationToken cancellationToken)
+    private string? CodeAddress(Employee employee, string typed)
     {
-        if (employee.WorkEmail is { } roster)
+        if (employee.WorkEmail is not { } roster)
         {
-            if (workEmail.Matches(roster, typed))
-            {
-                return workEmail.AddressFor(roster);
-            }
-
-            LogEmailRejected(logger, "not_the_roster_email");
+            LogEmailRejected(logger, "no_roster_email");
             return null;
         }
 
-        if (purpose != CodePurpose.SignUp)
+        if (workEmail.Matches(roster, typed))
         {
-            LogEmailRejected(logger, "no_saved_email");
-            return null;
+            return workEmail.AddressFor(roster);
         }
 
-        if (workEmail.OwnAddress(typed) is not { } own)
-        {
-            LogEmailRejected(logger, "not_at_work_domain");
-            return null;
-        }
-
-        if (await auth.WorkEmailTakenAsync(own, employee.Id, cancellationToken))
-        {
-            LogEmailRejected(logger, "used_by_another_employee");
-            return null;
-        }
-
-        return own;
+        LogEmailRejected(logger, "not_the_roster_email");
+        return null;
     }
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The {Purpose} code email could not be sent")]

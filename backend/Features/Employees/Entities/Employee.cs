@@ -16,8 +16,8 @@ public sealed class Employee
     public string FullName { get; private set; } = string.Empty;
 
     /// <summary>
-    /// Work email, stored in lower case. Null when the roster had none: the employee then gives
-    /// it at sign-up, and it is saved once they prove they own it with the emailed code.
+    /// Work email, stored in lower case. Null until an admin sets it; the employee can't
+    /// sign up without it, because sign-up codes only go to this address.
     /// </summary>
     public string? WorkEmail { get; private set; }
 
@@ -52,8 +52,4 @@ public sealed class Employee
     /// <summary>Set by an admin. Sign-up and reset codes only go to this address.</summary>
     public void ChangeWorkEmail(string? workEmail) => WorkEmail = string.IsNullOrEmpty(workEmail) ? null : workEmail;
 
-    public void SetAdminOnSignUp(bool admin) => AdminOnSignUp = admin;
-
-    /// <summary>Saves the address an employee verified at sign-up, when the roster had none.</summary>
-    public void ClaimWorkEmail(string workEmail) => WorkEmail ??= workEmail;
-}
+    public void SetAdminOnSignUp(bool admin) => AdminOnSignUp = admin;}

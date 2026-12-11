@@ -16,7 +16,7 @@ public sealed class EmployeeImportService(
 {
     public const long MaxFileBytes = 2 * 1024 * 1024;
     private const int MaxRows = 10_000;
-    /// <summary>Required columns; workEmail is optional (employees then give it at sign-up).</summary>
+    /// <summary>Required columns; workEmail is optional (an admin can add it later; sign-up needs it).</summary>
     private static readonly string[] Columns = ["employeeId", "fullName", "department"];
 
     public async Task<ImportEmployeesResponse> ImportAsync(IFormFile? file, CancellationToken cancellationToken)

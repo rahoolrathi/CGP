@@ -44,7 +44,7 @@ export interface EmployeeFilters {
 export interface NewEmployee {
   employeeId: string;
   fullName: string;
-  /** Null: the employee gives it at sign-up. */
+  /** Null: not set yet; the employee can't sign up until it is. */
   workEmail: string | null;
   departmentId: string;
 }

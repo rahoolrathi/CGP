@@ -16,7 +16,7 @@ public sealed partial class AddEmployeeCommand(AppDbContext db, TimeProvider clo
     public async Task<bool> RunAsync(string employeeId, string workEmail, string fullName, string departmentName, CancellationToken cancellationToken)
     {
         var id = EmployeeRules.NormalizeEmployeeId(employeeId);
-        // "-" or empty: no roster email; the employee gives it at sign-up.
+        // "-" or empty: no roster email yet; they can't sign up until an admin adds one.
         var email = string.IsNullOrWhiteSpace(workEmail) || workEmail.Trim() == "-" ? null : EmployeeRules.NormalizeEmail(workEmail);
         var name = fullName.Trim();
         var departmentTitle = departmentName.Trim();
