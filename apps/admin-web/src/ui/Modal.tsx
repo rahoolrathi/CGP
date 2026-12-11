@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from './common';
 import { Icon, type IconName } from './Icon';
@@ -30,7 +31,8 @@ export function Modal({
       ?.focus();
   }, []);
 
-  return (
+  // Portalled so the dialog never inherits layout or text styles from where it's opened (e.g. a table cell).
+  return createPortal(
     <dialog
       ref={dialog}
       className={`dialog dialog--modal${wide ? ' dialog--wide' : ''}`}
@@ -56,6 +58,7 @@ export function Modal({
         {/* Only the content scrolls; the title row stays put, like an iOS sheet. */}
         <div className="dialog__scroll">{children}</div>
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }
