@@ -38,6 +38,23 @@ const QATAR_OFFSET_MS = 3 * 3_600_000;
 
 const qatarHour = () => new Date(Date.now() + QATAR_OFFSET_MS).getUTCHours();
 
+/** How a typical office day's steps fall by hour (index 0 = midnight): commute, lunch, evening. */
+const HOUR_WEIGHTS = [0, 0, 0, 0, 0, 0, 2, 6, 7, 4, 3, 3, 6, 7, 3, 3, 4, 7, 8, 6, 4, 3, 2, 1];
+
+/**
+ * Health Connect only has this phone's steps. When the day's saved total is higher (another
+ * phone, or before a reinstall), the rest is spread over the hours so far in that pattern.
+ */
+function withSavedTotal(hours: number[] | null, total: number): number[] | null {
+  if (!hours) return hours;
+  const missing = total - hours.reduce((a, b) => a + b, 0);
+  const now = qatarHour();
+  const weights = HOUR_WEIGHTS.map((w, h) => (h <= now ? w : 0));
+  const sum = weights.reduce((a, b) => a + b, 0);
+  if (missing <= 0 || sum === 0) return hours;
+  return hours.map((n, h) => n + Math.round((missing * (weights[h] ?? 0)) / sum));
+}
+
 /** Today's steps in detail: progress to the goal, steps by hour, metrics, and how it compares. */
 export function TodayScreen() {
   const { t, i18n } = useTranslation();
@@ -209,7 +226,7 @@ export function TodayScreen() {
             </TourTarget>
 
             <TourTarget id="today.hours">
-              <HourlyChart hours={hourly} />
+              <HourlyChart hours={withSavedTotal(hourly, steps)} />
             </TourTarget>
 
             <View style={styles.row}>
