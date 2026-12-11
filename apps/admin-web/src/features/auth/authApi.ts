@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { z } from 'zod';
 import { ApiError, apiPost, apiSend } from '../../lib/apiClient';
@@ -80,21 +80,24 @@ export function useStartSession() {
   );
 }
 
+/**
+ * Clears cached data but keeps the session query itself: clear() would detach the observers that
+ * gate the app, so they'd never see the null and the dashboard would stay up until a reload.
+ */
+function endSession(queryClient: QueryClient) {
+  queryClient.setQueryData(sessionKey, null);
+  queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== sessionKey[0] });
+}
+
 export function useSignOut() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => apiPost('/auth/admin/sign-out'),
-    onSettled: () => {
-      queryClient.clear();
-      queryClient.setQueryData(sessionKey, null);
-    },
+    onSettled: () => endSession(queryClient),
   });
 }
 
 export function useSignedOutHandler() {
   const queryClient = useQueryClient();
-  return useCallback(() => {
-    queryClient.clear();
-    queryClient.setQueryData(sessionKey, null);
-  }, [queryClient]);
+  return useCallback(() => endSession(queryClient), [queryClient]);
 }
