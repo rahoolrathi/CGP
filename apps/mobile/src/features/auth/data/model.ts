@@ -3,7 +3,14 @@ import type { SessionEmployee } from './session';
 /** Why a code is being sent: to create an account, or to reset a forgotten password. */
 export type VerificationPurpose = 'signUp' | 'reset';
 
-export type AuthErrorCode = 'invalid' | 'locked' | 'wrongCode' | 'expired' | 'network';
+export type AuthErrorCode =
+  | 'invalid'
+  | 'locked'
+  | 'wrongCode'
+  | 'expired'
+  | 'weakPassword'
+  | 'breachedPassword'
+  | 'network';
 
 export class AuthError extends Error {
   constructor(

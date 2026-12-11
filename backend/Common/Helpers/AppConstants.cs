@@ -29,6 +29,7 @@ public static class AppConstants
         public const string EmployeeHasAuditHistory = "employee_has_audit_history";
         public const string EmployeeIdExists = "employee_id_exists";
         public const string WorkEmailExists = "work_email_exists";
+        public const string WorkEmailRequired = "work_email_required";
         public const string OwnAdminRole = "own_admin_role";
         public const string AdminCannotSelfDelete = "admin_cannot_self_delete";
 

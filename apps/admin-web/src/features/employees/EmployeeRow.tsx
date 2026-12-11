@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../lib/format';
 import { Chip, IconButton } from '../../ui/common';
 import { Icon } from '../../ui/Icon';
+import { Modal } from '../../ui/Modal';
 import { useFeedback } from '../../ui/feedback';
 import { Person } from '../../ui/people';
 import { DepartmentSelect } from './DepartmentSelect';
+import { EditEmailForm } from './EditEmailForm';
 import { useSession } from '../auth/authApi';
 import { useChangeDepartment, useDeleteEmployee, useSetAdmin, type Employee } from './employeesApi';
 
@@ -22,6 +25,7 @@ export function EmployeeRow({
   const setAdmin = useSetAdmin();
   const session = useSession();
   const isMe = session.data?.employee.id === employee.id;
+  const [editingEmail, setEditingEmail] = useState(false);
   const busy = changeDepartment.isPending || deleteEmployee.isPending || setAdmin.isPending;
 
   const toggleAdmin = async () => {
@@ -125,6 +129,23 @@ export function EmployeeRow({
       </td>
       <td className="muted num col-added">{formatDate(employee.createdAt, i18n.language)}</td>
       <td className="actions">
+        <IconButton
+          icon="pencil"
+          variant="plain"
+          small
+          label={t('admin.employees.editEmail')}
+          onClick={() => setEditingEmail(true)}
+          disabled={busy}
+        />
+        {editingEmail ? (
+          <Modal
+            title={t('admin.employees.editEmail')}
+            icon="mail"
+            onClose={() => setEditingEmail(false)}
+          >
+            <EditEmailForm employee={employee} onDone={() => setEditingEmail(false)} />
+          </Modal>
+        ) : null}
         {isMe ? null : (
           <IconButton
             icon="shield"

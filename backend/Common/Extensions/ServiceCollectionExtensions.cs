@@ -45,6 +45,7 @@ internal static class ServiceCollectionExtensions
         services.AddScoped<DevDataSeeder>();
         services.AddScoped<DevDemoSeeder>();
         services.AddScoped<DevDataCleaner>();
+        services.AddScoped<DemoFillCommand>();
 
         return services;
     }

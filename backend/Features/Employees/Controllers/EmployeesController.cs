@@ -41,6 +41,16 @@ public sealed class EmployeesController(
         CancellationToken cancellationToken) =>
         employeeService.ChangeDepartmentAsync(id, request, cancellationToken);
 
+    /// <summary>Change or clear the work email. Sign-up and reset codes go only to this address.</summary>
+    [HttpPatch("{id:guid}/work-email")]
+    [StepUp]
+    [Audited("employee.changeWorkEmail")]
+    public Task<EmployeeResponse> ChangeWorkEmail(
+        Guid id,
+        ChangeWorkEmailRequest request,
+        CancellationToken cancellationToken) =>
+        employeeService.ChangeWorkEmailAsync(id, request, cancellationToken);
+
     [HttpDelete("{id:guid}")]
     [StepUp]
     [Audited("employee.delete")]

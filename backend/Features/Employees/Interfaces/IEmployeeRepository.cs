@@ -16,6 +16,8 @@ public interface IEmployeeRepository
 
     Task<bool> WorkEmailExistsAsync(string workEmail, CancellationToken cancellationToken);
 
+    Task<bool> WorkEmailTakenAsync(string workEmail, Guid exceptId, CancellationToken cancellationToken);
+
     /// <summary>Returns which of the given employee IDs and emails are already taken.</summary>
     Task<(HashSet<string> EmployeeIds, HashSet<string> WorkEmails)> FindExistingAsync(
         IReadOnlyCollection<string> employeeIds,

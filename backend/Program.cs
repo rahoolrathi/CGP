@@ -63,6 +63,13 @@ try
         return 0;
     }
 
+    if (args.Length >= 1 && args[0] == "demo-fill")
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var done = await scope.ServiceProvider.GetRequiredService<DemoFillCommand>().RunAsync(args[1..], CancellationToken.None);
+        return done ? 0 : 1;
+    }
+
     if (args.Contains("clean-data"))
     {
         await using var scope = app.Services.CreateAsyncScope();

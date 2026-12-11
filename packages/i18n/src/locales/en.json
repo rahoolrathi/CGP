@@ -11,6 +11,7 @@
     "previous": "Previous",
     "next": "Next",
     "saving": "Saving…",
+    "save": "Save",
     "back": "Back",
     "close": "Close",
     "cancel": "Cancel",
@@ -284,7 +285,11 @@
       "makeAdminLaterHint": "They haven't signed up yet. Their account will be an admin once they do.",
       "adminAdded": "Admin added",
       "adminRemoved": "Admin removed",
-      "emailAtSignUp": "Given at sign-up"
+      "emailAtSignUp": "Given at sign-up",
+      "editEmail": "Edit work email",
+      "editEmailHint": "Sign-up codes go only to this address. Leave it empty to let the employee enter their email at sign-up.",
+      "editEmailJoinedHint": "This employee has signed up. Password reset codes will go to the new address.",
+      "emailChanged": "Work email updated"
     },
     "signIn": {
       "title": "Admin sign in",
@@ -515,7 +520,8 @@
           "create": "Added an employee",
           "delete": "Deleted an employee",
           "import": "Imported the roster",
-          "changeDepartment": "Changed a department"
+          "changeDepartment": "Changed a department",
+          "changeWorkEmail": "Changed a work email"
         },
         "department": {
           "create": "Added a department",
@@ -605,6 +611,7 @@
       "employee_not_found": "That employee no longer exists.",
       "employee_id_exists": "An employee with this ID already exists.",
       "work_email_exists": "An employee with this email already exists.",
+      "work_email_required": "This employee has signed up, so they need a work email for password resets.",
       "file_missing": "Choose a CSV file first.",
       "file_too_large": "The file is too large (max 2 MB).",
       "csv_header_invalid": "The CSV header must be employeeId,fullName,workEmail,department.",
@@ -1587,7 +1594,7 @@
       "resendIn_one": "Resend in {{count}} second",
       "resendIn_other": "Resend in {{count}} seconds",
       "startAgain": "That took too long. Please start again.",
-      "noCodeSignUp": "No code after a minute? Check your spam folder and that the employee ID and email are right. Already signed up? Go back and use Forgot password.",
+      "noCodeSignUp": "Didn't get a code after a minute? Check your spam folder. Your employee ID or email may not be registered yet, so contact HR. Already signed up? Go back and use Forgot password.",
       "noCodeReset": "No code after a minute? Check your spam folder and use the email you signed up with."
     },
     "password": {
@@ -1611,7 +1618,9 @@
     "errors": {
       "invalid": "Employee ID or password is incorrect",
       "network": "Couldn't connect. Try again.",
-      "biometric": "Your password changed. Sign in with it once to use your fingerprint again."
+      "biometric": "Your password changed. Sign in with it once to use your fingerprint again.",
+      "weakPassword": "This password is too common. Choose one with at least 12 characters.",
+      "breachedPassword": "This password has appeared in a past data leak. Choose a different one, like three unrelated words and a number."
     },
     "biometric": {
       "prompt": "Sign in to CGB Steps",

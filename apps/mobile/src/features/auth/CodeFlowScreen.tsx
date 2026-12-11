@@ -197,6 +197,11 @@ export function CodeFlowScreen({ purpose }: { purpose: VerificationPurpose }) {
       if (caught instanceof AuthError && caught.code === 'expired') {
         setStep('details');
         fail(t('auth.code.startAgain'));
+      } else if (
+        caught instanceof AuthError &&
+        (caught.code === 'weakPassword' || caught.code === 'breachedPassword')
+      ) {
+        fail(t(`auth.errors.${caught.code}`));
       } else {
         failNetwork();
       }

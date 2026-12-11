@@ -16,7 +16,8 @@ import { AuthError, type VerificationPurpose } from './model';
  *   POST /auth/sign-out                                                    -> 204
  * Tokens: sign-in and account creation also return a short-lived access token and a rotating
  * refresh token. They go to shared/authTokens (memory and the OS keystore), never MMKV.
- * Errors: 401 invalid, 423 locked (Retry-After), 400 code `wrongCode`, 410 expired.
+ * Errors: 401 invalid, 423 locked (Retry-After), 400 code `wrongCode`, `weak_password` or
+ * `breached_password`, 410 expired.
  */
 
 const employee = z.object({
@@ -49,6 +50,10 @@ async function call<T>(run: () => Promise<T>): Promise<T> {
     if (error.status === 423) throw new AuthError('locked', 15 * 60);
     if (error.status === 410) throw new AuthError('expired');
     if (error.status === 400 && error.code === 'wrongCode') throw new AuthError('wrongCode');
+    if (error.status === 400 && error.code === 'weak_password') throw new AuthError('weakPassword');
+    if (error.status === 400 && error.code === 'breached_password') {
+      throw new AuthError('breachedPassword');
+    }
     throw new AuthError('network');
   }
 }

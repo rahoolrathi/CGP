@@ -74,6 +74,9 @@ public sealed class EmployeeRepository(AppDbContext db, TimeProvider clock) : IE
     public Task<bool> WorkEmailExistsAsync(string workEmail, CancellationToken cancellationToken) =>
         db.Employees.AnyAsync(e => e.WorkEmail == workEmail, cancellationToken);
 
+    public Task<bool> WorkEmailTakenAsync(string workEmail, Guid exceptId, CancellationToken cancellationToken) =>
+        db.Employees.AnyAsync(e => e.WorkEmail == workEmail && e.Id != exceptId, cancellationToken);
+
     public async Task<(HashSet<string> EmployeeIds, HashSet<string> WorkEmails)> FindExistingAsync(
         IReadOnlyCollection<string> employeeIds,
         IReadOnlyCollection<string> workEmails,

@@ -49,6 +49,9 @@ public sealed class Employee
 
     public void ChangeDepartment(Guid departmentId) => DepartmentId = departmentId;
 
+    /// <summary>Set by an admin. Sign-up and reset codes only go to this address.</summary>
+    public void ChangeWorkEmail(string? workEmail) => WorkEmail = string.IsNullOrEmpty(workEmail) ? null : workEmail;
+
     public void SetAdminOnSignUp(bool admin) => AdminOnSignUp = admin;
 
     /// <summary>Saves the address an employee verified at sign-up, when the roster had none.</summary>

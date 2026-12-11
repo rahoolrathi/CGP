@@ -16,23 +16,25 @@ const domainSchema = z
 const infoSchema = z.object({ workEmailDomain: domainSchema });
 
 let domain = preferences.get('workEmailDomain') ?? DEFAULT_WORK_EMAIL_DOMAIN;
-let fetched = false;
+let inFlight = false;
 const listeners = new Set<() => void>();
 
 function refresh() {
-  if (fetched) return;
-  fetched = true;
-  apiRequest('GET', '/system/info', infoSchema, undefined, { background: true }).then(
-    (info) => {
-      if (info.workEmailDomain === domain) return;
-      domain = info.workEmailDomain;
-      preferences.set('workEmailDomain', domain);
-      listeners.forEach((l) => l());
-    },
-    () => {
-      fetched = false;
-    },
-  );
+  if (inFlight) return;
+  inFlight = true;
+  apiRequest('GET', '/system/info', infoSchema, undefined, { background: true })
+    .then(
+      (info) => {
+        if (info.workEmailDomain === domain) return;
+        domain = info.workEmailDomain;
+        preferences.set('workEmailDomain', domain);
+        listeners.forEach((l) => l());
+      },
+      () => undefined,
+    )
+    .finally(() => {
+      inFlight = false;
+    });
 }
 
 const subscribe = (listener: () => void) => {
@@ -40,7 +42,7 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-/** Current domain; asks the backend once per app run. */
+/** Current domain; asks the backend again each time a screen using it opens. */
 export function useWorkEmailDomain(): string {
   useEffect(refresh, []);
   return useSyncExternalStore(subscribe, () => domain);

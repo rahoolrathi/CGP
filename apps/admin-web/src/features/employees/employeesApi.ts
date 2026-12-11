@@ -91,6 +91,15 @@ export function useChangeDepartment() {
   });
 }
 
+export function useChangeWorkEmail() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: ({ id, workEmail }: { id: string; workEmail: string | null }) =>
+      apiSend('PATCH', `/employees/${id}/work-email`, employeeSchema, { workEmail }),
+    onSuccess: refresh,
+  });
+}
+
 export function useDeleteEmployee() {
   const refresh = useRefresh();
   return useMutation({

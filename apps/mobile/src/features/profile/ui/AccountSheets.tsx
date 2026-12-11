@@ -75,11 +75,14 @@ function PasswordForm({ onDone }: { onDone: () => void }) {
       onDone();
     } catch (caught) {
       setShakeKey((k) => k + 1);
+      const code = caught instanceof AuthError ? caught.code : 'network';
       setError(
         t(
-          caught instanceof AuthError && caught.code === 'invalid'
+          code === 'invalid'
             ? 'profile.wrongPassword'
-            : 'auth.errors.network',
+            : code === 'weakPassword' || code === 'breachedPassword'
+              ? `auth.errors.${code}`
+              : 'auth.errors.network',
         ),
       );
     } finally {

@@ -185,6 +185,20 @@ function employeeRoutes(method: string, parts: string[], query: URLSearchParams,
     audit('employee.changeDepartment', employee.id);
     return ok(employee);
   }
+  if (method === 'PATCH' && parts[1] === 'work-email') {
+    if (needsStepUp()) return problem(403, 'stepUpRequired');
+    const workEmail =
+      typeof body.workEmail === 'string' && body.workEmail.trim()
+        ? body.workEmail.trim().toLowerCase()
+        : '';
+    if (!workEmail && employee.hasAccount) return problem(400, 'work_email_required');
+    if (workEmail && db.employees.some((e) => e !== employee && e.workEmail === workEmail)) {
+      return problem(409, 'work_email_exists');
+    }
+    employee.workEmail = workEmail;
+    audit('employee.changeWorkEmail', employee.id);
+    return ok(employee);
+  }
   if (method === 'PUT' && parts[1] === 'admin') {
     if (needsStepUp()) return problem(403, 'stepUpRequired');
     Object.assign(employee, { isAdmin: body.admin === true });

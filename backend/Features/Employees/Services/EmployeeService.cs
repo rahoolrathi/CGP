@@ -79,6 +79,38 @@ public sealed class EmployeeService(
         return await GetResponseAsync(id, cancellationToken);
     }
 
+    public async Task<EmployeeResponse> ChangeWorkEmailAsync(
+        Guid id,
+        ChangeWorkEmailRequest request,
+        CancellationToken cancellationToken)
+    {
+        var workEmail = string.IsNullOrWhiteSpace(request.WorkEmail) ? null : EmployeeRules.NormalizeEmail(request.WorkEmail);
+
+        var employee = await employees.GetByIdAsync(id, cancellationToken)
+            ?? throw AppException.NotFound(AppConstants.ErrorCodes.EmployeeNotFound);
+
+        if (workEmail == employee.WorkEmail)
+        {
+            return await GetResponseAsync(id, cancellationToken);
+        }
+
+        // Password reset codes go to this address, so a signed-up employee must keep one.
+        if (workEmail is null && await db.Accounts.AnyAsync(a => a.EmployeeId == id, cancellationToken))
+        {
+            throw AppException.BadRequest(AppConstants.ErrorCodes.WorkEmailRequired);
+        }
+
+        if (workEmail is not null && await employees.WorkEmailTakenAsync(workEmail, id, cancellationToken))
+        {
+            throw AppException.Conflict(AppConstants.ErrorCodes.WorkEmailExists);
+        }
+
+        employee.ChangeWorkEmail(workEmail);
+        await employees.SaveChangesAsync(cancellationToken);
+
+        return await GetResponseAsync(id, cancellationToken);
+    }
+
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
         var employee = await employees.GetByIdAsync(id, cancellationToken)

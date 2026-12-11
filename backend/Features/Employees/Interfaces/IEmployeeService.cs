@@ -14,6 +14,11 @@ public interface IEmployeeService
         ChangeDepartmentRequest request,
         CancellationToken cancellationToken);
 
+    Task<EmployeeResponse> ChangeWorkEmailAsync(
+        Guid id,
+        ChangeWorkEmailRequest request,
+        CancellationToken cancellationToken);
+
     Task DeleteAsync(Guid id, CancellationToken cancellationToken);
 
     /// <summary>Grants or removes admin. Someone without an account becomes admin when they sign up.</summary>
