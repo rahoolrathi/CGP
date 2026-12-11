@@ -79,6 +79,9 @@ internal static class FeatureServiceExtensions
         services.AddHostedService<ChallengeJob>();
         services.AddHostedService<MaintenanceJob>();
         services.AddHostedService<AnnouncementJob>();
+
+        services.AddScoped<Data.DemoDayFiller>();
+        services.AddHostedService<DemoDayJob>();
         return services;
     }
 }

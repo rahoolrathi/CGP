@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { offlineCache } from '../../shared/offlineCache';
 import { useCallback, useState } from 'react';
 import { AppState } from 'react-native';
-import { syncActivity, type ActivityDay } from './activityApi';
+import { getActivity, syncActivity, type ActivityDay } from './activityApi';
 import { DAYS_TO_SYNC, startBackgroundSync, syncStepsQuietly } from './backgroundSync';
 import {
   askForPermission,
@@ -93,6 +93,25 @@ function syncOnce(employeeId: string, totals: DayTotals[]) {
 }
 
 /**
+ * The server keeps the higher count per day, so a day it has more steps for (another phone,
+ * before a reinstall) shows the server's totals instead of this phone's.
+ */
+function withServerDays(phone: DayTotals[], server: ActivityDay[]): DayTotals[] {
+  const byDate = new Map(server.map((day) => [day.date, day]));
+  return phone.map((day) => {
+    const saved = byDate.get(day.date);
+    if (!saved || saved.steps <= day.steps) return day;
+    return {
+      ...day,
+      steps: saved.steps,
+      distanceMeters: saved.distanceMeters,
+      activeMinutes: saved.activeMinutes,
+      caloriesKcal: saved.caloriesKcal,
+    };
+  });
+}
+
+/**
  * Reads the last 7 days from Health Connect, shows them right away, then sends them
  * to the server. Runs each time the screen comes into focus, the app comes back or goes to the
  * background; while the app is closed, the background job keeps syncing.
@@ -136,6 +155,12 @@ export function useActivity(employeeId: string) {
     } catch {
       // Only say "offline" when the phone really is; a server hiccup retries quietly on next focus.
       setSync(connectivity.isOnline() ? 'idle' : 'offline');
+    }
+
+    try {
+      setDays(withServerDays(totals, await getActivity(employeeId)));
+    } catch {
+      // Offline or a server hiccup: the phone's own counts stay on screen.
     }
   }, [employeeId]);
 

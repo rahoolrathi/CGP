@@ -68,10 +68,10 @@ public sealed partial class DemoFillCommand(AppDbContext db, IConfiguration conf
         new(12_000, 13_600, 2, new DateOnly(1995, 1, 30), 170, 66.5, "very", ["run", "hike", "gym"]),
     ];
 
-    private static readonly (int Hour, int Minute, int Ml)[] WaterSlots =
+    internal static readonly (int Hour, int Minute, int Ml)[] WaterSlots =
         [(8, 10, 330), (10, 35, 250), (12, 20, 500), (14, 45, 250), (16, 30, 330), (18, 40, 500), (20, 15, 330), (21, 50, 250)];
 
-    private static readonly (int Hour, int Minute, CalorieKind Kind, (string Name, int Kcal)[] Options)[] Meals =
+    internal static readonly (int Hour, int Minute, CalorieKind Kind, (string Name, int Kcal)[] Options)[] Meals =
     [
         (7, 45, CalorieKind.Meal, [("Foul medames with bread", 420), ("Oats with dates and milk", 360), ("Eggs and whole-wheat toast", 380), ("Zaatar manakish", 340)]),
         (10, 30, CalorieKind.Drink, [("Karak tea", 120), ("Arabic coffee", 10), ("Fresh orange juice", 140), ("Cappuccino", 110)]),

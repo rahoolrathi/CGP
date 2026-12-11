@@ -19,6 +19,7 @@ public static class JobLock
     public const long Challenges = 0x43474253_03;
     public const long Maintenance = 0x43474253_04;
     public const long Announcements = 0x43474253_05;
+    public const long DemoDay = 0x43474253_06;
 
     /// <summary>Returns false, without running the work, when another instance holds the lock.</summary>
     public static async Task<bool> TryRunAsync(
